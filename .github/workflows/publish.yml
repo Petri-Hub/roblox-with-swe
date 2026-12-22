@@ -51,6 +51,9 @@ jobs:
         with:
           cache: true
 
+      - name: Install Wally packages
+        run: wally install
+
       - name: Build place
         run: make build-$TARGET
 
