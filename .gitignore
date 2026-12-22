@@ -5,8 +5,9 @@
 /*.rbxlx.lock
 /*.rbxl.lock
 
-# Source map.
+# Source map and Roblox API types for the type checker.
 sourcemap.json
+/.luau-lsp/
 
 # Build and test output.
 /dist/

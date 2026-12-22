@@ -34,9 +34,11 @@ Rojo maps `src/server`, `src/client` and `src/shared` to `ServerScriptService.Se
 Run these before you finish a change:
 
 ```sh
-make format-check lint check-architecture build
+make format-check lint typecheck check-architecture build
 make test-on-system   # Jest in Studio on Linux; it opens a Studio window
 ```
+
+Every file is type checked in strict mode, set in `.luaurc`. Give functions typed parameters and results, and don't silence an error with `any` or `--!nocheck`.
 
 Fix the code when a check fails; don't loosen `architecture.toml` to make it pass.
 

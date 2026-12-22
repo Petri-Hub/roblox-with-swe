@@ -47,13 +47,14 @@ The GitHub repository holds the Luau and world files. On Linux, a local checkout
 | Practice | Tool | What it means here |
 |---|---|---|
 | Source of truth | Git, Luau, Rojo project files, and model JSON | Scripts and the parts of the world we can describe as data live in files that can be reviewed and changed together. |
-| Reproducible toolchain | Rokit | The repository pins the versions of Rojo, Wally, StyLua, Selene, and jest-roblox-cli. |
+| Reproducible toolchain | Rokit | The repository pins the versions of Rojo, Wally, StyLua, Selene, luau-lsp, and jest-roblox-cli. |
 | Dependency management | Wally | `wally.toml` declares packages; `wally.lock` records the resolved versions. Jest Roblox is already installed as a development dependency. |
 | Formatting | StyLua and pre-commit | Luau gets a consistent style before it enters Git. |
 | Static analysis | Selene | Linting catches suspicious Luau code without launching the game. |
+| Type checking | luau-lsp | Every file in `src/` is checked in strict mode against Roblox's API types, so a wrong property, argument or missing function fails before the game runs. |
 | Architecture rules | A Python checker and `architecture.toml` | Every feature stays in its own folder, and a `require` that breaks a boundary or points at nothing fails the check. |
 | Regression testing | Jest Roblox and jest-roblox-cli | A separate test place runs the Jest specs, locally through Studio on Linux or remotely through Roblox Open Cloud. |
-| Continuous integration and delivery | GitHub Actions and Roblox Open Cloud | Pull requests run formatting, linting, architecture checks, builds, and engine tests; merges publish separate staging and production places. |
+| Continuous integration and delivery | GitHub Actions and Roblox Open Cloud | Pull requests run formatting, linting, type and architecture checks, builds, and engine tests; merges publish separate staging and production places. |
 
 The tools have different jobs. Rojo moves files into Roblox's DataModel; it does not decide whether the code is correct. Selene checks code without running it; Jest checks behavior by running it. A successful build is therefore only one part of a trustworthy change.
 
@@ -65,7 +66,7 @@ The repository holds a starting point instead of a finished game: a baseplate, a
   <img src="assets/collaboration.svg" alt="Proposed four-lane collaboration flow. Friends discuss an idea in Discord; friends or a Hermes agent create a branch and pull request; GitHub Actions checks StyLua, Selene, a Rojo build, and Jest tests; then staging is playtested before a production Roblox release." />
 </p>
 
-Friends start with an idea or bug in Discord. A contributor or the planned Hermes profile in pepper turns the agreed change into code on a branch and opens a pull request. GitHub Actions checks formatting with StyLua, lint with Selene, the architecture rules, the Rojo build, and the Jest tests. Passing changes reach a staging place for playtesting before a production release.
+Friends start with an idea or bug in Discord. A contributor or the planned Hermes profile in pepper turns the agreed change into code on a branch and opens a pull request. GitHub Actions checks formatting with StyLua, lint with Selene, types with luau-lsp, the architecture rules, the Rojo build, and the Jest tests. Passing changes reach a staging place for playtesting before a production release.
 
 ## Technologies
 
@@ -95,7 +96,7 @@ Friends start with an idea or bug in Discord. A contributor or the planned Herme
 - [Git](https://git-scm.com/install/) to clone and contribute to the repository.
 - [GNU Make](https://www.gnu.org/software/make/#download) to run the project commands.
 - [Rokit](https://github.com/rojo-rbx/rokit#installation) to install the pinned development tools.
-- [curl](https://curl.se/download.html) to install the Jest Studio plugin on Linux.
+- [curl](https://curl.se/download.html) to download Roblox's API types and, on Linux, the Jest Studio plugin.
 - [pre-commit](https://pre-commit.com/#installation) to enable the formatting hook.
 - [Roblox Studio](https://create.roblox.com/docs/tutorials/curriculums/studio/install-studio), or [Vinegar](https://vinegarhq.org/Vinegar/Installation.html) to run Studio on Linux.
 - [Rojo Studio plugin](https://create.roblox.com/store/asset/13916111004) for live syncing with Studio.
@@ -108,8 +109,8 @@ From the repository root:
 # Install the tool versions pinned in rokit.toml.
 rokit install
 
-# Install the dependencies declared in wally.toml.
-wally install
+# Install the dependencies declared in wally.toml, with their types.
+make packages
 
 # Enable automatic Luau formatting when committing.
 pre-commit install
@@ -125,7 +126,7 @@ Restart Studio after the last two commands.
 
 ### Starting a game from this repository
 
-1. Copy the files into a new repository, then replace `roblox-with-swe` with the game's name in `default.project.json`, `test.project.json` and `wally.toml`, and run `wally install`.
+1. Copy the files into a new repository, then replace `roblox-with-swe` with the game's name in `default.project.json`, `test.project.json` and `wally.toml`, and run `make packages`.
 2. Create the staging and production experiences on Roblox, and set the universe IDs, place IDs and Open Cloud keys listed in [`.env.example`](.env.example) on GitHub.
 3. On GitHub, the publishing values belong to the `staging` and `production` environments, as `ROBLOX_UNIVERSE_ID`, `ROBLOX_PLACE_ID` and `ROBLOX_OPEN_CLOUD_API_KEY`. The `JEST_` ones belong to the repository.
 4. Follow the installation steps above in the new folder.
@@ -140,6 +141,9 @@ make format-apply
 
 # Check Luau source files with Selene.
 make lint
+
+# Check the types in src/ against Roblox's API.
+make typecheck
 
 # Check that features stay separate and every require resolves.
 make check-architecture
@@ -173,7 +177,7 @@ make test-on-system
 make test-on-ocale
 ```
 
-`make test-on-system` builds the test place from the current working files, launches Studio through Vinegar, runs Jest, prints the result, and closes Studio. The test place includes Wally's development packages, so run `wally install` first. Studio opens a window during the run.
+`make test-on-system` builds the test place from the current working files, launches Studio through Vinegar, runs Jest, prints the result, and closes Studio. The test place includes Wally's development packages, so run `make packages` first. Studio opens a window during the run.
 
 ## Roadmap
 
@@ -185,12 +189,13 @@ What is working now:
 - ✅ Describe a small piece of the world as a Rojo model JSON file.
 - ✅ Format Luau with StyLua and run it from pre-commit.
 - ✅ Lint Luau with Selene.
+- ✅ Check types in strict mode with luau-lsp.
 - ✅ Add Wally and lock Jest Roblox as a development dependency.
 - ✅ Organize the code by feature and check its boundaries.
 - ✅ Build a separate Rojo test place for the Jest specs.
 - ✅ Run Jest from a Linux terminal with jest-roblox-cli and Vinegar.
 - ✅ Run Jest through Open Cloud with a dedicated test place.
-- ✅ Run formatting, linting, architecture checks, builds, and engine tests in GitHub Actions.
+- ✅ Run formatting, linting, type and architecture checks, builds, and engine tests in GitHub Actions.
 - ✅ Publish separate staging and production places through the Roblox API.
 - ✅ Build roblox-assets-mcp for Creator Store search and download URLs.
 
@@ -200,7 +205,7 @@ What is working now:
 .
 ├── .github/
 │   └── workflows/
-│       ├── quality.yml          # format, lint, architecture, build, and Jest checks
+│       ├── quality.yml          # format, lint, types, architecture, build, and Jest checks
 │       └── publish.yml          # build and publish staging and production places
 │
 ├── assets/
@@ -230,6 +235,7 @@ What is working now:
 │
 ├── .stylua.toml                 # formatter configuration
 ├── selene.toml                  # linter configuration
+├── .luaurc                      # strict type checking for every file
 └── .pre-commit-config.yaml      # formatting hook
 ```
 

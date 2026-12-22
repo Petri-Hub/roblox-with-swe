@@ -2,6 +2,8 @@
 rojo = "rojo-rbx/rojo@7.8.0"
 stylua = "JohnnyMorganz/stylua@2.6.0"
 selene = "Kampfkarren/selene@0.32.0"
+luau-lsp = "JohnnyMorganz/luau-lsp@1.71.0"
 wally = "UpliftGames/wally@0.3.2"
+wally-package-types = "JohnnyMorganz/wally-package-types@1.7.0"
 jest-roblox-cli = "christopher-buss/jest-roblox-cli@0.4.10"
 rojo-share = "Petri-Hub/rojo-share@0.2.0"

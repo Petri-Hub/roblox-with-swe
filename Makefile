@@ -1,10 +1,20 @@
-.PHONY: build build-staging build-production test-on-system test-on-ocale format-apply format-check lint check-architecture test-architecture serve
+.PHONY: packages build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve
 
 -include .env
 
 export JEST_ROBLOX_OPEN_CLOUD_API_KEY
 export JEST_ROBLOX_UNIVERSE_ID
 export JEST_ROBLOX_PLACE_ID
+
+# Roblox's API types come from the same luau-lsp release that rokit.toml pins.
+luau_lsp_version := $(shell sed -nE 's/^luau-lsp = ".*@([^"]+)"/\1/p' rokit.toml)
+roblox_types := .luau-lsp/roblox-$(luau_lsp_version).d.luau
+
+# Wally hides the types its packages export, so they are added back after installing.
+packages:
+	wally install
+	rojo sourcemap --output sourcemap.json
+	wally-package-types --sourcemap sourcemap.json Packages/
 
 format-apply:
 	stylua src tests
@@ -14,6 +24,17 @@ format-check:
 
 lint:
 	selene src tests
+
+$(roblox_types):
+	mkdir -p $(@D)
+	curl --fail --location --silent --show-error --retry 3 --output $@.part \
+		https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/$(luau_lsp_version)/scripts/globalTypes.d.luau
+	mv $@.part $@
+
+typecheck: $(roblox_types)
+	rojo sourcemap --output sourcemap.json
+	luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json \
+		--definitions=@roblox=$(roblox_types) --ignore='**/Packages/**' src
 
 check-architecture:
 	python3 scripts/architecture check
