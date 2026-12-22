@@ -26,7 +26,7 @@ Rojo maps `src/server`, `src/client` and `src/shared` to `ServerScriptService.Se
 - **Cross-feature requires go through `init.luau`** (the public surface) or the other feature's `shared/` files. Never into another feature's internals.
 - **The client never requires the server, and the server never requires the client.** They talk through attributes (state) and RemoteEvents (intent).
 - **Features do not depend on each other in a loop.** Extract what they share into a third feature.
-- **Modules stay under 200 lines.** Split by responsibility.
+- **Modules stay within 300 lines.** Split by responsibility.
 - **`require` takes a plain instance path**, so it can be checked.
 
 ## Checks

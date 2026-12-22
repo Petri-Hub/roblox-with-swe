@@ -116,7 +116,10 @@ class ArchitectureTest(unittest.TestCase):
         self.assertIn("shared-pure", self.rules())
 
     def test_module_size_limit(self):
-        self.write("server/a/x/init.luau", "local x = 1\n" * 205)
+        limit = self.config["limits"]["max_lines"]
+        self.write("server/a/x/init.luau", "local x = 1\n" * limit)
+        self.assertNotIn("max-lines", self.rules())
+        self.write("server/a/x/init.luau", "local x = 1\n" * (limit + 1))
         self.assertIn("max-lines", self.rules())
 
     def test_feature_cycles_are_rejected(self):

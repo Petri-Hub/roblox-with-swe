@@ -49,7 +49,7 @@ def _layout(rel, realms):
 
 def _file_rules(rel, text, config, config_shared):
     limit = config["limits"]["max_lines"]
-    lines = text.count("\n") + 1
+    lines = len(text.splitlines())
     if lines > limit:
         yield 1, "max-lines", f"{lines} lines; the limit is {limit}. Split it by responsibility."
     if rel.startswith(config_shared + "/"):
