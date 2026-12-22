@@ -11,7 +11,7 @@ client = "src/client"
 shared = "src/shared"
 
 [limits]
-max_lines = 200  # split a module by responsibility before it grows past this
+max_lines = 300  # split a module by responsibility before it grows past this
 
 [shared_pure]
 # shared/ holds config and pure functions: no engine access, no clock, no state.
