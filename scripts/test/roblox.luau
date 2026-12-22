@@ -3,6 +3,7 @@
 local luau = require("@lune/luau")
 local serde = require("@lune/serde")
 local library = require("@lune/roblox")
+local Random = require("./random")
 local stop = require("./stop")
 local tree = require("./tree")
 
@@ -63,28 +64,6 @@ local function unavailable(name: string): any
 end
 
 local roblox = {}
-
-local Random = {}
-
--- Only unseeded: a seed promises Roblox's exact numbers, and these would not be them.
-function Random.new(seed: number?)
-	if seed ~= nil then
-		stop.because("Random.new(seed) needs the engine to give Roblox's numbers")
-	end
-	local generator = {}
-	function generator.NextNumber(_, min: number?, max: number?): number
-		local low = min or 0
-		return low + math.random() * ((max or 1) - low)
-	end
-	function generator.NextInteger(_, min: number, max: number): number
-		return math.random(min, max)
-	end
-	return setmetatable(generator, {
-		__index = function(_, key: any)
-			return stop.unsupported(`Random:{key}`)
-		end,
-	})
-end
 
 -- Returns the `require` of one spec file. Every spec file gets its own module cache and
 -- globals, as it does in Jest.

@@ -39,7 +39,7 @@ make format-check lint typecheck check-architecture build
 make test-on-system   # Jest in Studio on Linux; it opens a Studio window
 ```
 
-`make test` suits rules and calculations in `src/shared`, not anything that needs the engine. It fails with the reason on what it cannot do (instances at runtime, `task`, seeded `Random`); run those in Jest. `Vector3` keys a table by identity there, not by value.
+`make test` suits rules and calculations in `src/shared`, not anything that needs the engine. It fails with the reason on what it cannot do (instances at runtime, `task`, `Random:NextUnitVector`); run those in Jest. `Vector3` keys a table by identity there, not by value.
 
 Every file is type checked in strict mode, set in `.luaurc`. Give functions typed parameters and results, and don't silence an error with `any` or `--!nocheck`.
 
