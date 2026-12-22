@@ -1,4 +1,4 @@
-.PHONY: build build-staging build-production test-on-system test-on-ocale format-apply format-check lint serve
+.PHONY: build build-staging build-production test-on-system test-on-ocale format-apply format-check lint check-architecture test-architecture serve
 
 -include .env
 
@@ -14,6 +14,12 @@ format-check:
 
 lint:
 	selene src tests
+
+check-architecture:
+	python3 scripts/architecture check
+
+test-architecture:
+	python3 -B scripts/architecture/test_architecture.py
 
 dist:
 	mkdir -p dist
