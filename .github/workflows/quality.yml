@@ -35,7 +35,10 @@ jobs:
         run: make check-architecture test-architecture
 
       - name: Install Wally packages
-        run: wally install
+        run: make packages
+
+      - name: Check types
+        run: make typecheck
 
       - name: Build place
         run: make build
