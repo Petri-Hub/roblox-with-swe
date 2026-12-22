@@ -5,7 +5,7 @@ import re
 import textwrap
 from dataclasses import dataclass, field
 
-VERBS = ("server", "client", "expect", "walk", "teleport", "key", "click", "shot", "device", "wait")
+VERBS = ("server", "client", "expect", "walk", "teleport", "use", "audit", "key", "click", "shot", "device", "wait")
 CODE_VERBS = ("server", "client", "expect")
 SIDES = ("server", "client")
 NUMBER = r"-?\d+(?:\.\d+)?"
@@ -109,15 +109,27 @@ def _code_step(line, verb, rest, block):
 def _target(verb):
     def read(rest):
         if not rest:
-            raise ValueError(f"`{verb}` needs a target: `{verb} 0 3 10` or `{verb} workspace.Chest`")
+            raise ValueError(f"`{verb}` needs a target: `{verb} workspace.Chest` or `{verb} tag:Exit`")
+        if rest.startswith("tag:"):
+            tag = re.fullmatch(r"tag:([\w-]+)(?:\[(\w+)=([^\]]*)\])?", rest)
+            if not tag:
+                raise ValueError(f"write `{verb} tag:Name` or `{verb} tag:Name[Attribute=Value]`")
+            return {"tag": tag.group(1), "attribute": tag.group(2), "value": (tag.group(3) or "").strip("\"'")}
         point = re.fullmatch(POINT.replace(r"\s+", r"[\s,]+"), rest)
-        if point:
+        if point and verb != "use":
             return {"point": [float(n) for n in point.groups()]}
-        if re.match(r"-?\d", rest):
-            raise ValueError(f"a position is three numbers: `{verb} 0 3 10`")
+        if point or re.match(r"-?\d", rest):
+            raise ValueError("`use` takes an instance or a tag, not a position" if verb == "use"
+                             else f"a position is three numbers: `{verb} 0 3 10`")
         return {"expression": rest}
 
     return read
+
+
+def _audit(rest):
+    if rest:
+        raise ValueError("`audit` takes nothing after it")
+    return {}
 
 
 def _key(rest):
@@ -164,6 +176,8 @@ def _wait(rest):
 _ARGUMENTS = {
     "walk": _target("walk"),
     "teleport": _target("teleport"),
+    "use": _target("use"),
+    "audit": _audit,
     "key": _key,
     "click": _click,
     "shot": _shot,

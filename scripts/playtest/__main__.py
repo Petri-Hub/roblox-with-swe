@@ -21,6 +21,7 @@ import report
 import session
 import steps
 import studio
+import targets
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAY_SECONDS = 190
@@ -152,7 +153,9 @@ def play_once(turn, plan, place, folder, files, result, log):
             result.failures.append("the character didn't load within 20 s")
             break
         time.sleep(0.5)
+    turn.lua("Client", targets.WATCH)
     try:
+        shown = 0
         for step in plan:
             began = time.monotonic()
             try:
@@ -161,6 +164,8 @@ def play_once(turn, plan, place, folder, files, result, log):
             except steps.StepFailed as error:
                 result.failures.append(f"line {step.line} {step.verb}: {error}")
                 log.append(f"FAIL line {step.line} {step.verb} {step.text}")
+            log += [f"line {line} {side} returned: {text}" for line, side, text in runner.values[shown:]]
+            shown = len(runner.values)
         observe(turn, result, log, files)
     except OutOfTime:
         observe(turn, result, log, files)  # what the game printed usually says why it was slow

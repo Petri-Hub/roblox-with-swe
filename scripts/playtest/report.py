@@ -35,7 +35,7 @@ def verdict(result):
 
 def render(result, log):
     """At most LIMIT lines: failures and errors first, the verdict always last."""
-    findings = [f"FAIL {f}" for f in result.failures]
+    findings = [line for f in result.failures for line in f"FAIL {f}".split("\n")]
     for wanted in ("error", "warning"):
         findings += [f"{wanted.upper()} x{n} {message}"
                      for (level, message), n in result.problems.items() if level == wanted]
@@ -53,5 +53,6 @@ def render(result, log):
 
 
 def _short(line):
-    line = " ".join(line.split())
+    indent = line[: len(line) - len(line.lstrip())]
+    line = indent + " ".join(line.split())
     return line if len(line) <= WIDTH else line[: WIDTH - 3] + "..."

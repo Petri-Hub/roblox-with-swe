@@ -10,11 +10,13 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit  # noqa: E402
 import output  # noqa: E402
 import play  # noqa: E402
 import report  # noqa: E402
 import session  # noqa: E402
 import steps  # noqa: E402
+import targets  # noqa: E402
 
 FILES = {
     "ServerScriptService.Server.core.characters": "src/server/core/characters/init.luau",
@@ -54,6 +56,15 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(teleport.args["expression"], "workspace.Chest")
         self.assertEqual(click.args["path"], ["Hud", "Buy"])
         self.assertEqual((shot.args["from"], shot.args["at"]), ([0, 9, 0], [1, 1, 1]))
+
+    def test_use_and_tag_targets(self):
+        use, walk, check = play.parse("use tag:Station[Kind=Stash]\nwalk tag:Exit\naudit\n")
+        self.assertEqual((use.args["tag"], use.args["attribute"], use.args["value"]), ("Station", "Kind", "Stash"))
+        self.assertIsNone(walk.args["attribute"])
+        self.assertEqual(check.verb, "audit")
+        self.assertIn('GetAttribute("Kind")', targets.every(use.args))
+        for source in ("use 1 2 3", "use tag:", "audit now"):
+            self.assertEqual(len(problems_in(source)), 1, source)
 
     def test_a_bad_line_is_named_with_its_fix(self):
         for source, fix in (
@@ -121,6 +132,19 @@ class StepTest(unittest.TestCase):
         for path in ("/home/u/lab/kit", "/srv/x/y", "/home/u/Documents/z"):
             self.assertTrue(session.allows(shown, Path(path), home), path)
         self.assertFalse(session.allows(shown, Path("/home/u/other"), home))
+
+
+class AuditTest(unittest.TestCase):
+    def test_a_picture_is_black_flat_or_fine(self):
+        self.assertIn("black", audit.judge([2, 4, 6] * 10))
+        self.assertIn("flat", audit.judge([120, 121] * 10))
+        self.assertIsNone(audit.judge([10, 90, 200] * 10))
+
+    def test_findings_are_worst_first_and_at_most_twelve(self):
+        answer = json.dumps([{"rank": n, "path": f"Hud.L{n}", "message": "bad", "more": n % 2} for n in range(20)])
+        lines = audit.findings(answer, None)
+        self.assertEqual((len(lines), lines[0]), (audit.LIMIT, "Hud.L19: bad (+1 more beside it)"))
+        self.assertIn("more findings", lines[-1])
 
 
 class ReportTest(unittest.TestCase):

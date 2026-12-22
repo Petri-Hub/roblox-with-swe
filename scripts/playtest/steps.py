@@ -3,7 +3,9 @@
 import re
 import time
 
+import audit
 import luau
+import targets
 
 SIDE = {"server": "Server", "client": "Client"}
 COMPARISON = re.compile(r"==|~=|>=|<=|<|>")
@@ -49,6 +51,7 @@ class Runner:
         self.folder = folder
         self.values = []  # (line, side, what the step returned)
         self.shots = []
+        self.phone = False
 
     def run(self, step):
         """Returns nothing; raises StepFailed with what was expected and what was seen."""
@@ -90,10 +93,12 @@ class Runner:
     def _walk(self, step, args):
         point = args.get("point")
         if not point:
-            found = self.session.lua("Client", luau.approach(args["expression"], step.text))
+            found = self.session.lua("Client", luau.approach(targets.nearest(args, step.text), step.text))
             if not found.startswith("P "):
                 raise StepFailed(relabel(found.removeprefix("E"), step.line))
             point = [float(n) for n in found[2:].split()]
+        if 0 <= float(self.session.lua("Client", luau.distance_to(point))) <= 2:
+            return  # already there, and Studio finds no route to where the character stands
         where = dict(zip("xyz", point))
         text, _ = self.session.call("character_navigation", limit=60, datamodel_type="Client", **where)
         if "Success" not in text:
@@ -106,11 +111,34 @@ class Runner:
         if "point" in args:
             code = luau.teleport_point(args["point"])
         else:
-            code = luau.teleport_beside(args["expression"], step.text)
+            code = luau.teleport_beside(targets.nearest(args, step.text), step.text)
         result = self.session.lua("Client", code)
         if result != "ok":
             raise StepFailed(relabel(result.removeprefix("E"), step.line))
         time.sleep(0.5)  # physics settles and the server receives the new position
+
+    def _use(self, step, args):
+        found = self.session.lua("Client", targets.stand_by_prompt(args, step.text))
+        if not found.startswith("ok "):
+            raise StepFailed(relabel(found.removeprefix("E"), step.line))
+        _, key, hold = found.split()
+        self._key(step, {"key": key, "seconds": float(hold) + 0.3 if float(hold) else 0})
+        used = self.session.lua("Client", targets.USED) == "ok"
+        if not used and self.phone:
+            self.session.lua("Client", targets.TAP)
+            used = self.session.lua("Client", targets.USED) == "ok"
+        if not used:
+            raise StepFailed(f"held {key} on the shown prompt of {step.text}, and it didn't trigger")
+
+    def _audit(self, step, args):
+        answer = self.session.lua("Client", audit.code(self.phone), seconds=25)
+        if not answer.startswith("["):
+            raise StepFailed(f"the audit itself failed: {clean(answer)}")
+        _, images = self._capture("audit")
+        found = audit.findings(answer, images[0] if images else None)
+        if found:
+            count = f"{len(found)} finding{'s' if len(found) > 1 else ''} on {'phone' if self.phone else 'desktop'}"
+            raise StepFailed("\n".join([count, *(f"  - {line}" for line in found)]))
 
     def _key(self, step, args):
         key, left = args["key"], int(args["seconds"] * 1000)
@@ -142,18 +170,25 @@ class Runner:
 
     def _shot(self, step, args):
         camera = {"camera_position": args["from"], "look_at_position": args["at"]} if args["from"] else {}
-        text, images = self.session.call("screen_capture", limit=60, datamodel_type="Client",
-                                         capture_id=args["name"], **camera)
+        text, images = self._capture(args["name"], **camera)
         if not images:
             raise StepFailed(clean(text))
         path = self.folder / f"{args['name']}.jpg"
         path.write_bytes(images[0])
         self.shots.append(path)
 
+    def _capture(self, name, **camera):
+        self.session.lua("Client", targets.UNCOVER)
+        try:
+            return self.session.call("screen_capture", limit=60, datamodel_type="Client", capture_id=name, **camera)
+        finally:
+            self.session.lua("Client", targets.RECOVER)
+
     def _device(self, step, args):
         result = self.session.lua("Client", luau.PHONE if args["device"] == "phone" else luau.DESKTOP)
         if result != "ok":
             raise StepFailed(clean(result))
+        self.phone = args["device"] == "phone"
 
     def _wait(self, step, args):
         time.sleep(args["seconds"])

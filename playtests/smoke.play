@@ -4,6 +4,8 @@ expect server character and character:FindFirstChild("HumanoidRootPart") within 
 expect client character and character.Humanoid.Health > 0
 wait 1
 shot desktop
+audit
 device phone
 shot phone
+audit
 device desktop

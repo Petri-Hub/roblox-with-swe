@@ -85,7 +85,7 @@ spot = Vector3.new(spot.X, frame.Position.Y - half.Y + 3, spot.Z)
 
 
 def _beside(expression, shown):
-    return _BESIDE.replace("{expression}", expression).replace("{shown}", _safe(shown))
+    return _BESIDE.replace("{expression}", expression).replace("{shown}", safe(shown))
 
 
 def approach(expression, shown):
@@ -198,5 +198,5 @@ def _vector(point):
     return ", ".join(repr(float(n)) for n in point)
 
 
-def _safe(text):
+def safe(text):
     return text.replace("\\", "").replace('"', "'")
