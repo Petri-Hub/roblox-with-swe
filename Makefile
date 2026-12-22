@@ -1,4 +1,4 @@
-.PHONY: packages build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve
+.PHONY: packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve
 
 -include .env
 
@@ -53,6 +53,10 @@ build-staging: dist
 
 build-production: dist
 	rojo build --output ./dist/production.rbxlx
+
+# Specs in Lune, without Studio. SPEC=Name runs the matching files only.
+test:
+	@lune run scripts/test "$(SPEC)"
 
 test-on-system:
 	jest-roblox-cli

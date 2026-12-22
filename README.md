@@ -170,6 +170,9 @@ To view the place in Roblox Studio, open a built `.rbxlx` file or run `make serv
 ### Testing
 
 ```bash
+# Run the specs in Lune, without Studio or the engine.
+make test
+
 # Run the Jest regression tests through Vinegar.
 make test-on-system
 
