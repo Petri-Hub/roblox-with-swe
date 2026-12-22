@@ -1,0 +1,145 @@
+"""Self-test of what doesn't need Studio: parsing, path translation and the report.
+
+Run: python3 scripts/playtest/test_playtest.py
+"""
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import output  # noqa: E402
+import play  # noqa: E402
+import report  # noqa: E402
+import session  # noqa: E402
+import steps  # noqa: E402
+
+FILES = {
+    "ServerScriptService.Server.core.characters": "src/server/core/characters/init.luau",
+    "StarterPlayer.StarterPlayerScripts.Client.ui.hud": "src/client/ui/hud.luau",
+}
+
+
+def problems_in(source):
+    try:
+        play.parse(source)
+    except play.PlayError as error:
+        return error.problems
+    return []
+
+
+class ParseTest(unittest.TestCase):
+    def test_the_shipped_plays_are_valid(self):
+        for path in (Path(__file__).resolve().parents[2] / "playtests").glob("*.play"):
+            self.assertEqual(problems_in(path.read_text()), [], path.name)
+
+    def test_indented_lines_continue_a_step_and_keep_their_line_numbers(self):
+        first, second = play.parse("# hi\nserver\n  local a = 1\n\n  return #{a}\nwait 2  # short\n")
+        self.assertEqual(first.args["code"], "local a = 1\n\nreturn #{a}")
+        self.assertEqual(first.args["code_line"], 3)
+        self.assertEqual((second.line, second.args["seconds"]), (6, 2.0))
+
+    def test_expect_reads_its_side_and_timeout(self):
+        step, plain = play.parse("expect server x == 1 within 20\nexpect client ready\n")
+        self.assertEqual((step.args["side"], step.args["code"], step.args["within"]), ("server", "x == 1", 20))
+        self.assertEqual(plain.args["within"], 5)
+
+    def test_targets_and_paths(self):
+        walk, teleport, click, shot = play.parse(
+            "walk 1 -2.5 3\nteleport workspace.Chest\nclick game.Players.LocalPlayer.PlayerGui.Hud.Buy\n"
+            "shot top from 0 9 0 at 1 1 1\n")
+        self.assertEqual(walk.args["point"], [1, -2.5, 3])
+        self.assertEqual(teleport.args["expression"], "workspace.Chest")
+        self.assertEqual(click.args["path"], ["Hud", "Buy"])
+        self.assertEqual((shot.args["from"], shot.args["at"]), ([0, 9, 0], [1, 1, 1]))
+
+    def test_a_bad_line_is_named_with_its_fix(self):
+        for source, fix in (
+            ("wiat 1", "Did you mean `wait`"),
+            ("key e", "Write `E`"),
+            ("expect x == 1", "needs a side"),
+            ("walk 1 2", "three numbers"),
+            ("record a", "isn't supported"),
+            ("  wait 1", "Remove the indent"),
+            ("shot my shot", "shot NAME"),
+        ):
+            found = problems_in(source)
+            self.assertEqual(len(found), 1, source)
+            self.assertTrue(found[0].startswith("line 1:") and fix in found[0], found[0])
+
+
+class OutputTest(unittest.TestCase):
+    def test_the_sourcemap_gives_files_by_roblox_path(self):
+        tree = {"name": "game", "children": [{"name": "ReplicatedStorage", "children": [
+            {"name": "Config", "filePaths": ["src/shared/Config.luau"]}]}]}
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as handle:
+            json.dump(tree, handle)
+            handle.flush()
+            self.assertEqual(output.sourcemap(handle.name), {"ReplicatedStorage.Config": "src/shared/Config.luau"})
+
+    def test_paths_are_translated_and_repeats_counted(self):
+        boom = ("MessageError", "ServerScriptService.Server.core.characters:12: boom")
+        found = output.problems([
+            boom, ("MessageInfo", "Stack Begin"), boom,
+            ("MessageError", "Players.Bob.PlayerScripts.Client.ui.hud:3: nil"),
+            ("MessageOutput", "just a print"),
+        ], FILES)
+        self.assertEqual(found, {
+            ("error", "src/server/core/characters/init.luau:12: boom"): 2,
+            ("error", "src/client/ui/hud.luau:3: nil"): 1,
+        })
+
+    def test_an_error_without_a_location_takes_it_from_the_stack(self):
+        found = output.problems([
+            ("MessageError", "bad thing"), ("MessageInfo", "Stack Begin"),
+            ("MessageInfo", "Script 'ServerScriptService.Server.core.characters', Line 4"),
+        ], FILES)
+        self.assertEqual(list(found), [("error", "src/server/core/characters/init.luau:4: bad thing")])
+
+    def test_errors_raised_by_steps_are_not_the_games(self):
+        found = output.problems([
+            ("MessageError", "bad"), ("MessageInfo", "Stack Begin"),
+            ("MessageInfo", "Script 'AssistantCommand', Line 2"),
+        ], FILES)
+        self.assertEqual(found, {})
+
+
+class StepTest(unittest.TestCase):
+    def test_studio_lines_become_play_file_lines(self):
+        self.assertEqual(steps.relabel("x.builtin_A.Tool:80: AssistantCommand:3: boom", 10), "line 12: boom")
+
+    def test_the_left_side_of_a_lone_comparison(self):
+        self.assertEqual(steps.left_side('a:Get("==") >= 2'), 'a:Get("==")')
+        self.assertIsNone(steps.left_side("a == 1 and b"))
+        self.assertIsNone(steps.left_side("f(a == 1)"))
+
+    def test_sandbox_permissions(self):
+        shown = "[Context]\nfilesystems=xdg-documents;~/lab:ro;/srv/x;\n"
+        home = Path("/home/u")
+        for path in ("/home/u/lab/kit", "/srv/x/y", "/home/u/Documents/z"):
+            self.assertTrue(session.allows(shown, Path(path), home), path)
+        self.assertFalse(session.allows(shown, Path("/home/u/other"), home))
+
+
+class ReportTest(unittest.TestCase):
+    def test_a_clean_play_is_ok_even_with_warnings(self):
+        result = report.Result(problems={("warning", "careful"): 2}, shots=["a.jpg"], numbers="parts 1")
+        text = report.render(result, "log.txt")
+        self.assertIn("WARNING x2 careful", text)
+        self.assertEqual(text.splitlines()[-1], "playtest: ok")
+        self.assertTrue(result.ok)
+
+    def test_the_verdict_counts_and_the_report_stays_short(self):
+        result = report.Result(failures=["line 2 expect: no"] * 2,
+                               problems={("warning", f"w{i}"): 1 for i in range(50)} | {("error", "e" * 500): 1})
+        lines = report.render(result, "log.txt").splitlines()
+        self.assertEqual(len(lines), report.LIMIT)
+        self.assertEqual(lines[-1], "playtest: 2 failed steps, 1 error")
+        self.assertTrue(lines[2].startswith("ERROR"))
+        self.assertLessEqual(max(map(len, lines)), report.WIDTH)
+
+
+if __name__ == "__main__":
+    unittest.main()

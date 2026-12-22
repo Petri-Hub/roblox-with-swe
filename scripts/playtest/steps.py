@@ -1,0 +1,159 @@
+"""Run one step against a playing Studio. A step that fails raises StepFailed."""
+
+import re
+import time
+
+import luau
+
+SIDE = {"server": "Server", "client": "Client"}
+COMPARISON = re.compile(r"==|~=|>=|<=|<|>")
+
+
+class StepFailed(Exception):
+    pass
+
+
+def clean(message):
+    """Drop the paths of Studio's own tool scripts from an error it returns."""
+    return re.sub(r"(?:\S*builtin_\S+?:\d+: )+", "", message).strip()
+
+
+def relabel(message, code_line):
+    """Turn "AssistantCommand:3: boom" into the line of the .play file."""
+    return re.sub(r"(?:\S*)AssistantCommand:(\d+):",
+                  lambda m: f"line {code_line + int(m.group(1)) - 1}:", clean(message))
+
+
+def left_side(expression):
+    """The left of a lone comparison, whose value explains a `false` better than `false` does."""
+    depth, quote = 0, ""
+    for index, char in enumerate(expression):
+        if quote:
+            quote = "" if char == quote and expression[index - 1] != "\\" else quote
+        elif char in "\"'`":
+            quote = char
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif depth == 0 and COMPARISON.match(expression, index):
+            if re.search(r"\b(and|or|not)\b", expression):
+                return None
+            return expression[:index].strip()
+    return None
+
+
+class Runner:
+    def __init__(self, session, folder):
+        self.session = session
+        self.folder = folder
+        self.values = []  # (line, side, what the step returned)
+        self.shots = []
+
+    def run(self, step):
+        """Returns nothing; raises StepFailed with what was expected and what was seen."""
+        getattr(self, f"_{step.verb}")(step, step.args)
+
+    def evaluate(self, side, code, code_line):
+        """Returns (error, truthy, shown values)."""
+        text = self.session.lua(SIDE[side], luau.step(code))
+        if text[:1] in ("T", "F"):
+            return None, text[0] == "T", text[1:]
+        return relabel(text.removeprefix("E"), code_line), False, ""
+
+    def _server(self, step, args):
+        error, _, shown = self.evaluate(args["side"], args["code"], args["code_line"])
+        if error:
+            raise StepFailed(error)
+        if shown:
+            self.values.append((step.line, args["side"], shown))
+
+    _client = _server
+
+    def _expect(self, step, args):
+        code = f"return {args['code']}"
+        end = time.monotonic() + args["within"]
+        while True:
+            error, truthy, shown = self.evaluate(args["side"], code, args["code_line"])
+            if truthy:
+                return
+            if time.monotonic() >= end:
+                break
+            time.sleep(0.2)
+        seen = error or shown or "nil"
+        left = left_side(args["code"])
+        if left and not error:
+            _, _, value = self.evaluate(args["side"], f"return {left}", args["code_line"])
+            seen += f" ({left} is {value or 'nil'})"
+        raise StepFailed(f"expected {args['code']}, saw {seen} after {args['within']:g} s")
+
+    def _walk(self, step, args):
+        point = args.get("point")
+        if not point:
+            found = self.session.lua("Client", luau.approach(args["expression"], step.text))
+            if not found.startswith("P "):
+                raise StepFailed(relabel(found.removeprefix("E"), step.line))
+            point = [float(n) for n in found[2:].split()]
+        where = dict(zip("xyz", point))
+        text, _ = self.session.call("character_navigation", limit=60, datamodel_type="Client", **where)
+        if "Success" not in text:
+            raise StepFailed(clean(text))
+        left = float(self.session.lua("Client", luau.distance_to(point)))
+        if not 0 <= left <= 6:
+            raise StepFailed(f"the character stopped {left:.0f} studs short of {step.text}")
+
+    def _teleport(self, step, args):
+        if "point" in args:
+            code = luau.teleport_point(args["point"])
+        else:
+            code = luau.teleport_beside(args["expression"], step.text)
+        result = self.session.lua("Client", code)
+        if result != "ok":
+            raise StepFailed(relabel(result.removeprefix("E"), step.line))
+        time.sleep(0.5)  # physics settles and the server receives the new position
+
+    def _key(self, step, args):
+        key, left = args["key"], int(args["seconds"] * 1000)
+        if not left:
+            actions = [{"action": "keyPress", "key_code": key}]
+        else:
+            actions = [{"action": "keyDown", "key_code": key}]
+            while left > 0:
+                actions.append({"action": "wait", "wait_time_ms": min(left, 10000)})
+                left -= 10000
+            actions.append({"action": "keyUp", "key_code": key})
+        self._input("user_keyboard_input", actions)
+
+    def _click(self, step, args):
+        end = time.monotonic() + 5
+        while (found := self.session.lua("Client", luau.find_gui(args["path"]))) != "ok":
+            if time.monotonic() > end:
+                raise StepFailed(f"can't click {step.text}: {clean(found)}")
+            time.sleep(0.2)
+        path = ".".join(["LocalPlayer", "PlayerGui", *args["path"]])
+        self._input("user_mouse_input",
+                    [{"action": "mouseButtonClick", "mouse_button": "left", "instance_path": path}])
+
+    def _input(self, tool, actions):
+        text, _ = self.session.call(tool, limit=60, datamodel_type="Client", actions=actions)
+        if "Success" not in text:
+            raise StepFailed(clean(text))
+        time.sleep(0.3)  # let the game react before the next step
+
+    def _shot(self, step, args):
+        camera = {"camera_position": args["from"], "look_at_position": args["at"]} if args["from"] else {}
+        text, images = self.session.call("screen_capture", limit=60, datamodel_type="Client",
+                                         capture_id=args["name"], **camera)
+        if not images:
+            raise StepFailed(clean(text))
+        path = self.folder / f"{args['name']}.jpg"
+        path.write_bytes(images[0])
+        self.shots.append(path)
+
+    def _device(self, step, args):
+        result = self.session.lua("Client", luau.PHONE if args["device"] == "phone" else luau.DESKTOP)
+        if result != "ok":
+            raise StepFailed(clean(result))
+
+    def _wait(self, step, args):
+        time.sleep(args["seconds"])

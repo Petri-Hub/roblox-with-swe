@@ -1,6 +1,8 @@
-.PHONY: packages build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve
+.PHONY: packages build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture playtest test-playtest serve
 
 -include .env
+
+PLAY ?= smoke
 
 export JEST_ROBLOX_OPEN_CLOUD_API_KEY
 export JEST_ROBLOX_UNIVERSE_ID
@@ -41,6 +43,16 @@ check-architecture:
 
 test-architecture:
 	python3 -B scripts/architecture/test_architecture.py
+
+Packages:
+	$(MAKE) packages
+
+# Play the game in Studio, following playtests/$(PLAY).play.
+playtest: | Packages
+	@python3 -B scripts/playtest run $(PLAY)
+
+test-playtest:
+	python3 -B scripts/playtest/test_playtest.py
 
 dist:
 	mkdir -p dist

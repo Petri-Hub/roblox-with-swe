@@ -42,6 +42,28 @@ Every file is type checked in strict mode, set in `.luaurc`. Give functions type
 
 Fix the code when a check fails; don't loosen `architecture.toml` to make it pass.
 
+## Playtest
+
+Run `make playtest` (or `PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at the screenshots. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
+
+| Step | Does |
+|---|---|
+| `server CODE`, `client CODE` | Runs Luau; `player`, `character` defined; reports returns |
+| `expect server\|client EXPR [within 20]` | Retries until truthy (5 s default) |
+| `walk TARGET`, `teleport TARGET` | `x y z` or an instance |
+| `key E [for 2]`, `click Gui.Path.Button` | Input |
+| `shot NAME [from x y z at x y z]` | Screenshot |
+| `device phone\|desktop`, `wait SECONDS` | Screen; pause |
+
+```text
+teleport workspace.Chest
+key E
+expect server player:GetAttribute("Gold") == 10
+shot looted
+```
+
+Steps can't see game state held in Lua: `require` and `_G` give a fresh copy. Check attributes and instances.
+
 ## Features
 
 Keep this table current when a feature is added, or when what it owns, exposes or listens to changes.

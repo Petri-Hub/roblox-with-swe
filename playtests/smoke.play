@@ -1,0 +1,9 @@
+# The empty project works: the character exists, and it looks right on desktop and phone.
+# Errors in Studio's output fail the run by themselves.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+expect client character and character.Humanoid.Health > 0
+wait 1
+shot desktop
+device phone
+shot phone
+device desktop
