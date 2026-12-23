@@ -1,0 +1,67 @@
+# Turns the world gallery on: walks three rooms, opens each kind of furniture, takes
+# from it, and looks at both themes, on desktop and phone.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("WorldGallery", true)
+expect client workspace:GetAttribute("WorldGalleryReady") within 30
+teleport tag:GallerySpot[Room=Office1]
+wait 1.5
+shot office-start
+audit
+
+use workspace.WorldGalleryOffice.Furniture.Desk1
+wait 0.6
+expect client workspace.WorldGalleryOffice.Furniture.Desk1:GetAttribute("Open")
+shot desk-open
+audit
+use workspace.WorldGalleryOffice.Furniture.Desk1
+expect server player:GetAttribute("GalleryTaken") == 1
+expect client workspace.WorldGalleryOffice.Furniture.Desk1:FindFirstChild("Item") == nil
+shot desk-taken
+wait 0.6
+use workspace.WorldGalleryOffice.Furniture.Desk1
+wait 0.6
+expect client not workspace.WorldGalleryOffice.Furniture.Desk1:GetAttribute("Open")
+
+use workspace.WorldGalleryOffice.Furniture.Filingcabinet1
+wait 0.6
+shot cabinet-open
+use workspace.WorldGalleryOffice.Furniture.Filingcabinet1
+expect server player:GetAttribute("GalleryTaken") == 2
+
+walk tag:GallerySpot[Room=Office2]
+shot office-room2
+audit
+use workspace.WorldGalleryOffice.Furniture.Locker2
+wait 0.6
+shot locker-open
+use workspace.WorldGalleryOffice.Furniture.Locker2
+expect server player:GetAttribute("GalleryTaken") == 3
+shot locker-taken
+
+use workspace.WorldGalleryOffice.Furniture.Cupboard2
+wait 0.6
+shot cupboard-open
+use workspace.WorldGalleryOffice.Furniture.Cupboard2
+expect server player:GetAttribute("GalleryTaken") == 4
+
+walk tag:GallerySpot[Room=Office3]
+shot office-room3
+audit
+
+teleport tag:GallerySpot[Room=Cellar1]
+wait 2
+shot cellar-start
+audit
+use workspace.WorldGalleryCellar.Furniture.Desk1
+wait 0.6
+shot cellar-desk
+
+device phone
+wait 1
+shot phone-cellar
+audit
+use workspace.WorldGalleryCellar.Furniture.Desk1
+expect server player:GetAttribute("GalleryTaken") == 5
+shot phone-taken
+audit
+device desktop
