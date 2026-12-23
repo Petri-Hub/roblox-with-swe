@@ -7,6 +7,7 @@ code written against the old surface still means the same.
 from typing import NamedTuple
 
 import luautypes
+import sides
 from luautypes import NIL, show
 
 
@@ -23,12 +24,13 @@ def _quoted(nodes):
     return all(n[0] == "plain" and n[1][:1] in "\"'" for n in nodes)
 
 
-def compare(where, old, new, is_input):
+def compare(where, old, new, is_input, envs):
     """Yield a Break for each way `new` would break code that used `old`."""
     if old == new or show(old) == "unknown":
         return
     before, after = _members_of(old), _members_of(new)
-    was_optional, is_optional = NIL in before, NIL in after
+    was_optional = sides.can_be_nil(old, envs[0])
+    is_optional = sides.can_be_nil(new, envs[1])
     before = [n for n in before if n != NIL]
     after = [n for n in after if n != NIL]
     if is_input and was_optional and not is_optional:
@@ -38,7 +40,7 @@ def compare(where, old, new, is_input):
     changed = Break("option-changed", f"{where} was {show(old)} and is {show(new)}")
     if len(before) == 1 and len(after) == 1 and before[0][0] == after[0][0] in ("record", "function"):
         walk = _record if before[0][0] == "record" else _function
-        yield from walk(where, before[0], after[0], is_input)
+        yield from walk(where, before[0], after[0], is_input, envs)
         return
     removed = [n for n in before if n not in after]
     added = [n for n in after if n not in before]
@@ -47,77 +49,55 @@ def compare(where, old, new, is_input):
         yield changed
 
 
-def _record(where, old, new, is_input):
+def _record(where, old, new, is_input, envs):
     for name, node in old[1].items():
+        # `[string]: X` rejects or types whatever else is written, so losing it is a change
         if name not in new[1]:
-            yield Break("option-removed", f"{where}.{name} is gone")
+            indexer = name.startswith("[")
+            yield Break("option-changed" if indexer else "option-removed", f"{where}.{name} is gone")
         else:
-            yield from compare(f"{where}.{name}", node, new[1][name], is_input)
+            yield from compare(f"{where}.{name}", node, new[1][name], is_input, envs)
     for name, node in new[1].items():
-        if is_input and name not in old[1] and NIL not in _members_of(node):
+        if is_input and name not in old[1] and not name.startswith("[") and not sides.can_be_nil(node, envs[1]):
             yield Break("option-required", f"{where}.{name} is new and required")
 
 
-def _function(where, old, new, is_input):
+def _function(where, old, new, is_input, envs):
     before, after = old[1], new[1]
     if len(after) < len(before):
         yield Break("option-removed", f"{where} lost a parameter")
     for (name, was), (_, now) in zip(before, after):
         # what a result's function receives is written by the game, and the reverse
-        yield from compare(f"{where}({name or '...'})", was, now, not is_input)
+        yield from compare(f"{where}({name or '...'})", was, now, not is_input, envs)
     for name, node in after[len(before) :]:
         # a function the game writes may ignore what it is given; one it calls may not
-        if not is_input and NIL not in _members_of(node):
+        if not is_input and not sides.can_be_nil(node, envs[1]):
             yield Break("option-required", f"{where} has a new required parameter {name}".rstrip())
     if show(old[2]) != "()":
-        yield from compare(f"{where} result", old[2], new[2], is_input)
+        yield from compare(f"{where} result", old[2], new[2], is_input, envs)
 
 
-def _names(node, found):
-    """Every type name written inside `node`."""
-    if node[0] == "plain":
-        found.add(node[1])
-    elif node[0] in ("union", "tuple"):
-        for member in node[1]:
-            _names(member, found)
-    elif node[0] == "record":
-        for member in node[1].values():
-            _names(member, found)
+def breaks(old, new, part=None):
+    """Every Break between two surfaces of the same file.
 
-
-def _inputs(surface):
-    """The exported types a game writes: parameters of members, and what is inside them."""
-    types = {name: luautypes.read(text) for name, text in surface["types"].items()}
-    pending = set()
-    for signature in surface["members"].values():
-        if signature:
-            for _, node in luautypes.read(signature)[1]:
-                _names(node, pending)
-    inputs = set()
-    while pending:
-        name = pending.pop()
-        if name in types and name not in inputs:
-            inputs.add(name)
-            _names(types[name], pending)
-    return inputs
-
-
-def breaks(old, new):
-    """Every Break between two surfaces of the same file."""
-    inputs = _inputs(old)
+    `part` is the surfaces of every public file of its part, before and after.
+    """
+    before, after = part or ([old], [new])
+    envs = sides.environment(before), sides.environment(after)
+    inputs = sides.inputs(before)
     for name, text in old["types"].items():
         if name not in new["types"]:
             yield Break("option-removed", f"type {name} is gone")
             continue
         node = luautypes.read(text)
         is_input = name in inputs or (node[0] == "union" and _quoted(node[1]))
-        yield from compare(name, node, luautypes.read(new["types"][name]), is_input)
+        yield from compare(name, node, luautypes.read(new["types"][name]), is_input, envs)
     for name, signature in old["members"].items():
         if name not in new["members"]:
             yield Break("member-removed", f"{name} is gone")
         elif signature and new["members"][name]:
             now = luautypes.read(new["members"][name])
-            yield from compare(name, luautypes.read(signature), now, False)
+            yield from compare(name, luautypes.read(signature), now, False, envs)
     yield from _defaults(old, new)
 
 
@@ -127,7 +107,7 @@ def _fields(surface):
     for text in surface["types"].values():
         node = luautypes.read(text)
         if node[0] == "record":
-            found.update(node[1])
+            found.update(name for name in node[1] if not name.startswith("["))
     return found
 
 

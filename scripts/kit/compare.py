@@ -36,12 +36,15 @@ def run(root, kit, locked):
             changed[rel] = "removed"
         elif rel.startswith("src/"):
             problems.append(f"{rel}: [file-removed] a file of a kit part is gone. Put it back.")
-    for rel, old in sorted(locked["surface"].items()):
-        if rel in gone or not (root / rel).is_file():
-            continue
-        new = project.surface(rel)
-        for found in grew.breaks(old, new):
-            problems.append(f"{rel}: [{found.rule}] {found.message}. Keep it, and add a new option beside it.")
-        if rel in changed:
-            changed[rel] = grew.growth(old, new)
+    for name in project.files:
+        folders = tuple(f"{folder}/" for folder in lock.part_folders(name))
+        before = {rel: old for rel, old in locked["surface"].items() if rel.startswith(folders)}
+        here = {rel for rel in before if (root / rel).is_file()}
+        after = {rel: project.surface(rel) for rel in sorted(here.union(project.public(name)))}
+        part = list(before.values()), list(after.values())
+        for rel in sorted(here):
+            for found in grew.breaks(before[rel], after[rel], part):
+                problems.append(f"{rel}: [{found.rule}] {found.message}. Keep it, and add a new option beside it.")
+            if rel in changed:
+                changed[rel] = grew.growth(before[rel], after[rel])
     return Comparison(problems, changed, unused)

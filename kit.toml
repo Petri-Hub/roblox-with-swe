@@ -5,7 +5,7 @@ tools = ["scripts/architecture", "scripts/test", "scripts/playtest", "scripts/ki
 
 [[part]]
 name = "core/ui"  # src/{server,client,shared}/core/ui
-yours = ["src/shared/core/ui/Theme.luau"]  # made to be edited by the game
+yours = []  # files of the part that a game is meant to edit
 plays = ["ui-gallery"]
 
 [[part]]

@@ -6,7 +6,7 @@ import checker  # noqa: F401
 import luau
 import luautypes
 
-_EXPORT = re.compile(r"(?m)^[ \t]*export[ \t]+type[ \t]+(\w+)")
+_TYPE = re.compile(r"(?m)^[ \t]*(export[ \t]+)?type[ \t]+(\w+)(?=[ \t]*[<=])")
 _DEFAULTED = re.compile(r"\b(?:options|props)\.(\w+)[ \t\n]+or\b(?![ \t\n]*(?:options|props)\.\w+[ \t\n]+then)")
 _NOT_FALSE = re.compile(r"\b(?:options|props)\.(\w+)\s*~=\s*false\b")
 _IF_NIL = re.compile(r"\bif\s+(?:options|props)\.(\w+)\s*==\s*nil\s+then\b(.*?)\belse\s+(?:options|props)\.\1\b", re.S)
@@ -14,17 +14,17 @@ _ENDS = re.compile(r"(?:then|do|and|or|else|elseif|end)\b")
 
 
 def of(text):
-    """{"types": {name: type}, "members": {name: signature}, "defaults": {option: value}}."""
+    """{"types": {name: exported type}, "local": {name: type}, "members": {name: signature}, "defaults": {option: value}}."""
     code = luau.scrub(text, keep_strings=True)
     plain = luau.scrub(text, keep_strings=False)
-    types = {}
-    for match in _EXPORT.finditer(plain):
+    types, local = {}, {}
+    for match in _TYPE.finditer(plain):
         reader = luautypes.Reader(code, match.end())
         if reader.peek() == "<":
             reader.skip_brackets()
         reader.take("=")
-        types[match.group(1)] = luautypes.show(luautypes.parse(reader))
-    return {"types": types, "members": _members(code, plain), "defaults": _defaults(code, plain)}
+        (types if match.group(1) else local)[match.group(2)] = luautypes.show(luautypes.parse(reader))
+    return {"types": types, "local": local, "members": _members(code, plain), "defaults": _defaults(code, plain)}
 
 
 def _signature(code, pos):
