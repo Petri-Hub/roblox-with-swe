@@ -37,6 +37,9 @@ jobs:
       - name: Run specs without the engine
         run: make test
 
+      - name: Test the playtest tool
+        run: make test-playtest
+
       - name: Install Wally packages
         run: make packages
 

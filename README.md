@@ -173,6 +173,9 @@ To view the place in Roblox Studio, open a built `.rbxlx` file or run `make serv
 # Run the specs in Lune, without Studio or the engine.
 make test
 
+# Play the game in Studio and report errors and screenshots (see AGENTS.md).
+make playtest
+
 # Run the Jest regression tests through Vinegar.
 make test-on-system
 

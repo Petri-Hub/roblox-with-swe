@@ -45,6 +45,32 @@ Every file is type checked in strict mode, set in `.luaurc`. Give functions type
 
 Fix the code when a check fails; don't loosen `architecture.toml` to make it pass.
 
+## Playtest
+
+Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at them. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
+
+| Step | Does |
+|---|---|
+| `server CODE`, `client CODE` | Runs Luau; `player`, `character` defined; reports returns |
+| `expect server\|client EXPR [within 20]` | Retries until truthy (5 s default) |
+| `use TARGET` | Stands by its ProximityPrompt and holds its key; says why if it can't |
+| `walk TARGET`, `teleport TARGET` | `x y z`, an instance, `tag:Exit` or `tag:Station[Kind=Stash]` |
+| `key E [for 2]`, `click Gui.Path.Button`, `click client EXPR` | Input |
+| `hold C\|LeftControl until client EXPR`, `release` | Keeps down whichever key works |
+| `STEP unless client EXPR` | Skips `use`, `click`, `key` or `hold` when true |
+| `audit` | Fails on unreadable, hidden or unclickable interface, or a black picture; put it after each `shot` |
+| `shot NAME [from x y z at x y z]` | Screenshot |
+| `device phone\|desktop`, `wait SECONDS` | Screen; pause |
+
+```text
+use tag:Container
+expect server player:GetAttribute("Gold") == 10
+shot looted
+audit
+```
+
+Steps can't see state held in Lua: `require` and `_G` give a fresh copy. Check attributes and instances.
+
 ## Features
 
 Keep this table current when a feature is added, or when what it owns, exposes or listens to changes.
