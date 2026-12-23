@@ -6,11 +6,11 @@ tools = ["scripts/architecture", "scripts/test", "scripts/playtest", "scripts/ki
 [[part]]
 name = "core/ui"  # src/{server,client,shared}/core/ui
 yours = []  # files of the part that a game is meant to edit
-plays = ["ui-gallery", "ui-events", "ui-skins"]
+plays = ["ui-gallery", "ui-events", "ui-skins", "stealth-gallery"]
 
 [[part]]
 name = "core/gallery"
-plays = ["ui-gallery"]
+plays = ["ui-gallery", "ui-events", "ui-skins"]
 
 [[part]]
 name = "core/characters"
@@ -25,7 +25,11 @@ plays = ["stealth-gallery"]
 
 [[part]]
 name = "world/creature"
-plays = ["stealth-gallery"]
+plays = ["stealth-gallery", "stealth-graph"]
+
+[[part]]
+name = "world/stealthgallery"
+plays = ["stealth-gallery", "stealth-graph"]
 
 [[part]]
 name = "world/interact"
@@ -33,8 +37,12 @@ plays = ["world-gallery"]
 
 [[part]]
 name = "world/containers"
-plays = ["world-gallery"]
+plays = ["world-gallery", "world-large"]
 
 [[part]]
 name = "world/level"
-plays = ["world-gallery"]
+plays = ["world-gallery", "world-layout", "world-large"]
+
+[[part]]
+name = "world/gallery"
+plays = ["world-gallery", "world-layout"]
