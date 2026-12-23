@@ -14,3 +14,15 @@ plays = ["ui-gallery"]
 
 [[part]]
 name = "core/characters"
+
+[[part]]
+name = "player/stance"
+plays = ["stealth-gallery"]
+
+[[part]]
+name = "player/hiding"
+plays = ["stealth-gallery"]
+
+[[part]]
+name = "world/creature"
+plays = ["stealth-gallery"]
