@@ -40,13 +40,17 @@ shot face from 24 4 223 at 34 5 224
 audit
 shot side from 27 5 220 at 34 4 224
 
-# the crouch pose, from the side
+# the crouch pose, from the side, with it well out of the way
+server
+    local hunter = workspace.StealthGallery.Hunter
+    local at = hunter:GetPivot().Position
+    hunter:PivotTo(CFrame.lookAt(Vector3.new(68, at.Y, 224), Vector3.new(80, at.Y, 224)))
 teleport 14 3 224
 key C
 expect server character:GetAttribute("Crouching") == true
 expect server character.Humanoid.WalkSpeed == 6
 wait 1
-shot crouch-pose from 20 3.5 228 at 13 2 224
+shot crouch-pose from 14 3.5 229 at 14 2.2 224
 audit
 
 # crouch past its back
@@ -136,7 +140,7 @@ teleport 40 3 224
 client workspace.CurrentCamera.CFrame = CFrame.lookAt(character.Head.Position, Vector3.new(8, 5, 224))
 server player:SetAttribute("CreatureSafeUntil", 0)
 expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Chase" within 3
-wait 0.9
+wait 0.2
 shot lunge
 expect server player:GetAttribute("GalleryCaught") == 1 within 8
 expect server (character:GetPivot().Position - Vector3.new(46, 3, 242)).Magnitude < 8

@@ -3,7 +3,7 @@
 -- A crouch made by bending the avatar's own joints, after the walk animation.
 
 local BENT: { [string]: CFrame } = {
-	Root = CFrame.new(0, -1.1, 0),
+	Root = CFrame.new(0, -0.95, 0),
 	Waist = CFrame.Angles(math.rad(-28), 0, 0),
 	LeftHip = CFrame.Angles(math.rad(72), 0, 0),
 	RightHip = CFrame.Angles(math.rad(72), 0, 0),

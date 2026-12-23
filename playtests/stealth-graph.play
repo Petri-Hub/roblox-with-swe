@@ -1,0 +1,17 @@
+# The creature on a graph of points (`routes.graph`) instead of pathfinding: it gets
+# through doors into rooms, on its round and after a noise.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server
+    workspace:SetAttribute("StealthGalleryGraph", true)
+    workspace:SetAttribute("StealthGallery", true)
+expect client workspace:FindFirstChild("StealthGallery") within 10
+server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
+# its second patrol point is in the middle of a room, through a door
+expect server (workspace.StealthGallery.Hunter:GetPivot().Position - Vector3.new(18, 0.2, 209)).Magnitude < 3 within 20
+# the pipe is in the next room: out through one door, along, in through another
+server workspace.StealthGallery.Hunter:PivotTo(CFrame.lookAt(Vector3.new(36, 0.2, 224), Vector3.new(70, 0.2, 224)))
+teleport 46 3 242
+server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
+use workspace.StealthGallery.Pipe
+expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Investigate" within 3
+expect server (workspace.StealthGallery.Hunter:GetPivot().Position - Vector3.new(68, 0.2, 209)).Magnitude < 4 within 12

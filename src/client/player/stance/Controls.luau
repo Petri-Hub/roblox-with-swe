@@ -76,7 +76,7 @@ function Controls.start(folder: Instance)
 			crouchButton.show(character:GetAttribute("CanCrouch") == true and not hidden)
 			if type(value) == "number" and type(max) == "number" then
 				-- a full bar says nothing, so it shows only while there is something to watch
-				hud.set({ visible = canSprint and value < max })
+				hud.set({ visible = canSprint and not hidden and value < max })
 				bar.set({
 					value = value / max,
 					text = if character:GetAttribute("Exhausted") then "Out of breath" else false,
