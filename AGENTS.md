@@ -2,6 +2,17 @@
 
 How this game's code is organized, and where a new feature goes. Read this before you plan or build anything. `make check-architecture` enforces the rules below; the rules live in `architecture.toml`.
 
+## How to work
+
+An agent that can't see its game hands over broken ones: in trials, games with every check green started in the dark or had stations that never opened. So play early and often:
+
+1. **Rules first.** Write a feature's rules as plain functions in `src/shared` with a spec, and run `make test`.
+2. **Playable next.** Put the smallest working version in the game, write `playtests/<feature>.play` with the steps a real player takes, and run `make playtest PLAY=<feature>`. Do this before you add the second feature.
+3. **Look and fix.** Open every screenshot and ask what a player would complain about. Fix what the report and `audit` name.
+4. **Grow it,** and play again after each step.
+
+You are done when every requirement has a step or an `expect` that passed, on desktop and on phone. Name the play that proves each one in your report, and list what you couldn't prove.
+
 ## Layout
 
 A **feature** is one `<family>/<feature>` path (like `player/stamina`) that owns one thing (stamina, combat, water). Features are grouped into **families** (`player`, `world`, `core`). A feature has up to three parts, one in each of the three source folders, under the same `<family>/<feature>` path:
@@ -34,13 +45,79 @@ Rojo maps `src/server`, `src/client` and `src/shared` to `ServerScriptService.Se
 Run these before you finish a change:
 
 ```sh
+make test             # the specs in Lune, about a second, no Studio; SPEC=Name runs some
 make format-check lint typecheck check-architecture build
 make test-on-system   # Jest in Studio on Linux; it opens a Studio window
 ```
 
+`make test` suits rules and calculations in `src/shared`, not anything that needs the engine. It fails with the reason on what it cannot do (instances at runtime, `task`, `Random:NextUnitVector`); run those in Jest. `Vector3` keys a table by identity there, not by value.
+
 Every file is type checked in strict mode, set in `.luaurc`. Give functions typed parameters and results, and don't silence an error with `any` or `--!nocheck`.
 
 Fix the code when a check fails; don't loosen `architecture.toml` to make it pass.
+
+## Playtest
+
+Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at them. It waits its turn when someone else is using Studio, sometimes for minutes, so it is always safe to run; give the command a long timeout. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
+
+| Step | Does |
+|---|---|
+| `server CODE`, `client CODE` | Runs Luau; `player`, `character` defined; reports returns |
+| `expect server\|client EXPR [within 20]` | Retries until truthy (5 s default) |
+| `use TARGET` | Stands by its ProximityPrompt and holds its key; says why if it can't |
+| `walk TARGET`, `teleport TARGET` | `x y z`, an instance, `tag:Exit` or `tag:Station[Kind=Stash]` |
+| `key E [for 2]`, `click Gui.Path.Button`, `click client EXPR` | Input |
+| `hold C\|LeftControl until client EXPR`, `release` | Keeps down whichever key works |
+| `STEP unless client EXPR` | Skips `use`, `click`, `key` or `hold` when true |
+| `audit` | Fails on unreadable, hidden or unclickable interface, or a black picture; put it after each `shot` |
+| `shot NAME [from x y z at x y z]` | Screenshot |
+| `device phone\|desktop`, `wait SECONDS` | Screen; pause |
+
+```text
+use tag:Container
+expect server player:GetAttribute("Gold") == 10
+shot looted
+audit
+```
+
+Steps can't see state held in Lua: `require` and `_G` give a fresh copy. Check attributes and instances.
+
+## Traps
+
+These all happened in real sessions, and no checker reports them.
+
+**World**
+- The ground's top is at height 0. For a game that is all indoors, delete `Baseplate` from `default.project.json` and build your own floor.
+- Players appear at a `SpawnLocation`. Put one on the floor inside your place with 6 studs free above it, or they start on the roof. Set its `Duration` to 0, or a blue bubble covers the player at the start. Your first screenshot must show the room.
+- What the game builds when Play starts doesn't exist in Edit mode, so Studio looks empty until someone presses Play. Check it with `make playtest`.
+- Set `Anchored = true` on every part you create, and set properties before `Parent`.
+- A character is about 5 studs tall. Doors 5 wide and 8 tall, corridors 8 wide or more, ceilings 12 or more. In small rooms the camera gets stuck behind walls, so use higher ceilings or first person (`StarterPlayer.CameraMode`). First person locks the mouse to the center: every menu then needs a visible button with `Modal = true`, or nothing in it can be clicked.
+- Dark still has to be readable. For an indoor mood, start from `Lighting.Technology` Future, `Brightness` 0, `ClockTime` 0, `Ambient` near `32, 29, 28`, and light the room with PointLights of Brightness 1 to 2 and Range 16 to 30.
+- The same color looks different on each material. `Fabric`, `Granite`, `Asphalt`, `Cardboard` and `DiamondPlate` turn it much darker, `CorrodedMetal` stays rust red, and `Fabric` looks like coarse knitting up close. Walls keep their color in `Plaster` or `SmoothPlastic`; floors work in `Carpet`, `CeramicTiles`, `WoodPlanks` or `Concrete`.
+
+**Interface**
+- Roblox's own interface covers the top left (menu and chat, about 480 by 240 px), and on phones the bottom corners (thumbstick and jump). Keep yours out, or turn the chat off with `StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)`.
+- Buttons on an object in the world work only when the `SurfaceGui` is inside `PlayerGui` with its `Adornee` set to the part, the part has `CanQuery = true`, and nothing stands in front of it.
+- Fonts lack most symbols: ✕, ✓, ■ and emoji show as empty boxes or in the wrong color. Use words, or build icons from frames.
+- Text of 14 px or more on desktop and 12 px on a phone, and buttons of 44 px or more on a phone. Don't put children sized with Scale inside a parent that uses `AutomaticSize`.
+- `"x{count}"` prints the braces. Interpolation needs backticks: `` `x{count}` ``.
+- Every action needs a key and a touch button: bind the key with an `InputAction`, and call the same function from the button's `Activated`. Show the hint that fits the player: check `UserInputService.PreferredInput`, and never show "Press E" on a phone.
+
+**Feel**
+- Nothing dangerous reaches a player during the first 30 seconds or at the place where they appear.
+- Every action answers at once with a sound and a movement. `docs/sounds.md` has IDs that work; made-up ones are silent.
+- Say why something can't be done, next to the button.
+
+**Your knowledge of Roblox is probably old.** `make typecheck` catches members that don't exist, such as `GetBoundingBox` on a MeshPart or `Fire` on a ProximityPrompt, so run it before you play. Don't work around such an error with `any` or `pcall`: look the name up. Prefer the new way:
+
+| Instead of | Use |
+|---|---|
+| `ContextActionService`, `UserInputService.InputBegan` for actions | `InputContext`, `InputAction`, `InputBinding` |
+| `TouchEnabled` to detect phones | `UserInputService.PreferredInput` |
+| `wait`, `spawn`, `delay` | `task.wait`, `task.spawn`, `task.delay` |
+| `BodyVelocity`, `BodyPosition`, `BodyGyro` | `LinearVelocity`, `AlignPosition`, `AlignOrientation` |
+| `SetPrimaryPartCFrame` | `PivotTo` |
+| `Humanoid:LoadAnimation` | `Animator:LoadAnimation` |
 
 ## Features
 

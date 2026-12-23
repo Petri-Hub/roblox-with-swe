@@ -34,6 +34,12 @@ jobs:
       - name: Check architecture
         run: make check-architecture test-architecture
 
+      - name: Run specs without the engine
+        run: make test
+
+      - name: Test the playtest tool
+        run: make test-playtest
+
       - name: Install Wally packages
         run: make packages
 
