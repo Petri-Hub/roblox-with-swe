@@ -74,7 +74,7 @@
   "src/client/core/ui/Icon.luau": "3dc1877553dfcbc4a69c49e47802036ef4a832fc6482e4adfd7f7b79ec04941b",
   "src/client/core/ui/Icons.luau": "895c843acbc02f3a5fa5f254ef12b77a26c26821b57888883df4534a7f1297c9",
   "src/client/core/ui/List.luau": "8c439d049e0135556d283654167e90a98138ff18355b06f69a907da5e355a34b",
-  "src/client/core/ui/Modal.luau": "42d57edea9c4439513a53d514017bad928bf200a7a58a2143964ce9062702aa2",
+  "src/client/core/ui/Modal.luau": "92741dde71045dee3dd67d3c3c6b5a130f7a6e7be17eebbaf47f52a1e41d8d4c",
   "src/client/core/ui/Panel.luau": "50bfeace648bfe558588e332394f0b59eb48c2db7a23a62e24454a0667540064",
   "src/client/core/ui/Piece.luau": "c35207c35afcdb71a4575e92c4a9c2c10f6c1d3a399b8f1e461850b21158f47f",
   "src/client/core/ui/Press.luau": "fa65a66af935fcb61534ae4398fddd60a86f997e0ed71c2e088d140e273d72cb",

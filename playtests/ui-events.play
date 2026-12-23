@@ -5,6 +5,8 @@ expect client workspace:FindFirstChild("UIEventsBench") within 10
 use workspace.UIEventsBench
 wait 1
 expect client player:GetAttribute("onOpen") == 1
+# Roblox's tool bar takes clicks at the bottom of a small window, so it goes while a screen is open
+expect client not game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.Backpack)
 
 hover UIEvents.Panel.Body.Columns.Left.Wired
 expect client player:GetAttribute("onHover") == 1
@@ -68,4 +70,5 @@ audit
 click UIEvents.Panel.Body.Columns.Left.Lined
 expect client player:GetAttribute("onHover") == player:GetAttribute("Hovers")
 key Q
+expect client game:GetService("StarterGui"):GetCoreGuiEnabled(Enum.CoreGuiType.Backpack)
 device desktop
