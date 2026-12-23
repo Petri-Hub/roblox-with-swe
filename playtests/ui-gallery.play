@@ -1,0 +1,70 @@
+# Turns the interface gallery on and looks at every part, on desktop and phone.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("UIGallery", true)
+expect client workspace:FindFirstChild("UIGalleryBench") within 10
+teleport 0 3 -6
+wait 1.5
+shot desktop-world
+audit
+
+use workspace.UIGalleryBench
+wait 1
+shot desktop-items
+audit
+client player:SetAttribute("Stood", character:GetPivot().Position)
+key W for 1
+expect client (character:GetPivot().Position - player:GetAttribute("Stood")).Magnitude < 1
+click Screen_Workbench.Panel.Body.Tabs.Strip.Crafting
+shot desktop-crafting
+audit
+click Screen_Workbench.Panel.Body.Tabs.Crafting.List.Medkit.CraftMedkit
+expect client player:GetAttribute("GalleryCrafted") == 1
+shot desktop-toast
+audit
+click Screen_Workbench.Panel.Body.Tabs.Strip.Upgrades
+shot desktop-upgrades
+audit
+click Screen_Workbench.Panel.Body.Tabs.Upgrades.ResetUpgrades
+wait 1
+shot desktop-window
+audit
+click Window_Reset upgrades.Holder.Panel.Body.Keep
+wait 1
+click Screen_Workbench.Panel.Body.Tabs.Strip.Crafting
+key Q
+expect client player.PlayerGui.Screen_Workbench.Active == false
+expect client workspace.CurrentCamera.CameraType == Enum.CameraType.Custom
+
+device phone
+wait 1
+use workspace.UIGalleryBench
+wait 1
+shot phone-crafting
+audit
+click Screen_Workbench.Panel.Body.Tabs.Strip.Items
+shot phone-items
+audit
+click Screen_Workbench.Panel.Body.Tabs.Strip.Upgrades
+shot phone-upgrades
+audit
+click Screen_Workbench.Panel.Body.Tabs.Upgrades.ResetUpgrades
+wait 1
+shot phone-window
+audit
+click Window_Reset upgrades.Holder.Panel.Body.Keep
+expect client player.PlayerGui.Screen_Workbench.Active
+wait 1
+click Screen_Workbench.Panel.Header.Close
+expect client player.PlayerGui.Screen_Workbench.Active == false
+wait 1
+shot phone-hud
+audit
+device desktop
+
+# Dying closes a screen and gives everything back.
+use workspace.UIGalleryBench
+expect client player.PlayerGui.Screen_Workbench.Active
+server character.Humanoid.Health = 0
+expect client player.PlayerGui.Screen_Workbench.Active == false
+expect client game:GetService("ProximityPromptService").Enabled
+expect client workspace.CurrentCamera.CameraType == Enum.CameraType.Custom
