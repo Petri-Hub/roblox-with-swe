@@ -91,7 +91,7 @@ These all happened in real sessions, and no checker reports them.
 - Players appear at a `SpawnLocation`. Put one on the floor inside your place with 6 studs free above it, or they start on the roof. Set its `Duration` to 0, or a blue bubble covers the player at the start. Your first screenshot must show the room.
 - What the game builds when Play starts doesn't exist in Edit mode, so Studio looks empty until someone presses Play. Check it with `make playtest`.
 - Set `Anchored = true` on every part you create, and set properties before `Parent`.
-- A character is about 5 studs tall. Doors 5 wide and 8 tall, corridors 8 wide or more, ceilings 12 or more. In small rooms the camera gets stuck behind walls, so use first person (`StarterPlayer.CameraMode`) or higher ceilings.
+- A character is about 5 studs tall. Doors 5 wide and 8 tall, corridors 8 wide or more, ceilings 12 or more. In small rooms the camera gets stuck behind walls, so use higher ceilings or first person (`StarterPlayer.CameraMode`). First person locks the mouse to the center: every menu then needs a visible button with `Modal = true`, or nothing in it can be clicked.
 - Dark still has to be readable. For an indoor mood, start from `Lighting.Technology` Future, `Brightness` 0, `ClockTime` 0, `Ambient` near `32, 29, 28`, and light the room with PointLights of Brightness 1 to 2 and Range 16 to 30.
 - The same color looks different on each material. `Fabric`, `Granite`, `Asphalt`, `Cardboard` and `DiamondPlate` turn it much darker, `CorrodedMetal` stays rust red, and `Fabric` looks like coarse knitting up close. Walls keep their color in `Plaster` or `SmoothPlastic`; floors work in `Carpet`, `CeramicTiles`, `WoodPlanks` or `Concrete`.
 
