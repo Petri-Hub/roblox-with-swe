@@ -56,6 +56,7 @@ class Runner:
 
     def run(self, step):
         """Returns nothing; raises StepFailed with what was expected and what was seen."""
+        self.session.player = step.args.get("player", 1)
         if "unless" in step.args:
             error, done, _ = self.evaluate("client", f"return {step.args['unless']}", step.line)
             if done and not error:
@@ -74,7 +75,7 @@ class Runner:
         if error:
             raise StepFailed(error)
         if shown:
-            self.values.append((step.line, args["side"], shown))
+            self.values.append((step.line, args["side"] + ("2" if "player" in args else ""), shown))
 
     _client = _server
 
@@ -231,6 +232,9 @@ class Runner:
         if result != "ok":
             raise StepFailed(clean(result))
         self.phone = args["device"] == "phone"
+
+    def _players(self, step, args):
+        pass  # read before Play starts
 
     def _wait(self, step, args):
         time.sleep(args["seconds"])

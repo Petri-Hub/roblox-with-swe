@@ -56,7 +56,7 @@ Fix the code when a check fails. If it is right and the rule doesn't fit, write 
 
 ## Playtest
 
-Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at them. It waits its turn when someone else is using Studio, sometimes for minutes, so it is always safe to run; give the command a long timeout. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
+Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at them. It waits its turn for Studio, sometimes for minutes, so give the command a long timeout. `PLAY="loot hide"` plays several in one turn, much faster. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
 
 | Step | Does |
 |---|---|
@@ -70,6 +70,7 @@ Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gam
 | `audit` | Fails on unreadable, hidden or unclickable interface, or a black picture; put it after each `shot` |
 | `shot NAME [from x y z at x y z]` | Screenshot |
 | `device phone\|desktop`, `wait SECONDS` | Screen; pause |
+| `players 2` (first line), `join` | Two players; the second can `join` late |
 
 ```text
 use tag:Container
@@ -80,15 +81,13 @@ audit
 
 Steps can't see state held in Lua: `require` and `_G` give a fresh copy. Check attributes and instances.
 
+If players share anything, play with two: add `2` to act for the second (`client2`, `use2`, `shot2`), and use `player2` in `server` code. It needs 7 GB of free memory. See `playtests/two-players.play`.
+
 ## Traps
 
-These all happened in real sessions, and no checker reports them.
-
 **World**
-- Set `SpawnLocation.Duration = 0`, or a blue bubble covers the player at the start.
 - The ground's top is at height 0. For a game that is all indoors, delete `Baseplate` from `default.project.json` and build your own floor.
-- Players appear at a `SpawnLocation`. Put one on the floor inside your place with 6 studs free above it, or they start on the roof. Set its `Duration` to 0, or a blue bubble covers the player at the start. Your first screenshot must show the room.
-- What the game builds when Play starts doesn't exist in Edit mode, so Studio looks empty until someone presses Play. Check it with `make playtest`.
+- Players appear at a `SpawnLocation`. Put one inside your place with 6 studs free above it, or they start on the roof, and set its `Duration` to 0, or a blue bubble covers them. Your first screenshot must show the room.
 - Set `Anchored = true` on every part you create, and set properties before `Parent`.
 - A character is about 5 studs tall. Doors 5 wide and 8 tall, corridors 8 wide or more, ceilings 12 or more. In small rooms the camera gets stuck behind walls, so use higher ceilings or first person (`StarterPlayer.CameraMode`). First person locks the mouse to the center: every menu then needs a visible button with `Modal = true`, or nothing in it can be clicked.
 - Dark still has to be readable. For an indoor mood, start from `Lighting.Technology` Future, `Brightness` 0, `ClockTime` 0, `Ambient` near `32, 29, 28`, and light the room with PointLights of Brightness 1 to 2 and Range 16 to 30.

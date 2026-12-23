@@ -78,9 +78,14 @@ class Client:
         self._request("initialize", HELLO, 30)
         self._send({"method": "notifications/initialized"})
 
-    def call(self, tool, limit=60, **arguments):
-        """Returns (text, images). `text` is the tool's answer, errors included."""
-        result = self._request("tools/call", {"name": tool, "arguments": arguments}, limit)
+    def call(self, tool, limit=60, until=None, **arguments):
+        """Returns (text, images). `text` is the tool's answer, errors included.
+
+        Studio takes a new studio_id when Play starts, and the answer of the call that did it never comes.
+        So `until` is asked about the Studio list while waiting; once it is true, returns (None, [])."""
+        result = self._request("tools/call", {"name": tool, "arguments": arguments}, limit, until)
+        if result is None:
+            return None, []
         content = result.get("content", [])
         text = "\n".join(c.get("text", "") for c in content if c.get("type") == "text")
         images = [base64.b64decode(c["data"]) for c in content if c.get("type") == "image"]
@@ -97,10 +102,15 @@ class Client:
         except OSError:
             raise self._gone()
 
-    def _request(self, method, params, limit):
+    def _ask(self, method, params):
         self.number += 1
-        number = self.number
-        self._send({"id": number, "method": method, "params": params})
+        self._send({"id": self.number, "method": method, "params": params})
+        return self.number
+
+    def _request(self, method, params, limit, until=None):
+        number = self._ask(method, params)
+        probe = None
+        next_probe = time.monotonic() + 1
         end = time.monotonic() + limit
         output = self.process.stdout.fileno()
         while time.monotonic() < end:
@@ -109,7 +119,15 @@ class Client:
                 message = json.loads(line) if line.startswith(b"{") else {}
                 if message.get("id") == number:
                     return message.get("result") or message
-            if select.select([output], [], [], 0.5)[0]:
+                if probe and message.get("id") == probe:
+                    probe = None
+                    content = message.get("result", {}).get("content", [])
+                    if until("".join(c.get("text", "") for c in content)):
+                        return None
+            if until and not probe and time.monotonic() >= next_probe:
+                probe = self._ask("tools/call", {"name": "list_roblox_studios", "arguments": {}})
+                next_probe = time.monotonic() + 0.5
+            if select.select([output], [], [], 0.2)[0]:
                 chunk = os.read(output, 1 << 16)
                 if not chunk:
                     raise self._gone()
