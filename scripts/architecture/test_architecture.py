@@ -1,6 +1,6 @@
 """Self-test: each rule must fire on the mistake it exists for, and stay quiet otherwise.
 
-Run: python3 scripts/architecture/test_architecture.py
+Run: make test-architecture
 Each test copies the project into a temp folder, breaks one thing and runs the checks.
 Paths passed to `write` are relative to src/, for example "server/player/stamina/init.luau".
 """
@@ -23,7 +23,9 @@ SERVICES = (
 )
 
 
-class ArchitectureTest(unittest.TestCase):
+class ProjectTest(unittest.TestCase):
+    """A copy of the project that a test may break."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "game"
@@ -42,8 +44,10 @@ class ArchitectureTest(unittest.TestCase):
         path.write_text(text)
 
     def rules(self):
-        return [v.rule for v in checks.run(self.root, self.config)]
+        return [v.rule for v in checks.run(self.root, self.config).found]
 
+
+class ArchitectureTest(ProjectTest):
     def test_template_is_clean(self):
         self.assertEqual(self.rules(), [])
 

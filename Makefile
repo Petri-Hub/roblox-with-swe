@@ -50,7 +50,7 @@ check-architecture:
 	python3 scripts/architecture check
 
 test-architecture:
-	python3 -B scripts/architecture/test_architecture.py
+	python3 -B -m unittest discover -q -s scripts/architecture
 
 Packages:
 	$(MAKE) packages

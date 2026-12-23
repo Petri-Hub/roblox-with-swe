@@ -4,22 +4,19 @@ import re
 from collections import defaultdict
 from typing import NamedTuple
 
+import exceptions
 import forbid
 import luau
 import resolve
 import rojo
 import strings
 from source import Source
+from violation import Violation
 
 
-class Violation(NamedTuple):
-    path: str
-    line: int
-    rule: str
-    message: str
-
-    def __str__(self):
-        return f"{self.path}:{self.line}: [{self.rule}] {self.message}"
+class Result(NamedTuple):
+    found: list
+    allowed: list  # the exceptions that silenced something
 
 
 def _luau_files(root, sources):
@@ -110,11 +107,12 @@ def _realm_entries(root, realms):
                     )
 
 
-def run(root, config):
+def run(root, config, final=False):
     realms = config["realms"]
     roots = list(realms.values())
     game, mapped = rojo.build_tree(root / config["project"]["root_project"], root)
     found, graph, where = [], defaultdict(set), {}
+    allows, sizes = [], {}
 
     for path in _luau_files(root, config["project"]["sources"]):
         rel = path.relative_to(root).as_posix()
@@ -122,6 +120,8 @@ def run(root, config):
         for line, rule, message in _file_rules(rel, text, config, realms["shared"]):
             found.append(Violation(rel, line, rule, message))
         source = Source(rel, _realm_of(rel, realms)[0], text)
+        sizes[rel] = len(text.splitlines())
+        allows.extend(exceptions.parse(rel, text, source.code))
         for line, message in strings.plain_string_braces(source):
             found.append(Violation(rel, line, "plain-string-braces", message))
         if message := _layout(rel, realms):
@@ -155,4 +155,4 @@ def run(root, config):
     for group in _cycles(graph):
         rel, line = where[(group[0], next(b for b in group if (group[0], b) in where))]
         found.append(Violation(rel, line, "no-cycles", f"features depend on each other in a loop: {' <-> '.join(group)}. Extract what they share into a third feature."))
-    return sorted(found)
+    return Result(*exceptions.apply(found, allows, sizes, final))
