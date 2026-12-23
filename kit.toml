@@ -26,3 +26,15 @@ plays = ["stealth-gallery"]
 [[part]]
 name = "world/creature"
 plays = ["stealth-gallery"]
+
+[[part]]
+name = "world/interact"
+plays = ["world-gallery"]
+
+[[part]]
+name = "world/containers"
+plays = ["world-gallery"]
+
+[[part]]
+name = "world/level"
+plays = ["world-gallery"]
