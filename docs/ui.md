@@ -94,6 +94,7 @@ UI.button({
 | `each` | `items`, `key`, `part`, `props` | |
 | `toast` | `text`, `good`, `silent?` (no `parent`) | nothing |
 | `wrap` | `instance` (yours), `draw?(state)`, `disabled?`, `selected?`, `onClick?` (no `parent`) | `button`, `state` |
+| `action` | `name`, `look` (`label?`, `icon?`, `key?`, `pad?`, `color?`, `at?`), `onClick`, `onDown?`, `onUp?` (no `parent`): a round button by the jump button | `show`, `lit`, `destroy` |
 
 `before`, `after`, `below` and `header` add to a part and `content` replaces a button's icon and text. Each is a function that receives an empty frame; give what goes in offset sizes.
 

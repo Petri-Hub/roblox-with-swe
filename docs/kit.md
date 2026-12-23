@@ -16,6 +16,14 @@ Don't run the full set every round. Fix what a command prints, first line first.
 
 Look for a part before you write your own. Its types list every option. Pass options and functions; don't copy the part or reach into its inner files.
 
+| Part | What it gives | Read | Play |
+|---|---|---|---|
+| `core/ui`, `core/gallery` | The interface | `docs/ui.md` | `ui-gallery`, `ui-events`, `ui-skins` |
+| `core/characters` | The live characters | `AGENTS.md` | |
+| `player/stance` | Sprint, stamina, crouch | `docs/player.md` | `stealth-gallery` |
+| `player/hiding` | Hiding spots | `docs/player.md` | `stealth-gallery` |
+| `world/creature` | A creature that hunts | `docs/creature.md` | `stealth-gallery` |
+
 ## When a part can't do what you need
 
 Try in this order:
