@@ -5,8 +5,12 @@ import re
 import textwrap
 from dataclasses import dataclass, field
 
-VERBS = ("server", "client", "expect", "walk", "teleport", "use", "audit", "key", "click", "shot", "device", "wait")
+VERBS = (
+    "server", "client", "expect", "walk", "teleport", "use", "audit",
+    "key", "hold", "release", "click", "shot", "device", "wait",
+)
 CODE_VERBS = ("server", "client", "expect")
+SKIPPABLE = ("use", "click", "key", "hold")  # these take `unless client EXPR`
 SIDES = ("server", "client")
 NUMBER = r"-?\d+(?:\.\d+)?"
 POINT = rf"({NUMBER})\s+({NUMBER})\s+({NUMBER})"
@@ -77,8 +81,12 @@ def _step(line, verb, rest, block):
         return _code_step(line, verb, rest, block)
     if any(block):
         raise ValueError(f"`{verb}` takes one line. Remove the indented lines under it")
-    rest = re.sub(r"\s+#.*$", "", rest)
-    return Step(line, verb, rest, _ARGUMENTS[verb](rest))
+    rest = re.sub(r"\s+#(\s.*)?$", "", rest)  # `#list` is Luau, `# note` a comment
+    unless = re.search(r"\s+unless client\s+(.+)$", rest) if verb in SKIPPABLE else None
+    args = _ARGUMENTS[verb](rest[: unless.start()] if unless else rest)
+    if unless:
+        args["unless"] = unless.group(1)
+    return Step(line, verb, rest, args)
 
 
 def _code_step(line, verb, rest, block):
@@ -146,7 +154,25 @@ def _key(rest):
     return {"key": name, "seconds": seconds}
 
 
+def _hold(rest):
+    match = re.fullmatch(r"(\S+)\s+until client\s+(.+)", rest)
+    if not match:
+        raise ValueError("write `hold C|LeftControl until client EXPR`: the keys to try, and what shows it worked")
+    keys = match.group(1).split("|")
+    for key in keys:
+        _key(key)
+    return {"keys": keys, "until": match.group(2)}
+
+
+def _release(rest):
+    if rest:
+        raise ValueError("`release` takes nothing after it")
+    return {}
+
+
 def _click(rest):
+    if rest.startswith("client "):
+        return {"expression": rest.removeprefix("client ")}
     if not rest:
         raise ValueError("`click` needs a path: `click Hud.Shop.Buy` (ScreenGui first)")
     path = re.sub(r"^(game\.)?(Players\.)?(LocalPlayer\.)?(PlayerGui\.|StarterGui\.)?", "", rest)
@@ -179,6 +205,8 @@ _ARGUMENTS = {
     "use": _target("use"),
     "audit": _audit,
     "key": _key,
+    "hold": _hold,
+    "release": _release,
     "click": _click,
     "shot": _shot,
     "device": _device,

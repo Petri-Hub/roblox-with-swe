@@ -2,6 +2,12 @@
 
 import json
 
+# So a target or an expression can say `player` and `character`, like any step's code.
+PLAYER = (
+    'local player = game:GetService("Players").LocalPlayer\n'
+    "local character = player.Character\n"
+)
+
 # One line, so line 1 of a step's code stays line 1 of the chunk Studio sees.
 _PREAMBLE = (
     'local __p = game:GetService("Players") local player = __p.LocalPlayer or __p:GetPlayers()[1] '
@@ -57,11 +63,10 @@ return tostring(c ~= nil and c:FindFirstChild("HumanoidRootPart") ~= nil and c:F
 """
 
 # Where a character stands next to a target, on the side it is already on.
-_BESIDE = """
+_BESIDE = PLAYER + """
 local found, target = pcall(function() return {expression} end)
 if not found then return "E" .. tostring(target) end
 if typeof(target) ~= "Instance" then return "E{shown} is " .. typeof(target) .. ", not an instance" end
-local character = game:GetService("Players").LocalPlayer.Character
 local root = character and character:FindFirstChild("HumanoidRootPart")
 if not root then return "Ethe character has not loaded" end
 local frame, size

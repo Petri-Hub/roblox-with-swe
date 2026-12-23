@@ -52,7 +52,9 @@ Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gam
 | `expect server\|client EXPR [within 20]` | Retries until truthy (5 s default) |
 | `use TARGET` | Stands by its ProximityPrompt and holds its key; says why if it can't |
 | `walk TARGET`, `teleport TARGET` | `x y z`, an instance, `tag:Exit` or `tag:Station[Kind=Stash]` |
-| `key E [for 2]`, `click Gui.Path.Button` | Input |
+| `key E [for 2]`, `click Gui.Path.Button`, `click client EXPR` | Input |
+| `hold C\|LeftControl until client EXPR`, `release` | Keeps down whichever key works |
+| `STEP unless client EXPR` | Skips `use`, `click`, `key` or `hold` when true |
 | `audit` | Fails on unreadable, hidden or unclickable interface, or a black picture; put it after each `shot` |
 | `shot NAME [from x y z at x y z]` | Screenshot |
 | `device phone\|desktop`, `wait SECONDS` | Screen; pause |

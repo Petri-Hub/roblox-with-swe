@@ -66,6 +66,17 @@ class ParseTest(unittest.TestCase):
         for source in ("use 1 2 3", "use tag:", "audit now"):
             self.assertEqual(len(problems_in(source)), 1, source)
 
+    def test_hold_unless_and_clicking_an_expression(self):
+        hold, use, click = play.parse(
+            "hold C|LeftControl until client character:GetAttribute('Crouching')\n"
+            "use tag:Exit unless client _G.done\nclick client _G.button()\n")
+        self.assertEqual(hold.args["keys"], ["C", "LeftControl"])
+        self.assertEqual((use.args["tag"], use.args["unless"]), ("Exit", "_G.done"))
+        self.assertEqual(click.args["expression"], "_G.button()")
+        counted, noted = play.parse("key E unless client #list == 0\nwait 1 # a note\n")
+        self.assertEqual((counted.args["unless"], noted.args["seconds"]), ("#list == 0", 1.0))
+        self.assertEqual(len(problems_in("hold C")), 1)
+
     def test_a_bad_line_is_named_with_its_fix(self):
         for source, fix in (
             ("wiat 1", "Did you mean `wait`"),

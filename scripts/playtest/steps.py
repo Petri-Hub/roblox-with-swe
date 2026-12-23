@@ -52,9 +52,14 @@ class Runner:
         self.values = []  # (line, side, what the step returned)
         self.shots = []
         self.phone = False
+        self.held = []  # (key, is it still down) for `release`
 
     def run(self, step):
         """Returns nothing; raises StepFailed with what was expected and what was seen."""
+        if "unless" in step.args:
+            error, done, _ = self.evaluate("client", f"return {step.args['unless']}", step.line)
+            if done and not error:
+                return
         getattr(self, f"_{step.verb}")(step, step.args)
 
     def evaluate(self, side, code, code_line):
@@ -152,7 +157,26 @@ class Runner:
             actions.append({"action": "keyUp", "key_code": key})
         self._input("user_keyboard_input", actions)
 
+    def _hold(self, step, args):
+        """Tries each key, as something held down or as a switch, until the expression is true."""
+        for key in args["keys"]:
+            for down in (True, False):
+                self._input("user_keyboard_input", [{"action": "keyDown" if down else "keyUp", "key_code": key}])
+                time.sleep(0.3)
+                error, worked, _ = self.evaluate("client", f"return {args['until']}", step.line)
+                if worked:
+                    self.held.append((key, down))
+                    return
+        raise StepFailed(f"none of {', '.join(args['keys'])} made {args['until']} true" + (f": {error}" if error else ""))
+
+    def _release(self, step, args):
+        while self.held:
+            key, down = self.held.pop()
+            self._input("user_keyboard_input", [{"action": "keyUp" if down else "keyPress", "key_code": key}])
+
     def _click(self, step, args):
+        if "expression" in args:
+            return self._click_point(step, args["expression"])
         end = time.monotonic() + 5
         while (found := self.session.lua("Client", luau.find_gui(args["path"]))) != "ok":
             if time.monotonic() > end:
@@ -161,6 +185,14 @@ class Runner:
         path = ".".join(["LocalPlayer", "PlayerGui", *args["path"]])
         self._input("user_mouse_input",
                     [{"action": "mouseButtonClick", "mouse_button": "left", "instance_path": path}])
+
+    def _click_point(self, step, expression):
+        found = self.session.lua("Client", targets.point_on(expression))
+        if not found.startswith("P "):
+            raise StepFailed(relabel(found.removeprefix("E"), step.line))
+        _, x, y = found.split()
+        self._input("user_mouse_input",
+                    [{"action": "mouseButtonClick", "mouse_button": "left", "x": int(x), "y": int(y)}])
 
     def _input(self, tool, actions):
         text, _ = self.session.call(tool, limit=60, datamodel_type="Client", actions=actions)

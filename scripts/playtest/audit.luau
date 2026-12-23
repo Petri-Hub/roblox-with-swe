@@ -77,6 +77,11 @@ local function painted(object)
 	if (object:IsA("ImageLabel")) and object.Image ~= "" and object.ImageTransparency < 0.6 then
 		return true
 	end
+	-- a frame faded out by a gradient is a mood effect at the screen's edge, not an element
+	local fade = object:FindFirstChildOfClass("UIGradient")
+	if fade and fade.Transparency ~= NumberSequence.new(0) then
+		return false
+	end
 	return object.BackgroundTransparency < 0.7
 end
 

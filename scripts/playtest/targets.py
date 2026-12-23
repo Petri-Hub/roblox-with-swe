@@ -49,7 +49,7 @@ end)()"""
 
 def stand_by_prompt(args, shown):
     """Puts the character where the prompt shows. Returns "ok KEY HOLD" or "E<why not>"."""
-    return f"""local name = "{luau.safe(shown)}"
+    return luau.PLAYER + f"""local name = "{luau.safe(shown)}"
 local found, list = pcall(function() return {every(args)} end)
 if not found then return "E" .. tostring(list) end
 if #list == 0 then return "Enothing in the world matches " .. name end
@@ -57,7 +57,6 @@ if #list == 0 then return "Enothing in the world matches " .. name end
 
 
 _STAND = """
-local character = game:GetService("Players").LocalPlayer.Character
 local root = character and character:FindFirstChild("HumanoidRootPart")
 local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 if not root or not humanoid then return "Ethe character has not loaded" end
@@ -185,4 +184,48 @@ return "ok"
 RECOVER = """
 for _, gui in _G.playtestOnTop or {} do gui.AlwaysOnTop = true end
 return "ok"
+"""
+
+
+def point_on(expression):
+    """Where to click the GuiObject an expression returns: "P x y", on a ScreenGui or a SurfaceGui."""
+    return luau.PLAYER + f"""local found, object = pcall(function() return {expression} end)
+if not found then return "E" .. tostring(object) end
+if typeof(object) ~= "Instance" or not object:IsA("GuiObject") then return "Ethere is nothing to click: got " .. tostring(object) end
+""" + _POINT
+
+
+_POINT = """
+local root = object:FindFirstAncestorWhichIsA("LayerCollector")
+if not root then return "E" .. object:GetFullName() .. " is not on screen" end
+local above = object.Parent
+while above and above ~= root do
+    if above:IsA("ScrollingFrame") then
+        local top = object.AbsolutePosition.Y - above.AbsolutePosition.Y
+        if top < 0 or top + object.AbsoluteSize.Y > above.AbsoluteWindowSize.Y then
+            above.CanvasPosition += Vector2.new(0, top - 4)
+            task.wait(0.2)
+        end
+    end
+    above = above.Parent
+end
+local at = object.AbsolutePosition + object.AbsoluteSize / 2
+if root:IsA("SurfaceGui") then
+    local part = root.Adornee or root.Parent
+    local normal = part.CFrame:VectorToWorldSpace(Vector3.FromNormalId(root.Face))
+    local up = part.CFrame.UpVector
+    local right = up:Cross(normal)
+    local function extent(axis)
+        local o = part.CFrame:VectorToObjectSpace(axis):Abs()
+        return o.X * part.Size.X + o.Y * part.Size.Y + o.Z * part.Size.Z
+    end
+    local u, v = at.X / root.AbsoluteSize.X, at.Y / root.AbsoluteSize.Y
+    local world = part.Position + normal * extent(normal) / 2 + right * (u - 0.5) * extent(right) + up * (0.5 - v) * extent(up)
+    local screen, visible = workspace.CurrentCamera:WorldToScreenPoint(world)
+    if not visible then return "E" .. object:GetFullName() .. " is outside the camera's view" end
+    at = Vector2.new(screen.X, screen.Y)
+elseif not root:IsA("ScreenGui") then
+    return "Eonly buttons on a ScreenGui or a SurfaceGui can be clicked"
+end
+return string.format("P %d %d", at.X, at.Y)
 """
