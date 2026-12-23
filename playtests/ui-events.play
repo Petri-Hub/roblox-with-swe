@@ -1,0 +1,62 @@
+# One button with every event wired, `wrap`, `each` and a skin of one button.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("UIGallery", true)
+expect client workspace:FindFirstChild("UIEventsBench") within 10
+use workspace.UIEventsBench
+wait 1
+expect client player:GetAttribute("onOpen") == 1
+
+hover UIEvents.Panel.Body.Columns.Left.Wired
+expect client player:GetAttribute("onHover") == 1
+expect client player:GetAttribute("onClick") == nil
+expect client player.PlayerGui.UIEvents.Panel.Body.Columns.Left.Wired.Content.Words.Label.Text == "Hovered"
+shot events-hover
+audit
+hover UIEvents.Panel.Body.Columns.Left.Toggle
+expect client player:GetAttribute("onLeave") == 1
+
+click UIEvents.Panel.Body.Columns.Left.Wired
+expect client player:GetAttribute("onPress") == 1
+expect client player:GetAttribute("onRelease") == 1
+expect client player:GetAttribute("onClick") == 1
+key Down
+expect client player:GetAttribute("onFocus") == 1
+shot events-focus
+key Return
+expect client player:GetAttribute("onClick") == 2
+
+click UIEvents.Panel.Body.Columns.Left.Toggle
+click UIEvents.Panel.Body.Columns.Left.Wired
+expect client player:GetAttribute("onDeny") == 1
+expect client player:GetAttribute("onClick") == 2
+shot events-denied
+audit
+
+click UIEvents.Panel.Body.Columns.Left.Dial.Hit
+expect client player:GetAttribute("Dial") == true
+
+client player.PlayerGui.UIEvents.Panel.Body.Columns.Right.Each.Pear:SetAttribute("Kept", true)
+click UIEvents.Panel.Body.Columns.Right.Shuffle
+expect client player.PlayerGui.UIEvents.Panel.Body.Columns.Right.Each.Pear:GetAttribute("Kept")
+expect client
+  local each = player.PlayerGui.UIEvents.Panel.Body.Columns.Right.Each
+  return each.Fig.LayoutOrder == 1 and each.Plum.LayoutOrder == 2 and each.Pear.LayoutOrder == 3
+    and each:FindFirstChild("Apple") == nil
+shot events-shuffled
+audit
+
+key Q
+expect client player:GetAttribute("onClose") == 1
+expect client player:GetAttribute("onHover") == player:GetAttribute("onLeave")
+
+device phone
+wait 1
+client player:SetAttribute("Hovers", player:GetAttribute("onHover"))
+use workspace.UIEventsBench
+wait 1
+shot events-phone
+audit
+click UIEvents.Panel.Body.Columns.Left.Lined
+expect client player:GetAttribute("onHover") == player:GetAttribute("Hovers")
+key Q
+device desktop

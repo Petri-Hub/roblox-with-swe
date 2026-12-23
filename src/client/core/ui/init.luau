@@ -31,6 +31,7 @@ local Types = require(Shared.Types)
 export type Skin = Types.Skin
 export type SkinSpec = Types.SkinSpec
 export type Tokens = Types.Tokens
+export type Look = Types.Look
 export type Style = Types.Style
 export type Styles = Types.Styles
 export type Canvas = Types.Canvas
