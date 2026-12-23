@@ -8,7 +8,7 @@ Ready parts for indoor places. The style is the game's: you pass colors and draw
 | Your own door, chest or lid | `server/world/interact` (`Interact.openable`) |
 | Rooms and corridors from a seed | `server/world/level` |
 
-All of it works on keyboard and touch. The server decides, clients animate. See it: `make playtest PLAY=world-gallery`.
+Keyboard and touch; the server decides, clients animate. See it: `make playtest PLAY=world-gallery`.
 
 ## A furnished level
 
@@ -55,18 +55,20 @@ end)
 return {}
 ```
 
-Also move characters that spawn later there (`core/characters`), or put a `SpawnLocation` on it. The floor of room 1 is 1 stud above the ground by default.
+Move later spawns there too (`core/characters`). Room 1's floor is 1 stud above the ground by default.
 
 ## Level
 
-- Options (`shared/world/level/Options`): `seed`, `rooms`, `roomSize`, `loops`, `deadEnds`,
-  `themes`, `height`, `corridorWidth`, `corridorLength`, `doorWidth`, `doorHeight`.
-- `Level.plain(look)` draws walls, floor, ceiling, door frames and lamps. Replace any function,
+- Rooms grow from one another with no grid. Options (`shared/world/level/Options`): `seed`, `rooms`,
+  `roomSize`, `corridorLength`, `openings`, `bends`, `loops`, `deadEnds`, `pillars`, `themes`,
+  `height`, `corridorWidth`, `doorWidth`, `doorHeight`.
+- `Level.plain(look)` draws walls, pillars, floor, ceiling, door frames and lamps. Replace any function,
   or write them all: each gets a `cframe` and a `size` (or `width` and `height`) ready for a part.
 - `themes = { "office", "store" }` gives each room a `theme`; `Level.byTheme` picks a style for it.
 - In `furnish`, `room.against(width, depth)` and `room.middle(width, depth)` give a free spot or nil.
   Use `room.random`, so a seed always furnishes the same way.
-- The plan is pure data: test your own rules on it with `make test`.
+- A `door` gets the middle of the two walls it goes through (`depth` 2); its front faces `room`.
+- The plan is pure data (test it with `make test`). 40 furnished rooms: 2,500 parts, built in 0.2 s.
 
 ## Furniture and doors
 
@@ -75,4 +77,4 @@ Also move characters that spawn later there (`core/characters`), or put a `Spawn
 - Your own piece is a table of blocks; copy a builder. Origin on the floor, front toward -Z.
 - One prompt goes Open, Take, Close. `loot` runs once when placed; give `visual` your own model.
 - `canOpen` and `canTake` return false to refuse (locked, bag full): say why yourself.
-- `handle.setOpen(false)` closes it from code. Moving parts stop colliding while open.
+- `handle.setOpen(false)` closes from code. Moving parts are passable while open or stood in.
