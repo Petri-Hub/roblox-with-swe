@@ -120,6 +120,7 @@ return function(part: BasePart)
 		text = "Lined",
 		onClick = function() end,
 		look = {
+			hover = { scale = 1.08 },
 			decorate = function(canvas)
 				local line = Instance.new("Frame")
 				line.BorderSizePixel = 0
@@ -156,7 +157,7 @@ return function(part: BasePart)
 		end,
 		part = UI.text,
 		props = function(item: string, parent: Instance): UI.TextProps
-			return { parent = parent, text = item }
+			return { parent = parent, text = item, onHover = counts("onTextHover") }
 		end,
 	})
 end
