@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Action = require(script.Action)
 local Bar = require(script.Bar)
 local Button = require(script.Button)
 local Each = require(script.Each)
@@ -67,6 +68,7 @@ export type Hud = Roots.Hud
 export type ToastProps = Roots.ToastProps
 export type WrapProps = Roots.WrapProps
 export type Wrapped = Roots.Wrapped
+export type ActionButton = Action.Button
 
 local UI = {
 	screen = Screen,
@@ -74,6 +76,7 @@ local UI = {
 	hud = Hud,
 	toast = Toast,
 	wrap = Wrap,
+	action = Action,
 	button = Button,
 	row = Row,
 	text = Text,
