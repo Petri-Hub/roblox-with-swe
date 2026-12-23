@@ -7,10 +7,10 @@ from dataclasses import dataclass, field
 
 VERBS = (
     "server", "client", "expect", "walk", "teleport", "use", "audit",
-    "key", "hold", "release", "click", "shot", "device", "wait",
+    "key", "hold", "release", "click", "hover", "shot", "device", "wait",
 )
 CODE_VERBS = ("server", "client", "expect")
-SKIPPABLE = ("use", "click", "key", "hold")  # these take `unless client EXPR`
+SKIPPABLE = ("use", "click", "hover", "key", "hold")  # these take `unless client EXPR`
 SIDES = ("server", "client")
 NUMBER = r"-?\d+(?:\.\d+)?"
 POINT = rf"({NUMBER})\s+({NUMBER})\s+({NUMBER})"
@@ -170,13 +170,16 @@ def _release(rest):
     return {}
 
 
-def _click(rest):
-    if rest.startswith("client "):
-        return {"expression": rest.removeprefix("client ")}
-    if not rest:
-        raise ValueError("`click` needs a path: `click Hud.Shop.Buy` (ScreenGui first)")
-    path = re.sub(r"^(game\.)?(Players\.)?(LocalPlayer\.)?(PlayerGui\.|StarterGui\.)?", "", rest)
-    return {"path": path.split(".")}
+def _pointed(verb):
+    def read(rest):
+        if rest.startswith("client "):
+            return {"expression": rest.removeprefix("client ")}
+        if not rest:
+            raise ValueError(f"`{verb}` needs a path: `{verb} Hud.Shop.Buy` (ScreenGui first)")
+        path = re.sub(r"^(game\.)?(Players\.)?(LocalPlayer\.)?(PlayerGui\.|StarterGui\.)?", "", rest)
+        return {"path": path.split(".")}
+
+    return read
 
 
 def _shot(rest):
@@ -207,7 +210,8 @@ _ARGUMENTS = {
     "key": _key,
     "hold": _hold,
     "release": _release,
-    "click": _click,
+    "click": _pointed("click"),
+    "hover": _pointed("hover"),
     "shot": _shot,
     "device": _device,
     "wait": _wait,

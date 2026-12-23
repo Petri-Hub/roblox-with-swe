@@ -3,50 +3,51 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Base = require(script.Parent.Base)
-local Theme = require(ReplicatedStorage.Shared.core.ui.Theme)
-
-export type Style = "title" | "heading" | "body" | "muted"
-
-export type Options = {
-	parent: Instance,
-	text: string,
-	style: Style?,
-	color: Color3?,
-	align: Enum.TextXAlignment?,
-}
-
-export type Text = {
-	instance: TextLabel,
-	set: (text: string, color: Color3?) -> (),
-}
-
-local STYLES: { [string]: { font: Enum.Font, size: number, color: Color3 } } = {
-	title = { font = Theme.heading, size = Theme.title, color = Theme.text },
-	heading = { font = Theme.strong, size = Theme.small, color = Theme.muted },
-	body = { font = Theme.body, size = Theme.normal, color = Theme.text },
-	muted = { font = Theme.body, size = Theme.small, color = Theme.muted },
-}
+local Box = require(script.Parent.Box)
+local Hover = require(script.Parent.Hover)
+local Skin = require(script.Parent.Skin)
+local Parts = require(ReplicatedStorage.Shared.core.ui.Parts)
 
 -- Full width, as tall as its wrapped lines.
-return function(options: Options): Text
-	local style = STYLES[options.style or "body"]
+local function text(options: Parts.TextProps): Parts.Text
+	local props: any = table.clone(options :: any)
 	local label = Instance.new("TextLabel")
-	label.Name = "Text"
-	label.BackgroundTransparency = 1
-	label.Size = UDim2.fromScale(1, 0)
-	label.AutomaticSize = Enum.AutomaticSize.Y
-	label.Font = style.font
-	label.TextSize = style.size
-	label.TextColor3 = options.color or style.color
-	label.TextXAlignment = options.align or Enum.TextXAlignment.Left
+	label.Name = props.name or "Text"
+	label.BorderSizePixel = 0
 	label.TextWrapped = true
-	label.Text = options.text
-	Base.place(label, options.parent)
-	return {
-		instance = label,
-		set = function(text: string, color: Color3?)
-			label.Text = text
-			label.TextColor3 = color or options.color or style.color
-		end,
-	}
+	Base.place(label, props.parent, props.order)
+	local self = {} :: any
+	self.instance = label
+
+	local function draw()
+		local skin = Skin.of(label)
+		local look = Box.look(skin, { props.kind or "body" }, props.look)
+		if props.color then
+			look.text = props.color
+		end
+		Box.flat(label, look)
+		label.TextXAlignment = props.align or Enum.TextXAlignment.Left
+		label.Text = if look.uppercase then string.upper(props.text) else props.text
+		label.Visible = props.visible ~= false
+		local size: UDim2? = props.size or nil
+		label.AutomaticSize = if size then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
+		label.Size = size or UDim2.fromScale(1, 0)
+	end
+
+	Skin.watch(label, draw)
+	Hover.watch(label, self, props)
+
+	self.set = function(change: Parts.TextChange)
+		Base.change(props, change)
+		if props.order then
+			label.LayoutOrder = props.order
+		end
+		draw()
+	end
+	self.destroy = function()
+		label:Destroy()
+	end
+	return self
 end
+
+return text

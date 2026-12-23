@@ -57,6 +57,11 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(click.args["path"], ["Hud", "Buy"])
         self.assertEqual((shot.args["from"], shot.args["at"]), ([0, 9, 0], [1, 1, 1]))
 
+    def test_hover_points_like_click(self):
+        path, expression = play.parse("hover Hud.Shop.Buy\nhover client _G.button() unless client _G.done\n")
+        self.assertEqual(path.args["path"], ["Hud", "Shop", "Buy"])
+        self.assertEqual(expression.args, {"expression": "_G.button()", "unless": "_G.done"})
+
     def test_use_and_tag_targets(self):
         use, walk, check = play.parse("use tag:Station[Kind=Stash]\nwalk tag:Exit\naudit\n")
         self.assertEqual((use.args["tag"], use.args["attribute"], use.args["value"]), ("Station", "Kind", "Stash"))

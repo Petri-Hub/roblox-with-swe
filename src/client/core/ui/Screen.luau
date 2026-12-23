@@ -4,29 +4,18 @@
 -- the part's front so the screen fills the view, on any device.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Base = require(script.Parent.Base)
 local Modal = require(script.Parent.Modal)
 local Panel = require(script.Parent.Panel)
+local Press = require(script.Parent.Press)
+local Skin = require(script.Parent.Skin)
 local Viewport = require(script.Parent.Viewport)
-
-export type Options = {
-	part: BasePart, -- the screen is its Front face; 16 by 9 reads best, such as 8 x 4.5 studs
-	title: string,
-	hint: string?,
-	prompt: string?, -- adds a ProximityPrompt with this name that opens the screen
-}
-
-export type Screen = {
-	instance: SurfaceGui,
-	body: Frame,
-	setTitle: (title: string) -> (),
-	open: () -> (),
-	close: () -> (),
-	isOpen: () -> boolean,
-}
+local Roots = require(ReplicatedStorage.Shared.core.ui.Roots)
 
 local FOV = 50
 local MARGIN = 6
@@ -64,12 +53,13 @@ local function aim(part: BasePart, camera: Camera, seconds: number)
 		:Play()
 end
 
-return function(options: Options): Screen
-	local part = options.part
+local function screen(options: Roots.ScreenProps): Roots.Screen
+	local props: any = table.clone(options :: any)
+	local part: BasePart = props.part
 	part.CanQuery = true -- or its buttons can't be clicked
 
 	local gui = Instance.new("SurfaceGui")
-	gui.Name = `Screen_{options.title}`
+	gui.Name = props.name or `Screen_{props.title}`
 	gui.Adornee = part
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
@@ -78,22 +68,25 @@ return function(options: Options): Screen
 	gui.ResetOnSpawn = false
 	gui.MaxDistance = 100
 	gui.Active = false
+	Skin.give(gui, props.skin)
 
 	local close: () -> ()
-	local panel = Panel(gui, options.title, options.hint or "", function()
+	local panel = Panel(gui, props, function()
 		close()
 	end)
 
 	-- One logical pixel per canvas pixel, so text and buttons keep their size.
-	Viewport.watch(function(size)
+	Viewport.watch(gui, function(size)
 		local pixels = drawn(part, size)
 		gui.CanvasSize = pixels / Viewport.scale(pixels.Y)
 	end)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
+	local self = {} :: any
 	local isOpen = false
 	local previousFov = 70
 	local connections: { RBXScriptConnection } = {}
+	local prompt: ProximityPrompt? = nil
 	local spec: Modal.Spec
 
 	close = function()
@@ -116,6 +109,8 @@ return function(options: Options): Screen
 			camera.FieldOfView = previousFov
 		end
 		Modal.close(spec)
+		Press.release(gui)
+		Base.call(props.onClose, self)
 	end
 
 	spec = { gui = gui :: Instance, close = close, message = panel.message }
@@ -132,7 +127,7 @@ return function(options: Options): Screen
 		gui.AlwaysOnTop = true
 		panel.setOpen(true)
 		camera.CameraType = Enum.CameraType.Scriptable
-		aim(part, camera, 0.35)
+		aim(part, camera, Skin.of(gui).motion.open)
 		table.insert(
 			connections,
 			camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
@@ -150,26 +145,47 @@ return function(options: Options): Screen
 		RunService:BindToRenderStep(STEP, Enum.RenderPriority.Camera.Value + 1, function()
 			hideBody(1)
 		end)
+		Base.call(props.onOpen, self)
 	end
 
-	if options.prompt then
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.ObjectText = options.prompt
-		prompt.ActionText = "Use"
-		prompt.MaxActivationDistance = 10
-		prompt.RequiresLineOfSight = false
-		prompt.Parent = part
-		prompt.Triggered:Connect(open)
+	if props.prompt then
+		local made = Instance.new("ProximityPrompt")
+		made.ObjectText = props.prompt
+		made.ActionText = "Use"
+		made.MaxActivationDistance = 10
+		made.RequiresLineOfSight = false
+		made.Parent = part
+		made.Triggered:Connect(open)
+		prompt = made
 	end
 
-	return {
-		instance = gui,
-		body = panel.body,
-		setTitle = panel.setTitle,
-		open = open,
-		close = close,
-		isOpen = function()
-			return isOpen
-		end,
-	}
+	Base.onDestroy(gui, function()
+		close()
+		if prompt then
+			prompt:Destroy()
+		end
+	end)
+
+	self.instance = gui
+	self.body = panel.body
+	self.open = open
+	self.close = close
+	self.isOpen = function()
+		return isOpen
+	end
+	self.set = function(change: Roots.ScreenChange)
+		local given = change :: any
+		Base.change(props, given)
+		if given.skin then
+			Skin.give(gui, given.skin)
+		end
+		panel.set(given)
+	end
+	self.destroy = function()
+		close()
+		gui:Destroy()
+	end
+	return self
 end
+
+return screen

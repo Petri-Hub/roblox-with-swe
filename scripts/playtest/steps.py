@@ -175,28 +175,34 @@ class Runner:
             self._input("user_keyboard_input", [{"action": "keyUp" if down else "keyPress", "key_code": key}])
 
     def _click(self, step, args):
+        self._point(step, args, {"action": "mouseButtonClick", "mouse_button": "left"})
+
+    def _hover(self, step, args):
+        self._point(step, args, {"action": "moveTo"})
+
+    def _point(self, step, args, mouse):
+        """Sends a mouse action to a GUI object or to what an expression returns."""
         if "expression" in args:
-            return self._click_point(step, args["expression"])
+            return self._point_at(step, args["expression"], mouse)
         end = time.monotonic() + 5
         while not (found := self.session.lua("Client", luau.find_gui(args["path"]))).startswith("ok"):
             if time.monotonic() > end:
-                raise StepFailed(f"can't click {step.text}: {clean(found)}")
+                raise StepFailed(f"can't {step.verb} {step.text}: {clean(found)}")
             time.sleep(0.2)
         x, y = (int(n) for n in found.split()[1:])
         self.session.lua("Client", luau.aim(x, y))
         try:
-            self._input("user_mouse_input", [{"action": "mouseButtonClick", "mouse_button": "left",
-                                              "instance_path": "LocalPlayer.PlayerGui.PlaytestAim.Point"}])
+            self._input("user_mouse_input",
+                        [{**mouse, "instance_path": "LocalPlayer.PlayerGui.PlaytestAim.Point"}])
         finally:
             self.session.lua("Client", luau.AIMED)
 
-    def _click_point(self, step, expression):
+    def _point_at(self, step, expression, mouse):
         found = self.session.lua("Client", targets.point_on(expression))
         if not found.startswith("P "):
             raise StepFailed(relabel(found.removeprefix("E"), step.line))
         _, x, y = found.split()
-        self._input("user_mouse_input",
-                    [{"action": "mouseButtonClick", "mouse_button": "left", "x": int(x), "y": int(y)}])
+        self._input("user_mouse_input", [{**mouse, "x": int(x), "y": int(y)}])
 
     def _input(self, tool, actions):
         text, _ = self.session.call(tool, limit=60, datamodel_type="Client", actions=actions)

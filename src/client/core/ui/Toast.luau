@@ -7,20 +7,14 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Base = require(script.Parent.Base)
+local Box = require(script.Parent.Box)
 local Modal = require(script.Parent.Modal)
+local Skin = require(script.Parent.Skin)
 local Sound = require(script.Parent.Sound)
 local Viewport = require(script.Parent.Viewport)
-local Theme = require(ReplicatedStorage.Shared.core.ui.Theme)
-
-export type Options = {
-	text: string,
-	good: boolean,
-	silent: boolean?, -- when the caller already made a sound
-}
+local Roots = require(ReplicatedStorage.Shared.core.ui.Roots)
 
 local SECONDS = 3
-
-local Toast = {}
 
 local label: TextLabel? = nil
 local shown = 0
@@ -38,39 +32,38 @@ local function floating(): TextLabel
 	made.AnchorPoint = Vector2.new(0.5, 0.5)
 	made.Position = UDim2.fromScale(0.5, 0.7)
 	made.AutomaticSize = Enum.AutomaticSize.XY
-	made.BackgroundColor3 = Theme.background
-	made.BackgroundTransparency = 0.08
-	made.Font = Theme.strong
-	made.TextSize = Theme.normal
+	made.BorderSizePixel = 0
 	made.TextWrapped = true
 	made.Visible = false
-	Base.corner(made)
-	Base.pad(made, Theme.pad, 10)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(360, math.huge)
 	limit.Parent = made
 	local scale = Instance.new("UIScale")
 	scale.Parent = made
-	Viewport.watch(function(size)
-		scale.Scale = size.scale
-	end)
 	made.Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	Viewport.watch(made, function(size)
+		scale.Scale = size.scale
+	end)
 	label = made
 	return made
 end
 
-function Toast.show(options: Options)
-	if not options.silent then
-		Sound.play(if options.good then "good" else "deny")
+local function toast(props: Roots.ToastProps)
+	local open = Modal.gui()
+	if not props.silent then
+		Sound.play(open, if props.good then "good" else "bad")
 	end
-	local color = if options.good then Theme.good else Theme.bad
-	if Modal.message(options.text, color, SECONDS) then
+	if Modal.message(props.text, props.good, SECONDS) then
 		return
 	end
 	local made = floating()
-	made.Text = options.text
-	made.TextColor3 = color
+	local skin = Skin.of(nil)
+	local look = Box.look(skin, { "toast" })
+	look.text = if props.good then skin.tokens.good else skin.tokens.bad
+	Box.flat(made, look)
+	Base.pad(made, skin.tokens.pad, 10)
+	made.Text = if look.uppercase then string.upper(props.text) else props.text
 	made.Visible = true
 	shown += 1
 	local mine = shown
@@ -81,4 +74,4 @@ function Toast.show(options: Options)
 	end)
 end
 
-return Toast
+return toast

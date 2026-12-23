@@ -17,7 +17,7 @@ expect client (character:GetPivot().Position - player:GetAttribute("Stood")).Mag
 click Screen_Workbench.Panel.Body.Tabs.Strip.Crafting
 shot desktop-crafting
 audit
-click Screen_Workbench.Panel.Body.Tabs.Crafting.List.Medkit.CraftMedkit
+click Screen_Workbench.Panel.Body.Tabs.Crafting.List.Medkit.Content.CraftMedkit
 expect client player:GetAttribute("GalleryCrafted") == 1
 shot desktop-toast
 audit

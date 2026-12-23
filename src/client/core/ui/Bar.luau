@@ -4,60 +4,86 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Base = require(script.Parent.Base)
-local Icon = require(script.Parent.Icon)
-local Theme = require(ReplicatedStorage.Shared.core.ui.Theme)
+local Box = require(script.Parent.Box)
+local Hover = require(script.Parent.Hover)
+local Icons = require(script.Parent.Icons)
+local Skin = require(script.Parent.Skin)
+local Parts = require(ReplicatedStorage.Shared.core.ui.Parts)
 
-export type Options = {
-	parent: Instance,
-	label: string,
-	value: number, -- 0 to 1
-	text: string?, -- what the value says, such as "3 / 5"
-	icon: Icon.Name?,
-	color: Color3?,
-}
+local function bar(options: Parts.BarProps): Parts.Bar
+	local props: any = table.clone(options :: any)
+	local root = Base.frame(props.parent, props.name or props.label)
+	if props.order then
+		root.LayoutOrder = props.order
+	end
+	local image = Icons.image(18)
+	image.Position = UDim2.new(0, 0, 0.5, -9)
+	image.Parent = root
+	local label = Base.label(root, "Label")
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	local value = Base.label(root, "Value")
+	value.TextXAlignment = Enum.TextXAlignment.Right
+	local track = Base.frame(root, "Track")
+	local fill = Base.frame(track, "Fill")
 
-export type Bar = {
-	instance: Frame,
-	set: (value: number, text: string?) -> (),
-}
-
-return function(options: Options): Bar
-	local bar = Base.frame(options.parent, options.label)
-	bar.Size = UDim2.new(1, 0, 0, 30)
-	local inset = 0
-	if options.icon then
-		inset = 26
-		local image = Icon({ parent = bar, name = options.icon, size = 18, color = options.color })
-		image.Position = UDim2.new(0, 0, 0.5, -9)
+	local function amount(): UDim2
+		return UDim2.fromScale(math.clamp(props.value, 0, 1), 1)
 	end
 
-	local function words(align: Enum.TextXAlignment, color: Color3): TextLabel
-		local label = Instance.new("TextLabel")
-		label.BackgroundTransparency = 1
-		label.Position = UDim2.fromOffset(inset, 0)
-		label.Size = UDim2.new(1, -inset, 0, 18)
-		label.Font = Theme.strong
-		label.TextSize = Theme.small
-		label.TextColor3 = color
-		label.TextXAlignment = align
-		label.Parent = bar
-		return label
+	local function draw()
+		local skin = Skin.of(root)
+		local look = Box.look(skin, { "bar" }, props.look)
+		local inset = if props.icon then 26 else 0
+		root.Visible = props.visible ~= false
+		root.Size = props.size or UDim2.new(1, 0, 0, 30)
+		image.Visible = not not props.icon
+		image.ImageColor3 = props.color or look.icon or look.text or skin.tokens.text
+		if props.icon then
+			Icons.draw(image, props.icon, skin, 18)
+		end
+		for _, words in { label, value } do
+			words.Position = UDim2.fromOffset(inset, 0)
+			words.Size = UDim2.new(1, -inset, 0, 18)
+			words.FontFace = look.font or skin.tokens.strong
+			words.TextSize = look.textSize or skin.tokens.small
+			words.TextColor3 = look.text or skin.tokens.text
+			Box.glow(words, look)
+		end
+		value.TextColor3 = skin.tokens.muted
+		label.Text = if look.uppercase then string.upper(props.label) else props.label
+		value.Text = props.text or ""
+		track.Position = UDim2.new(0, inset, 1, -8)
+		track.Size = UDim2.new(1, -inset, 0, 6)
+		Box.flat(track, Box.look(skin, { "track" }))
+		local filled = Box.look(skin, { "fill" })
+		if props.color then
+			filled.fill = props.color
+		end
+		Box.flat(fill, filled)
 	end
-	words(Enum.TextXAlignment.Left, Theme.text).Text = options.label
-	local value = words(Enum.TextXAlignment.Right, Theme.muted)
 
-	local track = Base.frame(bar, "Track", Theme.raised)
-	track.Position = UDim2.new(0, inset, 1, -8)
-	track.Size = UDim2.new(1, -inset, 0, 6)
-	local fill = Base.frame(track, "Fill", options.color or Theme.accent)
+	fill.Size = amount()
+	Skin.watch(root, draw)
+	local self = {} :: any
+	self.instance = root
+	Hover.watch(root, self, props)
 
-	local function set(amount: number, text: string?)
-		local goal = UDim2.fromScale(math.clamp(amount, 0, 1), 1)
-		TweenService:Create(fill, TweenInfo.new(0.2), { Size = goal }):Play()
-		value.Text = text or ""
+	self.set = function(change: Parts.BarChange)
+		Base.change(props, change)
+		if props.order then
+			root.LayoutOrder = props.order
+		end
+		draw()
+		if Skin.of(root).motion.state > 0 then
+			TweenService:Create(fill, TweenInfo.new(0.2), { Size = amount() }):Play()
+		else
+			fill.Size = amount()
+		end
 	end
-	fill.Size = UDim2.fromScale(math.clamp(options.value, 0, 1), 1)
-	value.Text = options.text or ""
-
-	return { instance = bar, set = set }
+	self.destroy = function()
+		root:Destroy()
+	end
+	return self
 end
+
+return bar

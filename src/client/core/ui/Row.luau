@@ -3,99 +3,169 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Base = require(script.Parent.Base)
+local Box = require(script.Parent.Box)
 local Button = require(script.Parent.Button)
-local Icon = require(script.Parent.Icon)
-local Text = require(script.Parent.Text)
-local Theme = require(ReplicatedStorage.Shared.core.ui.Theme)
+local Icons = require(script.Parent.Icons)
+local Piece = require(script.Parent.Piece)
+local Press = require(script.Parent.Press)
+local Skin = require(script.Parent.Skin)
+local Parts = require(ReplicatedStorage.Shared.core.ui.Parts)
+local Types = require(ReplicatedStorage.Shared.core.ui.Types)
 
-export type Action = {
-	text: string,
-	kind: Button.Kind?,
-	name: string?,
-	disabled: string?,
-	onActivate: () -> (),
-}
+local BUTTON = { "text", "onClick", "kind", "icon", "disabled", "onHover", "onLeave", "look" }
 
-export type Options = {
-	parent: Instance,
-	title: string,
-	subtitle: string?,
-	icon: Icon.Name?,
-	right: string?, -- a short value on the right
-	button: Action?, -- or a button there
-}
+local function row(options: Parts.RowProps): Parts.Row
+	local props: any = table.clone(options :: any)
+	local root = Base.button(props.name or props.title)
+	Base.place(root, props.parent, props.order)
+	local box = Box.new(root)
+	local content = box.content
+	local fit = Box.fit(root, content)
+	local layout = Base.stack(content, Enum.FillDirection.Horizontal, 0)
 
-export type Row = {
-	instance: Frame,
-	button: Button.Button?,
-	set: (change: { title: string?, subtitle: string?, right: string? }) -> (),
-}
+	local before = Piece.beside(content, "Before", 1)
+	local tile = Base.frame(content, "Tile")
+	tile.LayoutOrder = 2
+	local image = Icons.image(26)
+	image.AnchorPoint = Vector2.new(0.5, 0.5)
+	image.Position = UDim2.fromScale(0.5, 0.5)
+	image.Parent = tile
+	local words = Base.frame(content, "Words")
+	words.LayoutOrder = 3
+	words.Size = UDim2.new()
+	words.AutomaticSize = Enum.AutomaticSize.Y
+	Base.fill(words)
+	Base.stack(words, Enum.FillDirection.Vertical, 2)
+	local function line(name: string, at: number): TextLabel
+		local label = Base.label(words, name)
+		label.LayoutOrder = at
+		label.Size = UDim2.fromScale(1, 0)
+		label.AutomaticSize = Enum.AutomaticSize.Y
+		label.TextWrapped = true
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		return label
+	end
+	local title, subtitle, reason = line("Title", 1), line("Subtitle", 2), line("Reason", 3)
+	local below = Piece.across(words, "Below", 4)
+	local value = Base.label(content, "Value")
+	value.LayoutOrder = 4
+	value.AutomaticSize = Enum.AutomaticSize.XY
+	local after = Piece.beside(content, "After", 5)
 
-return function(options: Options): Row
-	local row = Base.frame(options.parent, options.title, Theme.panel)
-	row.Size = UDim2.new(1, 0, 0, Theme.touch + 2 * Theme.gap)
-	row.AutomaticSize = Enum.AutomaticSize.Y
-	Base.corner(row)
-	Base.pad(row, Theme.gap + 2, Theme.gap)
-	Base.stack(row, Enum.FillDirection.Horizontal, Theme.gap + 4)
+	local self = {} :: any
+	self.instance = root
+	local made: Parts.Button? = nil
+	local press: Press.Press
 
-	if options.icon then
-		local tile = Base.frame(row, "Tile", Theme.background)
-		tile.Size = UDim2.fromOffset(Theme.touch, Theme.touch)
-		Base.corner(tile)
-		local image = Icon({ parent = tile, name = options.icon, size = 26, color = Theme.accent })
-		image.AnchorPoint = Vector2.new(0.5, 0.5)
-		image.Position = UDim2.fromScale(0.5, 0.5)
+	local function text(label: TextLabel, said: any, look: Types.Look)
+		label.Visible = not not said
+		label.Text = if not said then "" elseif look.uppercase then string.upper(said) else said
+		label.FontFace = look.font or label.FontFace
+		label.TextSize = look.textSize or label.TextSize
+		label.TextColor3 = look.text or label.TextColor3
+		Box.glow(label, look)
 	end
 
-	local column = Base.frame(row, "Words")
-	column.AutomaticSize = Enum.AutomaticSize.Y
-	Base.fill(column)
-	Base.stack(column, Enum.FillDirection.Vertical, 2)
-	local title = Text({ parent = column, text = options.title })
-	title.instance.Font = Theme.strong
-	local subtitle = Text({ parent = column, text = options.subtitle or "", style = "muted" })
-	subtitle.instance.Visible = options.subtitle ~= nil
-
-	local right: Text.Text? = nil
-	if options.right then
-		local value = Text({ parent = row, text = options.right, color = Theme.accent })
-		value.instance.Font = Theme.strong
-		value.instance.AutomaticSize = Enum.AutomaticSize.XY
-		value.instance.Size = UDim2.new()
-		value.instance.TextWrapped = false
-		right = value
+	local function paint(state: Types.State)
+		local skin = Skin.of(root)
+		local look = box.paint(state)
+		text(title, props.title, look)
+		local quiet = Box.look(skin, { "muted" })
+		text(subtitle, props.subtitle, quiet)
+		text(reason, props.disabled, quiet)
+		text(value, not props.button and props.right, Box.look(skin, { "value" }))
+		Box.flat(tile, Box.look(skin, { "tile" }))
+		image.ImageColor3 = Box.look(skin, { "tile" }).icon or skin.tokens.accent
 	end
 
-	local button: Button.Button? = nil
-	local action = options.button
-	if action then
-		local made = Button.new({
-			parent = row,
-			text = action.text,
-			kind = action.kind,
-			name = action.name,
-			disabled = action.disabled,
-			onActivate = action.onActivate,
-		})
-		made.instance.Size = UDim2.new(0.3, 0, 0, Theme.touch)
-		button = made
+	local function buttonOptions(): any
+		local wanted = {} :: any
+		for _, name in BUTTON do
+			wanted[name] = props.button[name] or false
+		end
+		return wanted
 	end
 
-	return {
-		instance = row,
-		button = button,
-		set = function(change)
-			if change.title then
-				title.set(change.title)
+	local function syncButton()
+		if not props.button then
+			if made then
+				made.destroy()
+				made = nil
 			end
-			if change.subtitle then
-				subtitle.set(change.subtitle)
-				subtitle.instance.Visible = true
-			end
-			if change.right and right then
-				right.set(change.right)
-			end
-		end,
-	}
+		elseif made then
+			made.set(buttonOptions())
+		else
+			local wanted = buttonOptions()
+			wanted.parent = content
+			wanted.name = props.button.name
+			wanted.order = 4
+			wanted.size = UDim2.new(0.3, 0, 0, Skin.of(root).tokens.touch)
+			made = Button(wanted)
+		end
+		self.button = made
+	end
+
+	local function draw()
+		root.Visible = props.visible ~= false
+		before.set(props.before)
+		after.set(props.after)
+		below.set(props.below)
+		local skin = Skin.of(root)
+		local t = skin.tokens
+		tile.Visible = not not props.icon
+		tile.Size = UDim2.fromOffset(t.touch, t.touch)
+		if props.icon then
+			Icons.draw(image, props.icon, skin, 26)
+		end
+		if made then
+			made.set({ size = UDim2.new(0.3, 0, 0, t.touch) })
+		end
+		Base.pad(content, t.gap + 2, 0)
+		layout.Padding = UDim.new(0, t.gap + 4)
+		local size: UDim2? = props.size or nil
+		if size and size.Y.Scale ~= 0 then
+			root.Size = size
+		else
+			local minimum = if size then size.Y.Offset else t.touch + 2 * t.gap
+			fit(t.gap, minimum, if size then size.X else UDim.new(1, 0))
+		end
+	end
+
+	local function dress(skin: Types.Skin)
+		local names = if props.onClick then { "row", "clickable" } else { "row" }
+		box.apply(skin, Box.style(skin, names, props.look))
+		draw()
+		if press then
+			paint(press.state())
+		end
+	end
+
+	Skin.watch(root, dress)
+	syncButton()
+	press = Press.attach(root, self, props, paint)
+
+	self.state = press.state
+	self.set = function(change: Parts.RowChange)
+		local given = change :: any
+		local was = not not props.onClick
+		Base.change(props, given)
+		if given.order then
+			root.LayoutOrder = given.order
+		end
+		if given.look ~= nil or was ~= not not props.onClick then
+			dress(Skin.of(root))
+		else
+			draw()
+		end
+		if given.button ~= nil then
+			syncButton()
+		end
+		press.refresh()
+	end
+	self.destroy = function()
+		root:Destroy()
+	end
+	return self
 end
+
+return row

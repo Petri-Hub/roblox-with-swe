@@ -23,14 +23,14 @@ local function confirm(onReset: () -> (), onKeep: () -> ())
 		parent = window.body,
 		text = "Every level goes back to zero. The scrap and wood you spent are not returned.",
 	})
-	UI.text({ parent = window.body, text = "This can't be undone.", style = "muted" })
+	UI.text({ parent = window.body, text = "This can't be undone.", kind = "muted" })
 	UI.button({
 		parent = window.body,
 		text = "Reset everything",
 		name = "Reset",
 		kind = "danger",
 		icon = "warning",
-		onActivate = function()
+		onClick = function()
 			window.close()
 			onReset()
 		end,
@@ -39,7 +39,7 @@ local function confirm(onReset: () -> (), onKeep: () -> ())
 		parent = window.body,
 		text = "Keep them",
 		name = "Keep",
-		onActivate = function()
+		onClick = function()
 			window.close()
 			onKeep()
 		end,
@@ -64,12 +64,12 @@ return function(bench: BasePart, player: Player)
 	})
 
 	local items = UI.list({ parent = tabs.pages.Items })
-	UI.text({ parent = items.instance, text = "BACKPACK   10 of 12 slots", style = "heading" })
+	UI.text({ parent = items.instance, text = "BACKPACK   10 of 12 slots", kind = "heading" })
 	UI.slots({
 		parent = items.instance,
 		items = CARRIED,
 		capacity = 12,
-		onActivate = function(item)
+		onClick = function(item)
 			UI.toast({ text = `{item.name} moved to the stash`, good = true })
 		end,
 	})
@@ -90,7 +90,7 @@ return function(bench: BasePart, player: Player)
 			text = "Craft",
 			name = "CraftMedkit",
 			kind = "primary",
-			onActivate = function()
+			onClick = function()
 				craft("Medkit")
 			end,
 		},
@@ -104,7 +104,7 @@ return function(bench: BasePart, player: Player)
 			text = "Craft",
 			name = "CraftFlashlight",
 			kind = "primary",
-			onActivate = function()
+			onClick = function()
 				craft("Flashlight")
 			end,
 		},
@@ -118,7 +118,7 @@ return function(bench: BasePart, player: Player)
 			text = "Craft",
 			name = "CraftWrench",
 			disabled = "Need 4 scrap",
-			onActivate = function() end,
+			onClick = function() end,
 		},
 	})
 
@@ -127,7 +127,7 @@ return function(bench: BasePart, player: Player)
 	local racks = UI.row({ parent = upgrades.instance, icon = "gear", title = "Generator", right = "Level 2" })
 	UI.row({ parent = upgrades.instance, icon = "lock", title = "Blast door", subtitle = "Needs the generator at 3" })
 	local window = confirm(function()
-		power.set(0, "0 of 5")
+		power.set({ value = 0, text = "0 of 5" })
 		racks.set({ right = "Level 0" })
 		screen.open()
 		UI.toast({ text = "Upgrades reset", good = false })
@@ -137,6 +137,6 @@ return function(bench: BasePart, player: Player)
 		text = "Reset upgrades",
 		name = "ResetUpgrades",
 		kind = "danger",
-		onActivate = window.open,
+		onClick = window.open,
 	})
 end

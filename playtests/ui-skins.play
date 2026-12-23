@@ -1,0 +1,81 @@
+# The same screen in three skins, on desktop and phone.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("UIGallery", true)
+expect client workspace:FindFirstChild("UISkinTerminal") within 10
+shot three from 24 5 8 at 24 4.6 -14
+
+wait 3
+use workspace.UISkinPixel
+wait 1
+shot pixel
+audit
+click SuppliesPixel.Panel.Body.List.Medkit.Content.Take
+expect client player:GetAttribute("Taken_Pixel")
+hover SuppliesPixel.Panel.Body.List.Medkit.Content.Take
+shot pixel-hover
+key Q
+wait 0.5
+
+use workspace.UISkinElegant
+wait 1
+shot elegant
+audit
+click SuppliesElegant.Panel.Body.List.Medkit.Content.Take
+expect client player:GetAttribute("Taken_Elegant")
+hover SuppliesElegant.Panel.Body.List.Medkit.Content.Take
+shot elegant-hover
+key Q
+wait 0.5
+
+use workspace.UISkinTerminal
+wait 1
+shot terminal
+audit
+click SuppliesTerminal.Panel.Body.List.Medkit.Content.Take
+expect client player:GetAttribute("Taken_Terminal")
+hover SuppliesTerminal.Panel.Body.List.Medkit.Content.Take
+shot terminal-hover
+key Q
+wait 0.5
+
+device phone
+wait 1
+wait 3
+use workspace.UISkinPixel
+wait 1
+shot phone-pixel
+audit
+key Q
+wait 0.5
+use workspace.UISkinElegant
+wait 1
+shot phone-elegant
+audit
+key Q
+wait 0.5
+use workspace.UISkinTerminal
+wait 1
+shot phone-terminal
+audit
+key Q
+wait 0.5
+device desktop
+
+# Only the skin differs: the three screens hold the same tree of named parts.
+expect client (function()
+  local function tree(object, path, found)
+    for _, child in object:GetChildren() do
+      if child:IsA("GuiObject") and child.Name ~= "Back" and child.Name ~= "Front" then
+        table.insert(found, path .. "." .. child.Name)
+        tree(child, path .. "." .. child.Name, found)
+      end
+    end
+    return found
+  end
+  local function of(skin)
+    local found = tree(player.PlayerGui["Supplies" .. skin], "", {})
+    table.sort(found)
+    return table.concat(found, "\n")
+  end
+  return of("Pixel") == of("Elegant") and of("Pixel") == of("Terminal")
+  end)()
