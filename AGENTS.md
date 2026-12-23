@@ -131,3 +131,6 @@ Keep this table current when a feature is added, or when what it owns, exposes o
 | `player/hiding` | Who is inside which `HidingSpot` (`docs/player.md`) | `enter`, `leave`, `spotOf`, `onChange`, `configure` | `core/characters`, the tag |
 | `world/creature` | Creatures that patrol, hear, see, chase and search (`docs/creature.md`) | `new`, `noise`, `protect`, `routes`, `walker`, `react` | `core/characters`, the `Hidden` and `Crouching` attributes |
 | `world/stealthgallery` | The example rooms, off unless `workspace.StealthGallery` is set | None | `player/stance`, `world/creature` |
+| `world/interact` | Opening and closing of any model (`docs/world.md`) | `openable(options)` | Prompt triggers |
+| `world/containers` | Furniture that opens | `place(furniture, options)` | None |
+| `world/level` | Seeded rooms and corridors, built with the game's drawing functions; `world/gallery` shows them when `workspace.WorldGallery` is set | `plan`, `build`, `plain`, `byTheme` | None |
