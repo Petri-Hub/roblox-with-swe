@@ -1,0 +1,16 @@
+# What in this project belongs to the kit: parts and tools shared with other
+# games. `make check-kit` compares them with kit.lock. See docs/kit.md.
+version = "0.3.0"
+tools = ["scripts/architecture", "scripts/test", "scripts/playtest", "scripts/kit", "scripts/check.py", "scripts/test_check.py"]
+
+[[part]]
+name = "core/ui"  # src/{server,client,shared}/core/ui
+yours = []  # files of the part that a game is meant to edit
+plays = ["ui-gallery"]
+
+[[part]]
+name = "core/gallery"
+plays = ["ui-gallery"]
+
+[[part]]
+name = "core/characters"

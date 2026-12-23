@@ -10,8 +10,11 @@ _LONG_OPEN = re.compile(r"\[(=*)\[")
 _REQUIRE = re.compile(r"(?<![\w.:])require\s*\(")
 
 
-def scrub(text: str, keep_strings: bool) -> str:
-    """Return `text` with comments (and, unless kept, strings) turned into spaces."""
+def scrub(text: str, keep_strings: bool, spans: list | None = None) -> str:
+    """Return `text` with comments (and, unless kept, strings) turned into spaces.
+
+    Pass `spans` to also collect the (start, end) offsets of every string literal.
+    """
     out = []
     i, n = 0, len(text)
 
@@ -36,6 +39,8 @@ def scrub(text: str, keep_strings: bool) -> str:
             while j < n and text[j] != quote and (quote == "`" or text[j] != "\n"):
                 j += 2 if text[j] == "\\" else 1
             chunk = text[i : j + 1]
+            if spans is not None:
+                spans.append((i, i + len(chunk)))
             out.append(chunk if keep_strings else blank(chunk))
             i = j + 1
         elif text[i] == "[" and _LONG_OPEN.match(text, i):
@@ -44,6 +49,8 @@ def scrub(text: str, keep_strings: bool) -> str:
             end = text.find(close, long.end())
             end = n if end == -1 else end + len(close)
             chunk = text[i:end]
+            if spans is not None:
+                spans.append((i, end))
             out.append(chunk if keep_strings else blank(chunk))
             i = end
         else:

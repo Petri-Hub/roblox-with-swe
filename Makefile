@@ -1,4 +1,4 @@
-.PHONY: packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve playtest test-playtest
+.PHONY: check finish check-kit test-kit packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve playtest test-playtest
 
 -include .env
 
@@ -17,6 +17,24 @@ packages:
 	wally install
 	rojo sourcemap --output sourcemap.json
 	wally-package-types --sourcemap sourcemap.json Packages/
+
+# The quick checks: run after each round of edits. JOBS=1 on a busy computer.
+check:
+	@python3 -B scripts/check.py
+
+# Once, before calling the work done: every check, then every play in Studio.
+# PLAYS=none leaves the plays out and says so.
+finish:
+	@python3 -B scripts/check.py finish
+
+# Fail when a kit part stopped doing what code written for kit.lock expects.
+check-kit:
+	@python3 -B scripts/kit check
+
+# Tests of the kit's own tools.
+test-kit:
+	python3 -B scripts/test_check.py
+	python3 -B -m unittest discover -q -s scripts/kit
 
 format-apply:
 	stylua src tests
@@ -42,7 +60,7 @@ check-architecture:
 	python3 scripts/architecture check
 
 test-architecture:
-	python3 -B scripts/architecture/test_architecture.py
+	python3 -B -m unittest discover -q -s scripts/architecture
 
 Packages:
 	$(MAKE) packages

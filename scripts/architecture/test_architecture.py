@@ -1,6 +1,6 @@
 """Self-test: each rule must fire on the mistake it exists for, and stay quiet otherwise.
 
-Run: python3 scripts/architecture/test_architecture.py
+Run: make test-architecture
 Each test copies the project into a temp folder, breaks one thing and runs the checks.
 Paths passed to `write` are relative to src/, for example "server/player/stamina/init.luau".
 """
@@ -23,11 +23,16 @@ SERVICES = (
 )
 
 
-class ArchitectureTest(unittest.TestCase):
+class ProjectTest(unittest.TestCase):
+    """A copy of the project that a test may break."""
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "game"
-        shutil.copytree(TEMPLATE, self.root, ignore=shutil.ignore_patterns("__pycache__", "Packages", "dist"))
+        for folder in ("src", "tests", "docs"):
+            shutil.copytree(TEMPLATE / folder, self.root / folder)
+        for name in ("architecture.toml", "default.project.json"):
+            shutil.copy(TEMPLATE / name, self.root / name)
         self.config = tomllib.loads((self.root / "architecture.toml").read_text())
 
     def tearDown(self):
@@ -39,8 +44,10 @@ class ArchitectureTest(unittest.TestCase):
         path.write_text(text)
 
     def rules(self):
-        return [v.rule for v in checks.run(self.root, self.config)]
+        return [v.rule for v in checks.run(self.root, self.config).found]
 
+
+class ArchitectureTest(ProjectTest):
     def test_template_is_clean(self):
         self.assertEqual(self.rules(), [])
 
@@ -116,7 +123,7 @@ class ArchitectureTest(unittest.TestCase):
         self.assertIn("shared-pure", self.rules())
 
     def test_module_size_limit(self):
-        limit = self.config["limits"]["max_lines"]
+        limit = 300
         self.write("server/a/x/init.luau", "local x = 1\n" * limit)
         self.assertNotIn("max-lines", self.rules())
         self.write("server/a/x/init.luau", "local x = 1\n" * (limit + 1))
@@ -141,6 +148,19 @@ class ArchitectureTest(unittest.TestCase):
         self.write("server/a/x/Helper.luau", "return {}\n")
         self.write("client/a/x/Helper.luau", "return {}\n")
         self.assertEqual(self.rules().count("realm-entry"), 2)
+
+    def braces(self, literal):
+        head = "local n = 1\nlocal t = {}\nlocal text = t\n"
+        self.write("server/a/x/init.luau", f"{head}return {literal}\n")
+        return self.rules().count("plain-string-braces")
+
+    def test_braces_in_a_quoted_string_are_reported(self):
+        for bad in ('"x{n}"', "'{t.a}/{t.b}'", '"{math.floor(n)}s"', '"{#t} left"', '"{n + 1}"', '"{t[1]}"'):
+            self.assertEqual(self.braces(bad), 1, bad)
+
+    def test_braces_that_are_meant_stay_quiet(self):
+        for fine in ("`{n}`", '"{}"', '"%b{}"', '"{ n: 1 }"', '"{name}"', 'text:gsub("{n}", n)', "[[{n}]]"):
+            self.assertEqual(self.braces(fine), 0, fine)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ def glob_to_regex(pattern):
     return re.compile("".join(out) + r"\Z")
 
 
-def _matches(patterns, path):
+def matches(patterns, path):
     return any(glob_to_regex(p).match(path) for p in patterns)
 
 
@@ -51,9 +51,9 @@ def feature_of(path, realm_roots):
 def violations(rules, src, dst, realm_roots):
     """Yield (rule name, reason) for each forbid rule the edge src -> dst breaks."""
     for rule in rules:
-        if not _matches(rule["from"], src) or not _matches(rule["to"], dst):
+        if not matches(rule["from"], src) or not matches(rule["to"], dst):
             continue
-        if _matches(rule.get("except_to", []), dst):
+        if matches(rule.get("except_to", []), dst):
             continue
         a, b = feature_of(src, realm_roots), feature_of(dst, realm_roots)
         if rule.get("same_feature") == "allow" and a and a == b:
