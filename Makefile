@@ -1,4 +1,4 @@
-.PHONY: packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve playtest test-playtest
+.PHONY: check test-kit packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve playtest test-playtest
 
 -include .env
 
@@ -17,6 +17,14 @@ packages:
 	wally install
 	rojo sourcemap --output sourcemap.json
 	wally-package-types --sourcemap sourcemap.json Packages/
+
+# The quick checks: run after each round of edits. JOBS=1 on a busy computer.
+check:
+	@python3 -B scripts/check.py
+
+# Tests of the kit's own tools.
+test-kit:
+	python3 -B scripts/test_check.py
 
 format-apply:
 	stylua src tests
