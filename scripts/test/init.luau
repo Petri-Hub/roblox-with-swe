@@ -7,6 +7,7 @@ local roblox = require("@self/roblox")
 local tree = require("@self/tree")
 
 local SPECS = "tests/specs"
+local SLOW = 0.5 -- a slowest test over this many seconds is named
 
 local started = os.clock()
 local filter = process.args[1] or ""
@@ -30,17 +31,21 @@ local passed, failed = 0, 0
 for _, path in paths do
 	local file = newFile()
 	local load = roblox.loader(game, jestGlobals, file.globals)
-	local ok, failures = file.run(function()
+	local ok, failures, slowest = file.run(function()
 		load(path)
 	end)
 	passed += ok
 	failed += #failures
 
+	local note = ""
+	if slowest and slowest.seconds > SLOW then
+		note = string.format("  slow: %.1f s in %s", slowest.seconds, slowest.name)
+	end
 	if #failures == 0 then
-		print(`ok   {path} ({ok})`)
+		print(`ok   {path} ({ok}){note}`)
 		continue
 	end
-	print(`FAIL {path}`)
+	print(`FAIL {path}{note}`)
 	for _, failure in failures do
 		print(`  {failure.name}`)
 		for _, line in failure.lines do

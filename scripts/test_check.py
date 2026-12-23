@@ -4,6 +4,7 @@ import contextlib
 import io
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -128,6 +129,53 @@ class FinishTest(unittest.TestCase):
     def test_formatting_names_what_it_changed(self):
         code, out = self.finish(formatter=fake("format", "open('src/a.luau', 'w').write('x')"))
         self.assertIn("formatted: src/a.luau", out)
+
+
+SPEC = """
+local JestGlobals = require(script.Parent.Parent.DevPackages.JestGlobals)
+local it, expect = JestGlobals.it, JestGlobals.expect
+
+local function busy(seconds)
+    local began = os.clock()
+    while os.clock() - began < seconds do
+    end
+end
+
+it("is quick", function()
+    expect(1).toBe(1)
+end)
+it("crawls", function()
+    busy(0.6)
+end)
+"""
+
+
+class SlowSpecTest(unittest.TestCase):
+    """`make test` names a slow test and fails one Roblox's cloud would stop."""
+
+    def run_specs(self, extra=""):
+        kit = Path(__file__).resolve().parents[1]
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        for name in ("rokit.toml", "test.project.json"):
+            shutil.copy(kit / name, root / name)
+        shutil.copytree(kit / "scripts/test", root / "scripts/test")
+        (root / "src/shared").mkdir(parents=True)
+        (root / "DevPackages").mkdir()
+        (root / "tests/specs").mkdir(parents=True)
+        (root / "tests/specs/A.spec.luau").write_text(SPEC + extra)
+        done = subprocess.run(["lune", "run", "scripts/test"], cwd=root, capture_output=True, text=True)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_a_slow_test_is_named(self):
+        code, out = self.run_specs()
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"slow: 0\.\d s in crawls")
+
+    def test_a_far_too_slow_test_fails(self):
+        code, out = self.run_specs('it("hangs", function()\n    busy(3.1)\nend)\n')
+        self.assertEqual(code, 1, out)
+        self.assertIn("usually an expect inside a loop", out)
 
 
 if __name__ == "__main__":
