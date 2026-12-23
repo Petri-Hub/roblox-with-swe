@@ -1,0 +1,15 @@
+# The shape of a level: one picture from above with the ceilings hidden, and three from
+# inside at eye height.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("WorldGallery", true)
+expect client workspace:GetAttribute("WorldGalleryReady") within 30
+
+shot inside-pillars from 42 8 108 at 70 3 132
+shot inside-opening from 8 7 2 at -30 3 18
+shot inside-bend from -25 8 -114 at -30 3 -139
+
+client workspace.WorldGalleryOffice.Ceilings:Destroy()
+    workspace.WorldGalleryOffice.Lights:Destroy()
+    game:GetService("Lighting").Ambient = Color3.fromRGB(190, 190, 190)
+wait 1
+shot above from -28 185 -3 at -29 0 -3

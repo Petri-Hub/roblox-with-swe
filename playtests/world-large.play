@@ -1,0 +1,28 @@
+# A 40 room level with two pieces of furniture a room: how long it takes to plan and
+# build, and how many parts it has.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server local server = game:GetService("ServerScriptService").Server
+    local Level = require(server.world.level)
+    local Containers = require(server.world.containers)
+    local Builders = require(game:GetService("ReplicatedStorage").Shared.world.containers.Builders)
+    local style = Level.plain({})
+    local kinds = { Builders.desk(), Builders.cabinet(), Builders.locker(), Builders.cupboard() }
+    style.furnish = function(room, parent)
+        for index = 1, 2 do
+            local furniture = kinds[(room.id * 2 + index) % #kinds + 1]
+            local cframe = room.against(furniture.size.X, furniture.size.Z)
+            if cframe then
+                Containers.place(furniture, { cframe = cframe, parent = parent })
+            end
+        end
+    end
+    local started = os.clock()
+    local plan = Level.plan({ seed = 7, rooms = 40 })
+    local planned = os.clock() - started
+    started = os.clock()
+    local built = Level.build(plan, style, { origin = CFrame.new(0, 1, 2000) })
+    local parts = 0
+    for _, item in built.folder:GetDescendants() do
+        if item:IsA("BasePart") then parts += 1 end
+    end
+    return `plan {math.round(planned * 1000)} ms, build {math.round((os.clock() - started) * 1000)} ms, parts {parts}, furniture {#built.folder.Furniture:GetChildren()}`

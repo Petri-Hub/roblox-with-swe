@@ -23,6 +23,9 @@ Look for a part before you write your own. Its types list every option. Pass opt
 | `player/stance` | Sprint, stamina, crouch | `docs/player.md` | `stealth-gallery` |
 | `player/hiding` | Hiding spots | `docs/player.md` | `stealth-gallery` |
 | `world/creature` | A creature that hunts | `docs/creature.md` | `stealth-gallery` |
+| `world/interact` | Models that open | `docs/world.md` | `world-gallery` |
+| `world/containers` | Furniture that opens | `docs/world.md` | `world-gallery` |
+| `world/level` | Seeded rooms and corridors | `docs/world.md` | `world-gallery` |
 
 ## When a part can't do what you need
 
