@@ -1,0 +1,1205 @@
+{
+ "files": {
+  "scripts/architecture/__main__.py": "8b6f09988af067985aed06af17abae899d5fd558caac012111f9347e7b8de4e3",
+  "scripts/architecture/checks.py": "7aebfb909e7353ab31913963ea09f9ef2185a1232fa74614de90f9eed98468da",
+  "scripts/architecture/defaults.toml": "77ada6a67c6a833251c7c28704e471f57445456e737cfc675a5346b252e404c8",
+  "scripts/architecture/exceptions.py": "8b45c1150be07bac8150d5607da6dcfe3ad9669f7f7c05036bfd55c28b5af25d",
+  "scripts/architecture/forbid.py": "5c70c2141f73d84ab22c3a068008057d1d6c20aa99bc5d360d455e73c325f90d",
+  "scripts/architecture/luau.py": "f59af40ff16b95fd545ae5f38181e672a1a0cf0010fd12c23ec5efa62fbf777f",
+  "scripts/architecture/report.py": "4312998168409afdf861f9312fa2ee635a2cd11e48db579f51aed5c6bbd25077",
+  "scripts/architecture/resolve.py": "bb1875e78a2710a72c163514a7856487161064d528e9e02a0331046f525a364b",
+  "scripts/architecture/rojo.py": "a8dabcd816c87d1527511eb6b7f008c419c02d10c05722da5088f513475a52f8",
+  "scripts/architecture/rules.py": "eececff3db648e5fd30fa443f801ace0c511a66ad98271b46243ceef8f46d3ff",
+  "scripts/architecture/source.py": "c8e1c586b60535e886488efda05b9a3cfdf6f1cc224ec682088eb3c9c4a90520",
+  "scripts/architecture/strings.py": "9e756d99b3ecb0aa79faf836c42c511401cdabb3a168176da6d0335caa295b0d",
+  "scripts/architecture/test_architecture.py": "183b281543d8575f4489c03eb7a6a980c1c7212891ae195a47bf51fea962c58b",
+  "scripts/architecture/test_exceptions.py": "c7b2e640c7ef781b83279a7e5dfbed88c7db01ffae4840763257bf4eff8daa70",
+  "scripts/architecture/test_rules.py": "53b7ade4d62cb51a1b656407e7164f55a9769e7f5c6ff753bcaa11bf14ddfaac",
+  "scripts/architecture/test_wiring.py": "b0231384dda2fbc8e4a094074003357971eb713cf7d70e003e2e32d9ea1bab0a",
+  "scripts/architecture/violation.py": "d517e2beb133a1b83a67e78da10e70e64019180fd8e084392d94da8db45d829c",
+  "scripts/architecture/wiring.py": "9f6160b47de326f50f47d65a0d63a45470c4da554a58894b73aab52598c89b30",
+  "scripts/check.py": "5e88dbb977a4dd78db234d126fae2f8d7796d546ad3bfa2aa0e7e9e641a89039",
+  "scripts/kit/__main__.py": "10b6b5b36fdf487033851081a2548632e1455cff38a1776292c78eadc2398754",
+  "scripts/kit/checker.py": "2dafccf9df139f1cc4fb1e7296179f648bc40ee4352ba058a689c31cac939819",
+  "scripts/kit/compare.py": "8e4b9a9286b9358af7d64124ea58efc173c3220ef0f697a83042dc2e8ead4593",
+  "scripts/kit/grew.py": "12088bfab5656073090ee22a35d451e983ba6e897e001ce9a6597144a97225dc",
+  "scripts/kit/lock.py": "547c5915517b6985d42b81c37c29c875207639740125354cd1cb39b1bb09c3a1",
+  "scripts/kit/luautypes.py": "23bf2f1c219f733c9a015183e24e7ab427004960e8942e9a8e23fd2cb1583458",
+  "scripts/kit/sides.py": "18899e55957afb0c3a245a250e96effc4a952b7fb10c09c03758011b4c0c863a",
+  "scripts/kit/surface.py": "9f5c69fc6a6bd81a393cf6cb629c7dbc99fb15251141e684cd5f38350b3aa401",
+  "scripts/kit/test_grew.py": "a76d949897528e3bc164751b259eb4105f5d7f549bfb24e0fae7683a92456388",
+  "scripts/kit/test_kit.py": "ea182571a69f2cf21b6f26b3280e584da0e6947beb7a5274bc8ca5379e999c85",
+  "scripts/kit/test_sides.py": "c6a15c5515eadfdf360525279182b0e34ea4c49a5c10327b3f11c4fc7ad10603",
+  "scripts/playtest/__main__.py": "fa82df2596fb2a9649f45f53e22c3e73ee95fdf5712aaabcb11a03d67ece58c1",
+  "scripts/playtest/audit.luau": "e204a6c69b42dc37df240589a8d2a11ca26edbb803be53b19679a2c594b24982",
+  "scripts/playtest/audit.py": "64a39b01bfd01352f6f2a9d665f66423b0b5af1b4afd246e82c721014a26db49",
+  "scripts/playtest/audit_world.luau": "f532e1389cdef019e36f049b3ba375ca3f15786c0f0b1fec8034e3c2b18a1b5b",
+  "scripts/playtest/clock.py": "567d95a6ce3c15232ba20cb011b2657c25600151fdc468305d0e9a0535042e55",
+  "scripts/playtest/luau.py": "62324c24f418ab3294a0445dd237606ecb7d36b308fbb8916af34b53715c5820",
+  "scripts/playtest/output.py": "2af896898cdc5df756b39874ee9c752badb94a6d043e55e6f33034505624c1e8",
+  "scripts/playtest/play.py": "8165fd5f22effc397a20f90cc0496051ae5147deed54caaf1118cf82f880589a",
+  "scripts/playtest/report.py": "ab431bba08fbd9118a2e4eb2dc99dc5966e50c58a92d3636d45518b63e1a6d7e",
+  "scripts/playtest/session.py": "1e07d22b0e1d6cbf236ebb710d82f3171c02b05c50eadbd7b9040b6192bea7bc",
+  "scripts/playtest/steps.py": "073556a8f4a7abececf06b856e0a2833b586dd2847442e88d4f123290d27dde5",
+  "scripts/playtest/studio.py": "e6c311aa6b3cc426b94f8e2b5accee713e8fbd569d567189baf21a75feb6fcaa",
+  "scripts/playtest/targets.py": "4e2db3c413c2889f07ebae04e54ee7b1f722243f4d4329c8ca20d40eaed24975",
+  "scripts/playtest/team.py": "d665d061446156a13e94a15c21d2f39f54ceda729aba5020949bd81749b6094f",
+  "scripts/playtest/test_playtest.py": "88de95803466d36659971344915d12fa73dc6b145eccae9158ebcb1bdd55d57f",
+  "scripts/test/expect.luau": "9a61623620c0da9fb0f836d7353756c341b2d6b00877cb7e27302aa864641455",
+  "scripts/test/init.luau": "446f1f109420adb6179537d9c166b2e14b1fef73ffee67dd26a238127d73c85b",
+  "scripts/test/jest.luau": "e9bee842dbc6681a0cd9a3a4e29c40286d535b3c6b696a13287637dd89b65673",
+  "scripts/test/random.luau": "1f282e6d029a9efce4152f96de6acc112142d7140571cb6b61d1840ac36a4821",
+  "scripts/test/roblox.luau": "475149ec73b2167ba14426dfbe664d770e18f81b542bfc7feeb6af9b309af667",
+  "scripts/test/stop.luau": "85bddb03a0bcd364a749a719952f862676361329950b2123dbb92868f216e883",
+  "scripts/test/tree.luau": "2489e60f559eb724902b6a7d292a674d11b5139da168d7d123d9157d44c0f7b0",
+  "scripts/test_check.py": "ec8106747040a6efeead129ae148e802b3ae3ade9af43dbffee2bd67732fa58a",
+  "src/client/core/gallery/Events.luau": "bd7ea6ad5f0dd1c1fbb743759f20fba77fdb1ad34f2ac1cb77ce95e671616d7a",
+  "src/client/core/gallery/Showcase.luau": "c50c7a766dad8317722bd513bb2dcd1c4d2e801bbb9ee7eb1f1a6f14e1cb00cb",
+  "src/client/core/gallery/Stations.luau": "2e50d6ee919ce54141abf7163e5c6347f77b9dd9462e8e8f4f179093023433e6",
+  "src/client/core/gallery/init.luau": "038437e0e1988dbcfda569eba80571cb91e9716d7132456bea17f755db60b44f",
+  "src/client/core/gallery/skins/Elegant.luau": "c663832ec6362f356a3ae1f7bc18f260f8b41708d96950d6cb8eba3127869c8c",
+  "src/client/core/gallery/skins/Pixel.luau": "1ced0eea8f3a71f136ad6ed79cc52d628d74cdc29519e38d05ab6d6bec1b09f1",
+  "src/client/core/gallery/skins/Terminal.luau": "aa030a24423602616422b71252c3e7981978c686976e68dfcc3332c97c00f8c9",
+  "src/client/core/ui/Action.luau": "f20744fce9b5f4fdfb57ed08ae58418e347fccbf042cf8556a157bdbb377789e",
+  "src/client/core/ui/Bar.luau": "3738090832f38cab696008925ab96a8bc9b8db3c53cc684d318799f7a0a6093a",
+  "src/client/core/ui/Base.luau": "4e3bd5775e24f0f937f9a17cf3b2f365d18d1cf69d3b971abde353a944cceeb3",
+  "src/client/core/ui/Box.luau": "db70b62036bb55590fea8556ad4a2f884e37d6a4602160d76cfe57d3772fb5f4",
+  "src/client/core/ui/Button.luau": "099fbb4040ffc1f2693a30401371f30a0f63875f912ff0050ea01a70aa542d93",
+  "src/client/core/ui/Cursor.luau": "d699b61ae3e54e4d7092ca37642913e41b605ed70b8fccdd250115b1e1f14642",
+  "src/client/core/ui/DefaultSkin.luau": "407e6f7bc3a4e5d499ae7000adf06eb06def10ce2b58cf89547f80af9dcf0ffb",
+  "src/client/core/ui/Each.luau": "000c4f2a4e02c6453a79a6716de1e90e1b61057cd5df961857c51361d0f37d0a",
+  "src/client/core/ui/Hover.luau": "3178c4115a57449f1eab5312f7023353855f67aeaeee14917ec6f751717a6183",
+  "src/client/core/ui/Hud.luau": "244ec78a622e1498847b0c2272f5749011e4571a5a637ab30d8e11c9e675abc3",
+  "src/client/core/ui/Icon.luau": "3dc1877553dfcbc4a69c49e47802036ef4a832fc6482e4adfd7f7b79ec04941b",
+  "src/client/core/ui/Icons.luau": "895c843acbc02f3a5fa5f254ef12b77a26c26821b57888883df4534a7f1297c9",
+  "src/client/core/ui/List.luau": "8c439d049e0135556d283654167e90a98138ff18355b06f69a907da5e355a34b",
+  "src/client/core/ui/Modal.luau": "42d57edea9c4439513a53d514017bad928bf200a7a58a2143964ce9062702aa2",
+  "src/client/core/ui/Panel.luau": "50bfeace648bfe558588e332394f0b59eb48c2db7a23a62e24454a0667540064",
+  "src/client/core/ui/Piece.luau": "c35207c35afcdb71a4575e92c4a9c2c10f6c1d3a399b8f1e461850b21158f47f",
+  "src/client/core/ui/Press.luau": "2fc70c195195cf7e3c97f9703548f88cb694653e93c06e9d62640601d6eeeb62",
+  "src/client/core/ui/Row.luau": "4e4ed77385e6b878af3d30c6b54d2c1fc39a92f65d8ce06e6b8b58a56c880d68",
+  "src/client/core/ui/Screen.luau": "f0222ff6be55d676f21ac54d5d4c656f1f81b6098cf4a3cd117da2bcd09feae3",
+  "src/client/core/ui/Skin.luau": "81f971aea38271ad1c8902c0d20da4dcb75e84426c3877d287e65513373b981c",
+  "src/client/core/ui/Slots.luau": "0ac43a63015933172affb59cada4692cf16eff27e31522f6de02926b52bccb9d",
+  "src/client/core/ui/Sound.luau": "514f51f377053d00f9088c0665e7896a00619f10eafe0326b0053deb2cec7120",
+  "src/client/core/ui/Tabs.luau": "2d9090a2f23c76a9dcf00a400f49addd6069621b526e044fa67fa9dccb19aaf6",
+  "src/client/core/ui/Text.luau": "de2ac43e6cb1a42a11e62fd7d48b338949a54c1f94001047ad9f8fbd6e0ed90d",
+  "src/client/core/ui/Toast.luau": "db3ae2e38a8b55288b4b6d10106767ea53dcbd49801770d3663d0a7574a2346f",
+  "src/client/core/ui/Viewport.luau": "509ab8ad827d5ac3a41a715fbcd98d830a708c9891f3aae46546fc38bb92cc4c",
+  "src/client/core/ui/Window.luau": "deb565455c44e916cafeef3dcc0e6c3940250626a89ff818a30efe3432848afa",
+  "src/client/core/ui/Wrap.luau": "b070ef2eade525e7a40ef856fe1983ff1302b59747b117013ad1b3f09cb1b274",
+  "src/client/core/ui/init.luau": "d365ab2a644d077b2690e109af8e42e526324e003947fe2876ebbb4d8b057fb5",
+  "src/client/player/hiding/init.luau": "e14a2b7a606c3e5ce7b5b36e7848d46edbb126b81bee5bd647ecadf1947bea4e",
+  "src/client/player/stance/Controls.luau": "38d0db30dba7cadd6b9f7000e463953cbef819a99244689140ce625f7f18ecfd",
+  "src/client/player/stance/Pose.luau": "db695a6e3ac2df1aff89c944d708d3f73eed2ad2e5db374b1a6804a990aecc37",
+  "src/client/player/stance/init.luau": "2623626c910303a13c3dac530f1a590cb78ba2fc7efca919bab5950552b09773",
+  "src/client/world/creature/Look.luau": "24cd066c5f5a27c9de31c0f5bb18c94f8465387424785bc95189c03d0222f402",
+  "src/client/world/creature/init.luau": "231b464ba0c7041a19c82ef153793d6754ae9d63da472f9a97b073c24f4879c5",
+  "src/client/world/gallery/init.luau": "9d26e2c9b1a3b1072e1caa2bdb79ab6cb523e08af64696b59a0b659edc60f955",
+  "src/client/world/interact/init.luau": "b4182a2b6e46c000509536aaaeb1ec934cb820efc6d88b3cd4dd7b6fb48cea30",
+  "src/server/core/characters/init.luau": "4e6d6e84bf7242e0b82e8896afde0e2144ebdb56c534bd410db7a4e0dd486c91",
+  "src/server/player/hiding/Spot.luau": "1042209b385c113590ec6ab4490ff42593392a012faaaa12674d9eb1772e2a0e",
+  "src/server/player/hiding/init.luau": "63e5ce46e0ff1a277d79d35cf31b69c03deac956521c96954c35c4e4ac8993fb",
+  "src/server/player/stance/Controls.luau": "739cf10169845b614784d14da574bb3b271b01c56caab8163e8816a15ff07a21",
+  "src/server/player/stance/init.luau": "5f6ef09699af81a69019026d08285c5c0d4134fc50922c905b73d8b9f4f69e68",
+  "src/server/world/containers/init.luau": "56bea4aa208956ecedf13804e65864939436dfea3fde548d7177efa558d60a71",
+  "src/server/world/creature/Eyes.luau": "5b0de7e4a46a6d1eaca762ba11aabc7b5573ad46bc22635ba9f0b0bda7188efc",
+  "src/server/world/creature/Routes.luau": "fa187965941d93e5ab3f49395b00606e313a475b08b01b4b307fd8116ba027dc",
+  "src/server/world/creature/Unit.luau": "b9d54433a593b528e3c84e01a7f5502e8c8d32594a4623568ecf0a016bbd724b",
+  "src/server/world/creature/Walker.luau": "8837bd1c48b3ef4c4c187bd667f481155c8b9ac468b18ce71cccb30cc72c432d",
+  "src/server/world/creature/init.luau": "c903a5cfaeb6361b53368dbb7ba7eac069b7f91aa94f70f9aa434c292ffeebf7",
+  "src/server/world/gallery/init.luau": "adcf7a83a5e635e75628c675bf02ab3394bf23f923783a8e0b8d3c962df16111",
+  "src/server/world/interact/init.luau": "b7ea8565d80b6ce33768fabde9d7631da359ecf88972d9635a0a71e5100cb073",
+  "src/server/world/level/Plain.luau": "906f8a0eba8fa188f2b53d8a5fe514657cb3caf131773eb4f038e8e056b4bf13",
+  "src/server/world/level/Style.luau": "3237b054722a081b0c82f998b50f4819c79d18b9162b73a17320c4fa085beb8f",
+  "src/server/world/level/init.luau": "08b0ab353d05c6262b16b05df1a3d551de11a53fea20694a76f48b7d035ad185",
+  "src/server/world/stealthgallery/Rooms.luau": "19320f5c634dd31c94b0e72d3bff81032520fea41adf3f98fd4cb59512b37bc9",
+  "src/server/world/stealthgallery/init.luau": "3f2334a22a57a3458c9313259ee9eb0f19732bf897ed6d35e18e17c41654e202",
+  "src/shared/core/characters/Cleanup.luau": "290fd948b7b3aecc1741694edcf53b7762414db3678ef7afdaca5ba01b85cb81",
+  "src/shared/core/ui/ButtonLook.luau": "9fea143708991a1a01c92b7406815320c56a3c87e952bbe832be09ec0a15cbf6",
+  "src/shared/core/ui/Groups.luau": "9f22c5aa12504832dc8a28ea2be898b04b4e0393579fa004f81e65d6f0c0ec99",
+  "src/shared/core/ui/Keys.luau": "714a842d910f3c52c8ddd699a4049748af479ec067d68099d7e3ef0eac491917",
+  "src/shared/core/ui/Looks.luau": "063ef4d19eec95c6eef2b877a1c3c53f240a37c9415f0ec1d6a36c95cba3e73a",
+  "src/shared/core/ui/Parts.luau": "b330bba7846d1692079c9169b233ce3cd0762f5edce600c3fed685f3935e0b59",
+  "src/shared/core/ui/Roots.luau": "be07df579ef7dc8e9af6bd7f37ad05cf927fe8b45577aef05135b87b31fcc7f6",
+  "src/shared/core/ui/States.luau": "8089b55a6a8478dd455ca241bc5735faad82df869cc1c1499c247e9813e44435",
+  "src/shared/core/ui/Types.luau": "7e99cf7b9f7a14d9e2d1135f22f0aa39be78dc80c8dc01f73a796be5f11eb743",
+  "src/shared/player/hiding/Config.luau": "d6d9225e93c5f23ff0eff06479905ee0195182a7e79437a3734f1c70a6381edd",
+  "src/shared/player/stance/Config.luau": "57d5cae3d38bdaa7a92c410156f4e53375f2dfbc60cca5d8beb4f5578254b057",
+  "src/shared/player/stance/Stamina.luau": "9e18483b4d3f8ca4dd7acfa93e05336a7d2fba484c62a073637eb507a77c8b59",
+  "src/shared/world/containers/Builders.luau": "13ad5829f4ad1a37cb06522d16ee01a304aead17241cabd46cdf3be018395dd0",
+  "src/shared/world/containers/Furniture.luau": "28e7707d12bd1ae838c3e2b8a4603243ba36ce2e6f15931fd8adc1efd5005379",
+  "src/shared/world/creature/Anatomy.luau": "bed56dbfe2cad1e2344c6aed05cfecf91f956658485ce0f8ea56677274044068",
+  "src/shared/world/creature/Brain.luau": "f688676420439c8bf3c2a754f7a4e9573d081ed29958230a571534dea2438a65",
+  "src/shared/world/creature/Config.luau": "b64c5c6f65c35f6986bade33fbf95445f1e48d685c27a099c9ac429cf974e3b3",
+  "src/shared/world/creature/Graph.luau": "cd5a5a930153a9df1bf85f5a80c4d403d9bae8799e4424de7a05098cfc41fb73",
+  "src/shared/world/creature/Senses.luau": "4bbbe9afc51bfd2b30d757a30bd29777b9c559b6bd857d2bfbc0142500ff236e",
+  "src/shared/world/creature/States.luau": "51d96f106351af550c9a58e8128fc692d11258183d6fa3faf14fdc7a87f1ebfc",
+  "src/shared/world/creature/Walk.luau": "b3d965d47e368f6b8c7b5c420f1b25831b1fc896b434222aad881cc3c0c8948a",
+  "src/shared/world/interact/Motion.luau": "604f80663aef814971ff4548600f9bb4df093fb886521c07b295809ed6ef01c7",
+  "src/shared/world/interact/Steps.luau": "9439fdc2fa66acec848f21b2ea3f58cfcbcbcdbf07464817fe32d525c1ca460a",
+  "src/shared/world/level/Floor.luau": "eaa58e787f464732bf6c72c844507903dde090775bc1b176ffe449babf1ac419",
+  "src/shared/world/level/Layout.luau": "578063b771fc0482e422382f925131eb65a03c9e25fc907824fd81bb75390586",
+  "src/shared/world/level/Options.luau": "a52ad12cb848808fdd117bba72a7ba620eb909f234db5de33c52ea4c5d2dd3a5",
+  "src/shared/world/level/Plan.luau": "7bdb43ea5e1badff1b97d8b2febb3ec70d0fb1cfb24266874e3985f0f97d3f2c",
+  "src/shared/world/level/Rects.luau": "775be77b0ff3b59a7a8cdad71eaeccfe4585e15f735c6a7b1c39401de7ca4419",
+  "src/shared/world/level/Shell.luau": "7d5f7001ec73cca55938f2d4c5ec32b22cba8f8944d058c4a95582b014c59a36",
+  "src/shared/world/level/Ways.luau": "0628bb7b959a8363a28c272866772a6e1ab640159a092cf6fb162f0c8cc2dd85"
+ },
+ "surface": {
+  "src/client/core/gallery/Events.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "call": "(part: BasePart) -> unknown"
+   },
+   "types": {}
+  },
+  "src/client/core/gallery/Showcase.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "call": "(skin: UI.Skin, part: BasePart) -> unknown"
+   },
+   "types": {}
+  },
+  "src/client/core/gallery/Stations.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "call": "(bench: BasePart, player: Player) -> unknown"
+   },
+   "types": {}
+  },
+  "src/client/core/gallery/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/gallery/skins/Elegant.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/gallery/skins/Pixel.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/gallery/skins/Terminal.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Action.luau": {
+   "defaults": {
+    "onDown": "options.onClick"
+   },
+   "local": {},
+   "members": {
+    "call": "(options: Options) -> Button"
+   },
+   "types": {
+    "Button": "{ instance: TextButton, show: (visible: boolean) -> (), lit: (on: boolean) -> (), destroy: () -> () }",
+    "Options": "{ name: string, look: Look.ButtonLook, onClick: () -> (), onDown: (() -> ())?, onUp: (() -> ())? }"
+   }
+  },
+  "src/client/core/ui/Bar.luau": {
+   "defaults": {
+    "color": "look.icon",
+    "name": "props.label",
+    "size": "UDim2.new(1,0,0,30)",
+    "text": "\"\"",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Button.luau": {
+   "defaults": {
+    "disabled": "\"\"",
+    "kind": "\"normal\"",
+    "name": "props.text",
+    "size": "nil",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Each.luau": {
+   "defaults": {
+    "name": "\"Each\""
+   },
+   "local": {
+    "Entry": "{ handle: any, props: any }"
+   },
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Hud.luau": {
+   "defaults": {
+    "name": "`Hud_{place}`",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Icon.luau": {
+   "defaults": {
+    "color": "skin.tokens.text",
+    "name": "\"Icon\"",
+    "size": "24",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Icons.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "add": "(icons: { [string]: Types.Icon }) -> unknown",
+    "draw": "(image: ImageLabel, icon: Types.Icon, skin: Types.Skin, size: number) -> unknown",
+    "image": "(size: number) -> ImageLabel"
+   },
+   "types": {}
+  },
+  "src/client/core/ui/List.luau": {
+   "defaults": {
+    "name": "\"List\"",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Row.luau": {
+   "defaults": {
+    "name": "props.title",
+    "size": "nil",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Screen.luau": {
+   "defaults": {
+    "name": "`Screen_{props.title}`"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Skin.luau": {
+   "defaults": {},
+   "local": {
+    "Watch": "{ instance: Instance, apply: (skin: Types.Skin) -> (), skin: Types.Skin }"
+   },
+   "members": {
+    "give": "(root: Instance, skin: Types.Skin?) -> unknown",
+    "make": "(spec: Types.SkinSpec) -> Types.Skin",
+    "of": "(instance: Instance?) -> Types.Skin",
+    "set": "(skin: Types.Skin) -> unknown",
+    "watch": "(instance: Instance, apply: (skin: Types.Skin) -> ()) -> unknown"
+   },
+   "types": {}
+  },
+  "src/client/core/ui/Slots.luau": {
+   "defaults": {
+    "capacity": "#items",
+    "name": "\"Slots\"",
+    "visible": "true"
+   },
+   "local": {
+    "Slot": "{ button: TextButton, show: (item: any, index: number) -> () }"
+   },
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Tabs.luau": {
+   "defaults": {
+    "name": "\"Tabs\"",
+    "selected": "props.tabs[1].name",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Text.luau": {
+   "defaults": {
+    "align": "Enum.TextXAlignment.Left",
+    "kind": "\"body\"",
+    "name": "\"Text\"",
+    "size": "nil",
+    "visible": "true"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Toast.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Window.luau": {
+   "defaults": {
+    "name": "`Window_{props.title}`"
+   },
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/Wrap.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/ui/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "action": "",
+    "addIcons": "",
+    "bar": "",
+    "button": "",
+    "each": "",
+    "hud": "",
+    "icon": "",
+    "list": "",
+    "row": "",
+    "screen": "",
+    "setSkin": "",
+    "skin": "",
+    "slots": "",
+    "tabs": "",
+    "text": "",
+    "toast": "",
+    "window": "",
+    "wrap": ""
+   },
+   "types": {
+    "ActionButton": "Action.Button",
+    "Bar": "Parts.Bar",
+    "BarProps": "Parts.BarProps",
+    "Button": "Parts.Button",
+    "ButtonProps": "Parts.ButtonProps",
+    "Canvas": "Types.Canvas",
+    "Each": "Groups.Each<T>",
+    "EachProps": "Groups.EachProps<T, P, H>",
+    "Hud": "Roots.Hud",
+    "HudProps": "Roots.HudProps",
+    "Icon": "Types.Icon",
+    "IconPart": "Parts.IconPart",
+    "IconProps": "Parts.IconProps",
+    "Item": "Groups.Item",
+    "Kind": "Parts.Kind",
+    "List": "Groups.List",
+    "ListProps": "Groups.ListProps",
+    "Look": "Types.Look",
+    "Row": "Parts.Row",
+    "RowProps": "Parts.RowProps",
+    "Screen": "Roots.Screen",
+    "ScreenProps": "Roots.ScreenProps",
+    "Skin": "Types.Skin",
+    "SkinSpec": "Types.SkinSpec",
+    "Slots": "Groups.Slots",
+    "SlotsProps": "Groups.SlotsProps",
+    "State": "Types.State",
+    "Style": "Types.Style",
+    "Styles": "Types.Styles",
+    "Tabs": "Groups.Tabs",
+    "TabsProps": "Groups.TabsProps",
+    "Text": "Parts.Text",
+    "TextProps": "Parts.TextProps",
+    "ToastProps": "Roots.ToastProps",
+    "Tokens": "Types.Tokens",
+    "Window": "Roots.Window",
+    "WindowProps": "Roots.WindowProps",
+    "WrapProps": "Roots.WrapProps",
+    "Wrapped": "Roots.Wrapped"
+   }
+  },
+  "src/client/player/hiding/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/player/stance/Controls.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "start": "(folder: Instance) -> unknown"
+   },
+   "types": {}
+  },
+  "src/client/player/stance/Pose.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "apply": "(character: Model, crouching: boolean) -> unknown",
+    "forget": "(character: Model) -> unknown"
+   },
+   "types": {}
+  },
+  "src/client/player/stance/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/world/creature/Look.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "new": "(model: Model) -> Walker",
+    "step": "(walker: Walker, dt: number) -> unknown"
+   },
+   "types": {
+    "Walker": "{ model: Model, root: BasePart, parts: { [string]: BasePart }, shown: CFrame, phase: number, stride: number, chase: number, state: string, step: Sound, cry: Sound }"
+   }
+  },
+  "src/client/world/creature/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/world/gallery/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/world/interact/init.luau": {
+   "defaults": {},
+   "local": {
+    "Moving": "{ part: BasePart, closed: CFrame, motion: Motion.Motion }",
+    "State": "{ parts: { [BasePart]: Moving }, progress: number, goal: number, speed: number }"
+   },
+   "members": {},
+   "types": {}
+  },
+  "src/server/core/characters/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "observe": "(callback: Callback) -> unknown"
+   },
+   "types": {
+    "Callback": "(character: Model, player: Player, cleanup: Cleanup.Bag) -> ()"
+   }
+  },
+  "src/server/player/hiding/Spot.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "handle": "(spot: Model) -> BasePart?",
+    "inside": "(spot: Model) -> CFrame",
+    "outside": "(spot: Model) -> CFrame",
+    "view": "(spot: Model) -> CFrame"
+   },
+   "types": {}
+  },
+  "src/server/player/hiding/init.luau": {
+   "defaults": {},
+   "local": {
+    "Stay": "{ spot: Model, faded: { [Instance]: number }, since: number }"
+   },
+   "members": {
+    "configure": "(options: Options) -> unknown",
+    "enter": "(player: Player, spot: Model) -> (boolean, string?)",
+    "leave": "(player: Player) -> unknown",
+    "onChange": "(callback: (player: Player, spot: Model, hidden: boolean) -> ()) -> unknown",
+    "spotOf": "(player: Player) -> Model?"
+   },
+   "types": {
+    "Options": "Config.Options"
+   }
+  },
+  "src/server/player/stance/Controls.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "publish": "(sprint: Look.ButtonLook?, crouch: Look.ButtonLook?) -> Enum.KeyCode?"
+   },
+   "types": {}
+  },
+  "src/server/player/stance/init.luau": {
+   "defaults": {},
+   "local": {
+    "Walker": "{ player: Player, body: Stamina.Body, sprint: boolean, crouch: boolean, gait: Gait, last: Vector3?, moving: number, sinceStep: number }"
+   },
+   "members": {
+    "onChange": "(callback: (player: Player, gait: Gait) -> ()) -> unknown",
+    "onStep": "(callback: (player: Player, position: Vector3, gait: Gait) -> ()) -> unknown",
+    "setEnabled": "(player: Player, ability: Ability, enabled: boolean) -> unknown",
+    "start": "(options: Options?) -> unknown"
+   },
+   "types": {
+    "Ability": "Config.Ability",
+    "Gait": "Stamina.Gait",
+    "Options": "Config.Options"
+   }
+  },
+  "src/server/world/containers/init.luau": {
+   "defaults": {
+    "parent": "workspace"
+   },
+   "local": {},
+   "members": {
+    "place": "(furniture: Furniture.Furniture, options: Options) -> Interact.Handle"
+   },
+   "types": {
+    "Item": "Interact.Item",
+    "Options": "{ cframe: CFrame, parent: Instance?, loot: ((model: Model) -> Item?)?, canOpen: ((player: Player) -> boolean)?, canTake: ((player: Player, item: Item) -> boolean)?, onOpened: ((player: Player?) -> ())?, onClosed: ((player: Player?) -> ())?, onTaken: ((player: Player, item: Item) -> ())? }"
+   }
+  },
+  "src/server/world/creature/Eyes.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "addBody": "(model: Model, added: boolean) -> unknown",
+    "blocked": "(from: Vector3, to: Vector3) -> boolean",
+    "look": "(sight: Config.Sight, eye: Vector3, facing: Vector3, canSense: ((player: Player) -> boolean)?) -> { Brain.Sighting }",
+    "params": "() -> RaycastParams",
+    "prey": "(canSense: ((player: Player) -> boolean)?) -> { Prey }"
+   },
+   "types": {
+    "Prey": "{ player: Player, character: Model, root: BasePart }"
+   }
+  },
+  "src/server/world/creature/Routes.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "graph": "(points: { Vector3 }, joins: { { number } }?, radius: number?) -> Route",
+    "pathfinding": "(agent: { radius: number?, height: number? }?) -> Route"
+   },
+   "types": {
+    "Route": "(from: Vector3, to: Vector3) -> { Vector3 }?"
+   }
+  },
+  "src/server/world/creature/Unit.luau": {
+   "defaults": {
+    "around": "around",
+    "parent": "workspace",
+    "route": "Routes.pathfinding()"
+   },
+   "local": {},
+   "members": {
+    "new": "(options: Options) -> Unit",
+    "step": "(unit: Unit, dt: number) -> unknown"
+   },
+   "types": {
+    "Creature": "{ model: Model, state: () -> string, enter: (state: string) -> (), onState: (callback: (state: string, previous: string) -> ()) -> (), position: () -> Vector3, moveTo: (floor: CFrame) -> (), destroy: () -> () }",
+    "Options": "{ body: Walker.Body, patrol: { Vector3 }, route: Routes.Route?, around: ((center: Vector3) -> { Vector3 })?, speeds: { [string]: number }?, states: { [string]: Brain.State }?, settings: Config.Options?, canSense: ((player: Player) -> boolean)?, onCatch: ((player: Player) -> ())?, parent: Instance? }",
+    "Unit": "{ creature: Creature, model: Model, options: Options, settings: Config.Settings, brain: Brain.Brain, walker: Walk.Walker, route: Routes.Route, routedTo: Vector3?, planning: boolean, plannedAt: number, heard: { Brain.Noise }, holdUntil: number?, shown: string, listeners: { (state: string, previous: string) -> () }, drawn: CFrame, lift: number }"
+   }
+  },
+  "src/server/world/creature/Walker.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "call": "() -> Body"
+   },
+   "types": {
+    "Body": "{ model: Model, pose: ((floor: CFrame, state: string, moved: number, dt: number) -> ())? }"
+   }
+  },
+  "src/server/world/creature/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "new": "(options: Options) -> Creature",
+    "noise": "(position: Vector3, kind: string | number) -> unknown",
+    "protect": "(player: Player, seconds: number) -> unknown",
+    "react": "",
+    "routes": "",
+    "walker": ""
+   },
+   "types": {
+    "Body": "Walker.Body",
+    "Creature": "Unit.Creature",
+    "Mind": "Brain.Mind",
+    "Options": "Unit.Options",
+    "Route": "Routes.Route",
+    "State": "Brain.State"
+   }
+  },
+  "src/server/world/gallery/init.luau": {
+   "defaults": {},
+   "local": {
+    "Theme": "{ name: string, look: any, furniture: { Furniture.Furniture }, origin: CFrame }"
+   },
+   "members": {},
+   "types": {}
+  },
+  "src/server/world/interact/init.luau": {
+   "defaults": {
+    "canOpen": "options.canOpen(player)",
+    "closeText": "\"Close\"",
+    "distance": "8",
+    "lineOfSight": "true",
+    "openText": "\"Open\"",
+    "seconds": "0.4",
+    "sound": "\"wood\""
+   },
+   "local": {},
+   "members": {
+    "openable": "(options: Options) -> Handle"
+   },
+   "types": {
+    "Handle": "{ model: Instance, isOpen: () -> boolean, setOpen: (open: boolean) -> () }",
+    "Hinge": "{ at: Vector3, angle: number, axis: Vector3? }",
+    "Item": "{ name: string, visual: PVInstance? }",
+    "Mover": "{ parts: { BasePart }, slide: Vector3?, hinge: Hinge? }",
+    "Options": "{ model: Instance, name: string, frame: CFrame, prompt: Vector3, movers: { Mover }, item: Item?, seconds: number?, distance: number?, lineOfSight: boolean?, openText: string?, closeText: string?, sound: (\"wood\" | \"metal\")?, canOpen: ((player: Player) -> boolean)?, canTake: ((player: Player, item: Item) -> boolean)?, onOpened: ((player: Player?) -> ())?, onClosed: ((player: Player?) -> ())?, onTaken: ((player: Player, item: Item) -> ())? }"
+   }
+  },
+  "src/server/world/level/Plain.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "style": "(look: Look) -> Types.Style"
+   },
+   "types": {
+    "Look": "{ wall: Color3?, wallMaterial: Enum.Material?, floor: Color3?, floorMaterial: Enum.Material?, ceiling: Color3?, ceilingMaterial: Enum.Material?, trim: Color3?, light: Color3?, brightness: number?, range: number? }"
+   }
+  },
+  "src/server/world/level/Style.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {
+    "Door": "Shell.Door",
+    "Light": "Shell.Light",
+    "Room": "{ id: number, theme: string, cframe: CFrame, width: number, depth: number, height: number, start: boolean, exit: boolean, random: Random, against: (width: number, depth: number) -> CFrame?, middle: (width: number, depth: number) -> CFrame? }",
+    "Slab": "Shell.Slab",
+    "Style": "{ wall: ((wall: Slab, parent: Instance) -> ())?, floor: ((floor: Slab, parent: Instance) -> ())?, ceiling: ((ceiling: Slab, parent: Instance) -> ())?, pillar: ((pillar: Slab, parent: Instance) -> ())?, door: ((door: Door, parent: Instance) -> ())?, light: ((light: Light, parent: Instance) -> ())?, furnish: ((room: Room, parent: Instance) -> ())? }"
+   }
+  },
+  "src/server/world/level/init.luau": {
+   "defaults": {
+    "origin": "CFrame.new(0,1,0)",
+    "parent": "workspace"
+   },
+   "local": {},
+   "members": {
+    "build": "(plan: Plan.Plan, style: Style, options: { parent: Instance?, origin: CFrame? }?) -> Built",
+    "byTheme": "(styles: { [string]: Style }) -> Style",
+    "plain": "",
+    "plan": ""
+   },
+   "types": {
+    "Built": "{ folder: Folder, start: CFrame, exit: CFrame, spots: { Vector3 } }",
+    "Door": "Types.Door",
+    "Light": "Types.Light",
+    "Options": "Options.Options",
+    "Room": "Types.Room",
+    "Slab": "Types.Slab",
+    "Style": "Types.Style"
+   }
+  },
+  "src/server/world/stealthgallery/Rooms.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "build": "() -> (Folder, Part)",
+    "noise": "",
+    "patrol": "",
+    "points": "",
+    "start": ""
+   },
+   "types": {}
+  },
+  "src/server/world/stealthgallery/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/shared/core/characters/Cleanup.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "new": "() -> Bag"
+   },
+   "types": {
+    "Bag": "{ add: (undo: () -> ()) -> (), run: () -> () }"
+   }
+  },
+  "src/shared/core/ui/ButtonLook.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "merge": "(defaults: ButtonLook, chosen: ButtonLook?) -> ButtonLook",
+    "read": "(instance: Instance) -> ButtonLook",
+    "write": "(instance: Instance, look: ButtonLook) -> unknown"
+   },
+   "types": {
+    "ButtonLook": "{ label: string?, icon: string?, key: Enum.KeyCode?, pad: Enum.KeyCode?, color: Color3?, at: Vector2? }"
+   }
+  },
+  "src/shared/core/ui/Groups.luau": {
+   "defaults": {},
+   "local": {
+    "Icon": "Types.Icon",
+    "ItemHandler": "Maybe<(item: Item, index: number) -> ()>",
+    "Maybe": "Types.Maybe<T>",
+    "NoSuchOption": "Types.NoSuchOption",
+    "Style": "Types.Style"
+   },
+   "members": {},
+   "types": {
+    "Each": "{ instance: Frame, set: (change: { items: { T }, [string]: NoSuchOption }) -> (), destroy: () -> () }",
+    "EachProps": "{ parent: Instance, items: { T }, key: (item: T) -> string, part: (props: P) -> H, props: (item: T, parent: Instance, index: number) -> P, name: string?, order: number?, [string]: NoSuchOption }",
+    "Item": "{ icon: Icon, name: string, amount: number?, selected: boolean?, disabled: Maybe<string>, [string]: NoSuchOption }",
+    "List": "{ instance: ScrollingFrame, body: ScrollingFrame, clear: () -> (), set: (change: ListChange) -> (), destroy: () -> () }",
+    "ListChange": "{ order: number?, visible: boolean?, [string]: NoSuchOption }",
+    "ListProps": "{ parent: Instance, name: string?, order: number?, visible: boolean?, [string]: NoSuchOption }",
+    "Makers": "{ slots: (props: SlotsProps) -> Slots, tabs: (props: TabsProps) -> Tabs, list: (props: ListProps) -> List, each: (props: EachProps<T, P, H>) -> Each<T> }",
+    "Slots": "{ instance: Frame, set: (change: SlotsChange) -> (), destroy: () -> () }",
+    "SlotsChange": "{ items: { Item }?, capacity: number?, onClick: ItemHandler, onHover: ItemHandler, onLeave: ItemHandler, order: number?, visible: boolean?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "SlotsProps": "{ parent: Instance, items: { Item }, capacity: number?, onClick: ItemHandler, onHover: ItemHandler, onLeave: ItemHandler, name: string?, order: number?, visible: boolean?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "Tab": "{ name: string, icon: Maybe<Icon>, [string]: NoSuchOption }",
+    "Tabs": "{ instance: Frame, pages: { [string]: Frame }, selected: () -> string, set: (change: TabsChange) -> (), destroy: () -> () }",
+    "TabsChange": "{ selected: string?, onChange: Maybe<(name: string) -> ()>, order: number?, visible: boolean?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "TabsProps": "{ parent: Instance, tabs: { Tab }, selected: string?, onChange: Maybe<(name: string) -> ()>, name: string?, order: number?, visible: boolean?, look: Maybe<Style>, [string]: NoSuchOption }"
+   }
+  },
+  "src/shared/core/ui/Keys.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "plan": "(old: { string }, new: { string }) -> Plan"
+   },
+   "types": {
+    "Plan": "{ keep: { string }, make: { string }, drop: { string } }"
+   }
+  },
+  "src/shared/core/ui/Looks.luau": {
+   "defaults": {},
+   "local": {
+    "Fields": "{ [string]: any }"
+   },
+   "members": {
+    "merge": "(styles: { any }) -> Types.Style",
+    "resolve": "(style: Types.Style, state: Types.State) -> Types.Look"
+   },
+   "types": {}
+  },
+  "src/shared/core/ui/Parts.luau": {
+   "defaults": {},
+   "local": {
+    "Handler": "Types.Handler<Part>",
+    "Icon": "Types.Icon",
+    "Maybe": "Types.Maybe<T>",
+    "NoSuchOption": "Types.NoSuchOption",
+    "Piece": "Types.Piece",
+    "State": "Types.State",
+    "Style": "Types.Style"
+   },
+   "members": {},
+   "types": {
+    "Bar": "{ instance: Frame, set: (change: BarChange) -> (), destroy: () -> () }",
+    "BarChange": "{ label: string?, value: number?, text: Maybe<string>, icon: Maybe<Icon>, color: Maybe<Color3>, onHover: Handler<Bar>, onLeave: Handler<Bar>, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "BarProps": "{ parent: Instance, label: string, value: number, text: Maybe<string>, icon: Maybe<Icon>, color: Maybe<Color3>, onHover: Handler<Bar>, onLeave: Handler<Bar>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "Button": "{ instance: TextButton, set: (change: ButtonChange) -> (), state: () -> State, destroy: () -> () }",
+    "ButtonChange": "{ text: string?, onClick: Handler<Button>, kind: Kind?, icon: Maybe<Icon>, disabled: Maybe<string>, selected: boolean?, sound: Maybe<string>, before: Piece, after: Piece, content: Piece, onHover: Handler<Button>, onLeave: Handler<Button>, onPress: Handler<Button>, onRelease: Handler<Button>, onFocus: Handler<Button>, onBlur: Handler<Button>, onDeny: Handler<Button>, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "ButtonProps": "{ parent: Instance, text: string, onClick: (self: Button) -> () | () -> (), kind: Kind?, icon: Maybe<Icon>, disabled: Maybe<string>, selected: boolean?, sound: Maybe<string>, before: Piece, after: Piece, content: Piece, onHover: Handler<Button>, onLeave: Handler<Button>, onPress: Handler<Button>, onRelease: Handler<Button>, onFocus: Handler<Button>, onBlur: Handler<Button>, onDeny: Handler<Button>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "IconChange": "{ icon: Icon?, size: number?, color: Maybe<Color3>, order: number?, visible: boolean?, [string]: NoSuchOption }",
+    "IconPart": "{ instance: ImageLabel, set: (change: IconChange) -> (), destroy: () -> () }",
+    "IconProps": "{ parent: Instance, icon: Icon, size: number?, color: Maybe<Color3>, name: string?, order: number?, visible: boolean?, [string]: NoSuchOption }",
+    "Kind": "\"primary\" | \"normal\" | \"danger\"",
+    "Makers": "{ button: (props: ButtonProps) -> Button, row: (props: RowProps) -> Row, text: (props: TextProps) -> Text, icon: (props: IconProps) -> IconPart, bar: (props: BarProps) -> Bar }",
+    "Row": "{ instance: TextButton, button: Button?, set: (change: RowChange) -> (), state: () -> State, destroy: () -> () }",
+    "RowButton": "{ text: string, onClick: (self: Button) -> () | () -> (), kind: Kind?, icon: Maybe<Icon>, disabled: Maybe<string>, onHover: Handler<Button>, onLeave: Handler<Button>, name: string?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "RowChange": "{ title: string?, subtitle: Maybe<string>, icon: Maybe<Icon>, right: Maybe<string>, button: Maybe<RowButton>, disabled: Maybe<string>, selected: boolean?, before: Piece, after: Piece, below: Piece, onClick: Handler<Row>, onHover: Handler<Row>, onLeave: Handler<Row>, onPress: Handler<Row>, onRelease: Handler<Row>, onFocus: Handler<Row>, onBlur: Handler<Row>, onDeny: Handler<Row>, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "RowProps": "{ parent: Instance, title: string, subtitle: Maybe<string>, icon: Maybe<Icon>, right: Maybe<string>, button: Maybe<RowButton>, disabled: Maybe<string>, selected: boolean?, before: Piece, after: Piece, below: Piece, onClick: Handler<Row>, onHover: Handler<Row>, onLeave: Handler<Row>, onPress: Handler<Row>, onRelease: Handler<Row>, onFocus: Handler<Row>, onBlur: Handler<Row>, onDeny: Handler<Row>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "Text": "{ instance: TextLabel, set: (change: TextChange) -> (), destroy: () -> () }",
+    "TextChange": "{ text: string?, kind: TextKind?, color: Maybe<Color3>, align: Enum.TextXAlignment?, onHover: Handler<Text>, onLeave: Handler<Text>, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "TextKind": "\"title\" | \"heading\" | \"body\" | \"muted\" | \"value\"",
+    "TextProps": "{ parent: Instance, text: string, kind: TextKind?, color: Maybe<Color3>, align: Enum.TextXAlignment?, onHover: Handler<Text>, onLeave: Handler<Text>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }"
+   }
+  },
+  "src/shared/core/ui/Roots.luau": {
+   "defaults": {},
+   "local": {
+    "Handler": "Types.Handler<Part>",
+    "Maybe": "Types.Maybe<T>",
+    "NoSuchOption": "Types.NoSuchOption",
+    "Style": "Types.Style"
+   },
+   "members": {},
+   "types": {
+    "Hud": "{ instance: ScreenGui, body: Frame, set: (change: HudChange) -> (), destroy: () -> () }",
+    "HudChange": "{ visible: boolean?, skin: Types.Skin?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "HudPlace": "\"top\" | \"topRight\" | \"bottom\"",
+    "HudProps": "{ place: HudPlace, visible: boolean?, skin: Types.Skin?, look: Maybe<Style>, name: string?, [string]: NoSuchOption }",
+    "Makers": "{ screen: (props: ScreenProps) -> Screen, window: (props: WindowProps) -> Window, hud: (props: HudProps) -> Hud, toast: (props: ToastProps) -> (), wrap: (props: WrapProps) -> Wrapped }",
+    "Screen": "{ instance: SurfaceGui, body: Frame, open: () -> (), close: () -> (), isOpen: () -> boolean, set: (change: ScreenChange) -> (), destroy: () -> () }",
+    "ScreenChange": "{ title: string?, hint: Maybe<string>, skin: Types.Skin?, look: Maybe<Style>, onOpen: Handler<Screen>, onClose: Handler<Screen>, [string]: NoSuchOption }",
+    "ScreenProps": "{ part: BasePart, title: string, hint: Maybe<string>, prompt: Maybe<string>, header: Types.Piece, skin: Types.Skin?, look: Maybe<Style>, onOpen: Handler<Screen>, onClose: Handler<Screen>, name: string?, [string]: NoSuchOption }",
+    "ToastProps": "{ text: string, good: boolean, silent: boolean?, [string]: NoSuchOption }",
+    "Window": "{ instance: ScreenGui, body: Frame, open: () -> (), close: () -> (), isOpen: () -> boolean, set: (change: WindowChange) -> (), destroy: () -> () }",
+    "WindowChange": "{ title: string?, hint: Maybe<string>, skin: Types.Skin?, look: Maybe<Style>, onOpen: Handler<Window>, onClose: Handler<Window>, [string]: NoSuchOption }",
+    "WindowProps": "{ title: string, hint: Maybe<string>, header: Types.Piece, skin: Types.Skin?, look: Maybe<Style>, onOpen: Handler<Window>, onClose: Handler<Window>, name: string?, [string]: NoSuchOption }",
+    "WrapChange": "{ draw: Maybe<(state: Types.State) -> ()>, disabled: Maybe<string>, selected: boolean?, sound: Maybe<string>, onClick: Handler<Wrapped>, onHover: Handler<Wrapped>, onLeave: Handler<Wrapped>, onPress: Handler<Wrapped>, onRelease: Handler<Wrapped>, onFocus: Handler<Wrapped>, onBlur: Handler<Wrapped>, onDeny: Handler<Wrapped>, [string]: NoSuchOption }",
+    "WrapProps": "{ instance: GuiObject, draw: Maybe<(state: Types.State) -> ()>, disabled: Maybe<string>, selected: boolean?, sound: Maybe<string>, onClick: Handler<Wrapped>, onHover: Handler<Wrapped>, onLeave: Handler<Wrapped>, onPress: Handler<Wrapped>, onRelease: Handler<Wrapped>, onFocus: Handler<Wrapped>, onBlur: Handler<Wrapped>, onDeny: Handler<Wrapped>, [string]: NoSuchOption }",
+    "Wrapped": "{ instance: GuiObject, button: GuiButton, set: (change: WrapChange) -> (), state: () -> Types.State, destroy: () -> () }"
+   }
+  },
+  "src/shared/core/ui/States.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "next": "(before: Types.State, input: Input) -> (Types.State, { Event })",
+    "rest": ""
+   },
+   "types": {
+    "Event": "\"hover\" | \"focus\" | \"press\" | \"release\" | \"blur\" | \"leave\"",
+    "Input": "{ over: boolean, down: boolean, focused: boolean, selected: boolean, disabled: boolean }"
+   }
+  },
+  "src/shared/core/ui/Types.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {
+    "Canvas": "{ instance: GuiObject, tokens: Tokens, back: Frame, front: Frame, draw: (paint: (state: State, look: Look) -> ()) -> (), tween: (object: Instance, goal: { [string]: any }) -> () }",
+    "Decorate": "(canvas: Canvas) -> ()",
+    "Handler": "((self: Part) -> () | () -> () | false)?",
+    "Icon": "string | IconImage",
+    "IconImage": "{ image: string, offset: Vector2?, size: Vector2?, pixelated: boolean?, [string]: NoSuchOption }",
+    "Look": "{ fill: Color3?, fillTransparency: number?, lighten: number?, line: Color3?, lineWidth: number?, radius: number?, image: NineSlice?, text: Color3?, font: Font?, textSize: number?, uppercase: boolean?, icon: Color3?, glow: Color3?, offset: Vector2?, scale: number?, [string]: NoSuchOption }",
+    "Maybe": "(T | false)?",
+    "Motion": "{ state: number?, open: number?, easing: Enum.EasingStyle?, [string]: NoSuchOption }",
+    "NineSlice": "{ image: string, slice: Rect, scale: number?, tint: Color3?, pixelated: boolean?, [string]: NoSuchOption }",
+    "NoSuchOption": "\"there is no option with this name\"",
+    "Piece": "Maybe<(parent: Frame) -> ()>",
+    "Skin": "{ name: string, tokens: Tokens, styles: { [string]: Style }, layers: { (t: Tokens) -> Styles }, motion: { state: number, open: number, easing: Enum.EasingStyle }, sounds: { [string]: string | false }, icons: { [string]: Icon } }",
+    "SkinSpec": "{ name: string, from: Skin?, tokens: TokensChange?, styles: ((t: Tokens) -> Styles)?, motion: Motion?, sounds: Sounds?, icons: { [string]: Icon }?, [string]: NoSuchOption }",
+    "Sounds": "{ hover: Maybe<string>, click: Maybe<string>, deny: Maybe<string>, change: Maybe<string>, open: Maybe<string>, close: Maybe<string>, good: Maybe<string>, bad: Maybe<string>, [string]: NoSuchOption }",
+    "State": "{ hover: boolean, pressed: boolean, focused: boolean, selected: boolean, disabled: boolean }",
+    "Style": "{ fill: Color3?, fillTransparency: number?, lighten: number?, line: Color3?, lineWidth: number?, radius: number?, image: NineSlice?, text: Color3?, font: Font?, textSize: number?, uppercase: boolean?, icon: Color3?, glow: Color3?, offset: Vector2?, scale: number?, selected: Look?, hover: Look?, focused: Look?, pressed: Look?, disabled: Look?, decorate: Maybe<Decorate>, [string]: NoSuchOption }",
+    "Styles": "{ button: Style?, primary: Style?, danger: Style?, row: Style?, clickable: Style?, tile: Style?, slot: Style?, emptySlot: Style?, tab: Style?, panel: Style?, header: Style?, footer: Style?, hud: Style?, toast: Style?, bar: Style?, track: Style?, fill: Style?, scroll: Style?, title: Style?, heading: Style?, body: Style?, muted: Style?, value: Style?, [string]: NoSuchOption }",
+    "Tokens": "{ background: Color3, panel: Color3, raised: Color3, line: Color3, text: Color3, muted: Color3, accent: Color3, ink: Color3, good: Color3, bad: Color3, danger: Color3, heading: Font, body: Font, strong: Font, small: number, normal: number, title: number, gap: number, pad: number, radius: number, touch: number }",
+    "TokensChange": "{ background: Color3?, panel: Color3?, raised: Color3?, line: Color3?, text: Color3?, muted: Color3?, accent: Color3?, ink: Color3?, good: Color3?, bad: Color3?, danger: Color3?, heading: Font?, body: Font?, strong: Font?, small: number?, normal: number?, title: number?, gap: number?, pad: number?, radius: number?, touch: number?, [string]: NoSuchOption }"
+   }
+  },
+  "src/shared/player/hiding/Config.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "settings": "(options: Options?) -> Settings"
+   },
+   "types": {
+    "Options": "{ prompt: string?, holdSeconds: number?, maxSeconds: number?, cooldown: number?, canEnter: ((player: Player, spot: Model) -> (boolean, string?))?, fieldOfView: number?, turn: number?, leave: Look.ButtonLook? }",
+    "Settings": "{ prompt: string, holdSeconds: number, maxSeconds: number, cooldown: number, canEnter: ((player: Player, spot: Model) -> (boolean, string?))?, fieldOfView: number, turn: number }"
+   }
+  },
+  "src/shared/player/stance/Config.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "settings": "(options: Options?) -> Settings"
+   },
+   "types": {
+    "Ability": "\"sprint\" | \"crouch\"",
+    "Buttons": "{ sprint: Look.ButtonLook?, crouch: Look.ButtonLook? }",
+    "Options": "{ speeds: SpeedOptions?, stamina: StaminaOptions?, sprint: boolean?, crouch: boolean?, stepSeconds: number?, buttons: Buttons? }",
+    "Settings": "{ speeds: { walk: number, sprint: number, crouch: number }, stamina: Stamina.Rules, sprint: boolean, crouch: boolean, stepSeconds: number }",
+    "SpeedOptions": "{ walk: number?, sprint: number?, crouch: number? }",
+    "StaminaOptions": "{ max: number?, drain: number?, recover: number?, recoverDelay: number?, resume: number? }"
+   }
+  },
+  "src/shared/player/stance/Stamina.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "new": "(rules: Rules) -> Body",
+    "step": "(body: Body, rules: Rules, dt: number, input: Input) -> Gait"
+   },
+   "types": {
+    "Body": "{ stamina: number, exhausted: boolean, rest: number }",
+    "Gait": "\"still\" | \"walk\" | \"sprint\" | \"crouch\"",
+    "Input": "{ sprint: boolean, crouch: boolean, moving: boolean }",
+    "Rules": "{ max: number, drain: number, recover: number, recoverDelay: number, resume: number }"
+   }
+  },
+  "src/shared/world/containers/Builders.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "cabinet": "(look: Furniture.Look?) -> Furniture.Furniture",
+    "cupboard": "(look: Furniture.Look?) -> Furniture.Furniture",
+    "desk": "(look: Furniture.Look?) -> Furniture.Furniture",
+    "locker": "(look: Furniture.Look?) -> Furniture.Furniture"
+   },
+   "types": {}
+  },
+  "src/shared/world/containers/Furniture.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "block": "(x: number, y: number, z: number, sx: number, sy: number, sz: number, color: Color3, material: Enum.Material) -> Block",
+    "prompt": "(furniture: Furniture) -> Vector3"
+   },
+   "types": {
+    "Block": "{ at: Vector3, size: Vector3, color: Color3, material: Enum.Material }",
+    "Furniture": "{ name: string, size: Vector3, parts: { Block }, movers: { Mover }, loot: Vector3, lootMover: number?, sound: (\"wood\" | \"metal\")?, seconds: number?, openText: string?, closeText: string? }",
+    "Look": "{ name: string?, width: number?, height: number?, depth: number?, color: Color3?, trim: Color3?, material: Enum.Material? }",
+    "Mover": "{ parts: { Block }, slide: Vector3?, hinge: { at: Vector3, angle: number, axis: Vector3? }? }"
+   }
+  },
+  "src/shared/world/creature/Anatomy.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "STEP": "",
+    "foot": "(phase: number, stride: number) -> (number, number)",
+    "joint": "(from: Vector3, to: Vector3, first: number, second: number, bend: Vector3) -> Vector3",
+    "pieces": "",
+    "pose": "(pose: Pose) -> { [string]: CFrame }"
+   },
+   "types": {
+    "Piece": "{ name: string, size: Vector3, tone: \"dark\" | \"rust\" | \"bone\" | \"eye\" }",
+    "Pose": "{ phase: number, stride: number, time: number, chase: number }"
+   }
+  },
+  "src/shared/world/creature/Brain.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "enter": "(brain: Brain, name: string) -> unknown",
+    "new": "(setup: Setup) -> Brain",
+    "reset": "(brain: Brain) -> unknown",
+    "step": "(brain: Brain, perception: Perception) -> unknown"
+   },
+   "types": {
+    "Brain": "{ state: string, states: { [string]: State }, mind: Mind, awareness: { [number]: number }, target: number? }",
+    "Mind": "{ settings: Config.Settings, now: number, since: number, arrived: boolean, goal: Vector3, seen: Sighting?, heard: Noise?, lastSeen: number, lastKnown: Vector3, heardReach: number, heardAt: number, patrol: { Vector3 }, patrolAt: number, waitUntil: number?, points: { Vector3 }, around: (center: Vector3) -> { Vector3 }, data: { [string]: number } }",
+    "Noise": "{ position: Vector3, reach: number }",
+    "Perception": "{ now: number, dt: number, visible: { Sighting }, heard: { Noise }, arrived: boolean }",
+    "Setup": "{ settings: Config.Settings, states: { [string]: State }, patrol: { Vector3 }, around: (center: Vector3) -> { Vector3 }, now: number }",
+    "Sighting": "{ id: number, position: Vector3, distance: number }",
+    "State": "{ speed: number, harmless: boolean?, enter: ((mind: Mind) -> ())?, think: (mind: Mind) -> string? }"
+   }
+  },
+  "src/shared/world/creature/Config.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "settings": "(options: Options?) -> Settings"
+   },
+   "types": {
+    "Options": "{ sight: SightOptions?, noises: { [string]: number }?, muffle: number?, reach: number?, touch: number?, eyeHeight: number?, turnRate: number?, loseAfter: number?, searchSeconds: number?, lingerSeconds: number?, pauseSeconds: number?, catchPause: number?, grace: number? }",
+    "Settings": "{ sight: Sight, noises: { [string]: number }, muffle: number, reach: number, touch: number, eyeHeight: number, turnRate: number, loseAfter: number, searchSeconds: number, lingerSeconds: number, pauseSeconds: number, catchPause: number, grace: number }",
+    "Sight": "{ range: number, angle: number, crouch: number, near: number, far: number }",
+    "SightOptions": "{ range: number?, angle: number?, crouch: number?, near: number?, far: number? }"
+   }
+  },
+  "src/shared/world/creature/Graph.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "link": "(points: { Vector3 }, clear: Clear, joins: { { number } }?) -> Links",
+    "route": "(points: { Vector3 }, links: Links, from: Vector3, to: Vector3, clear: Clear) -> { Vector3 }?"
+   },
+   "types": {
+    "Clear": "(from: Vector3, to: Vector3) -> boolean",
+    "Links": "{ [number]: { number } }"
+   }
+  },
+  "src/shared/world/creature/Senses.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "hears": "(ear: Vector3, source: Vector3, reach: number, walled: boolean, muffle: number) -> boolean",
+    "inCone": "(sight: Config.Sight, eye: Vector3, facing: Vector3, target: Vector3, crouching: boolean) -> boolean",
+    "noticeRate": "(sight: Config.Sight, distance: number) -> number"
+   },
+   "types": {}
+  },
+  "src/shared/world/creature/States.luau": {
+   "defaults": {},
+   "local": {
+    "Mind": "Brain.Mind"
+   },
+   "members": {
+    "react": "(mind: Mind) -> string?",
+    "with": "(custom: { [string]: Brain.State }?) -> { [string]: Brain.State }"
+   },
+   "types": {}
+  },
+  "src/shared/world/creature/Walk.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "facing": "(walker: Walker) -> Vector3",
+    "heading": "(offset: Vector3) -> number",
+    "step": "(walker: Walker, speed: number, turnRate: number, dt: number) -> number"
+   },
+   "types": {
+    "Walker": "{ position: Vector3, heading: number, route: { Vector3 } }"
+   }
+  },
+  "src/shared/world/interact/Motion.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "pose": "(closed: CFrame, motion: Motion, amount: number) -> CFrame"
+   },
+   "types": {
+    "Motion": "{ slide: Vector3?, at: Vector3?, axis: Vector3?, angle: number? }"
+   }
+  },
+  "src/shared/world/interact/Steps.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "next": "(open: boolean, holdsItem: boolean) -> Step"
+   },
+   "types": {
+    "Step": "\"open\" | \"take\" | \"close\""
+   }
+  },
+  "src/shared/world/level/Floor.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "against": "(floor: Floor, random: Random, width: number, depth: number) -> Spot?",
+    "claim": "(floor: Floor, spot: Spot, width: number, depth: number) -> boolean",
+    "connected": "(floor: Floor) -> boolean",
+    "middle": "(floor: Floor, random: Random, width: number, depth: number) -> Spot?",
+    "new": "(rect: Rect) -> Floor",
+    "overlaps": ""
+   },
+   "types": {
+    "Floor": "{ rect: Rect, solid: { Rect }, open: { Rect }, points: { Point } }",
+    "Point": "{ x: number, z: number }",
+    "Rect": "Rects.Rect",
+    "Spot": "{ x: number, z: number, yaw: number }"
+   }
+  },
+  "src/shared/world/level/Layout.luau": {
+   "defaults": {},
+   "local": {
+    "Rect": "Rects.Rect",
+    "Side": "Ways.Side"
+   },
+   "members": {
+    "generate": "(random: Random, settings: Options.Settings) -> Layout"
+   },
+   "types": {
+    "Corridor": "{ rects: { Rect }, a: number, b: number, theme: string }",
+    "Layout": "{ rooms: { Room }, corridors: { Corridor }, openings: { Opening } }",
+    "Opening": "{ rect: Rect, side: Side, room: number, other: number, open: boolean }",
+    "Room": "{ id: number, rect: Rect, theme: string }"
+   }
+  },
+  "src/shared/world/level/Options.luau": {
+   "defaults": {
+    "bends": "0.4",
+    "corridorLength": "NumberRange.new(8,28)",
+    "corridorWidth": "8",
+    "deadEnds": "0.2",
+    "doorHeight": "9",
+    "doorWidth": "6",
+    "height": "14",
+    "loops": "0.25",
+    "openings": "0.3",
+    "pillars": "0.6",
+    "roomSize": "NumberRange.new(20,44)",
+    "rooms": "8",
+    "themes": "{\"default\"}"
+   },
+   "local": {},
+   "members": {
+    "fill": "(options: Options) -> Settings"
+   },
+   "types": {
+    "Options": "{ seed: number, rooms: number?, roomSize: NumberRange?, corridorLength: NumberRange?, openings: number?, bends: number?, loops: number?, deadEnds: number?, pillars: number?, themes: { string }?, height: number?, corridorWidth: number?, doorWidth: number?, doorHeight: number? }",
+    "Settings": "{ seed: number, rooms: number, roomSize: NumberRange, corridorLength: NumberRange, openings: number, bends: number, loops: number, deadEnds: number, pillars: number, themes: { string }, height: number, corridorWidth: number, doorWidth: number, doorHeight: number }"
+   }
+  },
+  "src/shared/world/level/Plan.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "distances": "(layout: Layout.Layout | Plan) -> { [number]: number }",
+    "floor": "(plan: Plan, id: number) -> Floor.Floor",
+    "frame": "(spot: Floor.Spot) -> CFrame",
+    "generate": "(options: Options.Options) -> Plan"
+   },
+   "types": {
+    "Plan": "Shell.Shell & { settings: Options.Settings, rooms: { Layout.Room }, corridors: { Layout.Corridor }, openings: { Layout.Opening }, start: CFrame, exit: CFrame, exitRoom: number, spots: { Vector3 } }"
+   }
+  },
+  "src/shared/world/level/Rects.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "centre": "(rect: Rect) -> (number, number)",
+    "near": "(a: Rect, b: Rect, space: number) -> boolean",
+    "new": "(x0: number, z0: number, x1: number, z1: number) -> Rect",
+    "overlaps": "(a: Rect, b: Rect) -> boolean",
+    "subtract": "(from: Rect, cuts: { Rect }) -> { Rect }"
+   },
+   "types": {
+    "Rect": "{ x0: number, z0: number, x1: number, z1: number }"
+   }
+  },
+  "src/shared/world/level/Shell.luau": {
+   "defaults": {},
+   "local": {
+    "Rect": "Rects.Rect"
+   },
+   "members": {
+    "build": "(random: Random, settings: Options.Settings, layout: Layout.Layout) -> Shell"
+   },
+   "types": {
+    "Door": "{ cframe: CFrame, width: number, height: number, depth: number, theme: string, room: number }",
+    "Light": "{ cframe: CFrame, theme: string, room: number }",
+    "Shell": "{ walls: { Slab }, pillars: { Slab }, floors: { Slab }, ceilings: { Slab }, doors: { Door }, lights: { Light } }",
+    "Slab": "{ cframe: CFrame, size: Vector3, theme: string }"
+   }
+  },
+  "src/shared/world/level/Ways.luau": {
+   "defaults": {},
+   "local": {
+    "Rect": "Rects.Rect"
+   },
+   "members": {
+    "GAP": "",
+    "SIDES": "",
+    "adjoin": "(random: Random, settings: Options.Settings, side: Side, a: Rect, b: Rect) -> Way?",
+    "back": "(rect: Rect, side: Side) -> Rect",
+    "bent": "(random: Random, settings: Options.Settings, side: Side, a: Rect, b: Rect) -> Way?",
+    "blind": "(random: Random, settings: Options.Settings, side: Side, a: Rect) -> Way",
+    "straight": "(random: Random, settings: Options.Settings, side: Side, a: Rect, b: Rect) -> Way?",
+    "turn": "(rect: Rect, side: Side) -> Rect"
+   },
+   "types": {
+    "Mouth": "{ rect: Rect, side: Side }",
+    "Side": "\"north\" | \"south\" | \"east\" | \"west\"",
+    "Way": "{ rects: { Rect }, from: Mouth, to: Mouth?, open: boolean }"
+   }
+  }
+ },
+ "version": "0.3.0"
+}
