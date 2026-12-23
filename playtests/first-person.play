@@ -15,6 +15,8 @@ wait 0.5
 use workspace.WorldGalleryOffice.Furniture.Locker2
 expect server workspace.WorldGalleryOffice.Furniture.Locker2:GetAttribute("Open")
 wait 0.6
+# both prompts show, each on its own key
+expect client (function() local keys = {} for prompt in _G.playtestShown do table.insert(keys, prompt.KeyboardKeyCode.Name) end table.sort(keys) return table.concat(keys) == "EF" end)()
 shot both-prompts
 audit
 use workspace.WorldGalleryOffice.Furniture.Locker2
@@ -25,6 +27,7 @@ expect server character:GetAttribute("Hidden") == true
 # nobody opens or closes it from inside
 expect client not workspace.WorldGalleryOffice.Furniture.Locker2.Prompt.ProximityPrompt.Enabled
 wait 0.8
+expect client player.PlayerGui.UIToast.Message.Text ~= "You are already hiding"
 shot hidden
 audit
 key F

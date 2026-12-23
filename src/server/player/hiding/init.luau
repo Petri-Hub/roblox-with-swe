@@ -176,6 +176,9 @@ local function add(instance: Instance)
 	prompt.MaxActivationDistance = 8
 	prompt.RequiresLineOfSight = false
 	prompt.Triggered:Connect(function(player)
+		if Hiding.spotOf(player) == instance then
+			return -- one press can reach the server twice
+		end
 		local entered, why = Hiding.enter(player, instance)
 		if not entered then
 			remote:FireClient(player, why)
