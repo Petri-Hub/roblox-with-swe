@@ -156,7 +156,7 @@ if winner then return "Ethe prompt is never shown: " .. winner:GetFullName() .. 
 return "Ethe prompt " .. prompt:GetFullName() .. " is never shown from " .. #spots .. " free spots in range: line of sight is blocked, or it is off screen"
 """
 
-# What a finger on the prompt does, for a phone, where a key press is ignored.
+# What a finger on the prompt does, for a phone.
 TAP = """
 local prompt = _G.playtestPrompt
 prompt:InputHoldBegin()

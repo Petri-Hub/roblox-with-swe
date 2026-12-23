@@ -156,6 +156,8 @@ expect server character:GetAttribute("Crouching") == false
 server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
 use tag:HidingSpot[Occupied=false]
 expect server character:GetAttribute("Hidden") == true
+# using a prompt left the phone a phone, so no button is labelled with a key
+expect client game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
 wait 0.8
 shot phone-hidden
 audit

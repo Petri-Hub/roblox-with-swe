@@ -128,13 +128,14 @@ class Runner:
         if not found.startswith("ok "):
             raise StepFailed(relabel(found.removeprefix("E"), step.line))
         _, key, hold = found.split()
-        self._key(step, {"key": key, "seconds": float(hold) + 0.3 if float(hold) else 0})
-        used = self.session.lua("Client", targets.USED) == "ok"
-        if not used and self.phone:
+        if self.phone:
+            # a key press would make the game take the phone for a keyboard and label its buttons for one
             self.session.lua("Client", targets.TAP)
-            used = self.session.lua("Client", targets.USED) == "ok"
-        if not used:
-            raise StepFailed(f"held {key} on the shown prompt of {step.text}, and it didn't trigger")
+        else:
+            self._key(step, {"key": key, "seconds": float(hold) + 0.3 if float(hold) else 0})
+        if self.session.lua("Client", targets.USED) != "ok":
+            how = "tapped" if self.phone else f"held {key} on"
+            raise StepFailed(f"{how} the shown prompt of {step.text}, and it didn't trigger")
 
     def _audit(self, step, args):
         answer = self.session.lua("Client", audit.code(self.phone), seconds=25)
