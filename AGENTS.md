@@ -126,3 +126,4 @@ Keep this table current when a feature is added, or when what it owns, exposes o
 |---|---|---|---|
 | `core/characters` | The list of live characters and their cleanup | `observe(callback)` | Player and character events |
 | `core/ui` | The interface parts: screens, windows, HUD and toasts (client only, `docs/ui.md`); `core/gallery` shows them when `workspace.UIGallery` is set | None | None |
+| `core/look` | The game's skin: colors, fonts, sizes and sounds (client only, edit it freely) | None | None |
