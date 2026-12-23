@@ -56,4 +56,5 @@ states = {
 
 A name already in use replaces that state. A calm state calls `Creature.react(mind)` first and returns what it gives. A state walks by writing `mind.goal`.
 Also: `hunter.state()`, `position()`, `moveTo(cframe)`, `destroy()`, and `Creature.protect(player, seconds)`. Read `State` and `Target` on the model, `Noticed` (0 to 1) and `Hunted` on each player.
+`Creature.walker()` is drawn walking by every client, so it stays smooth; a body of your own is moved by the server.
 To see it all: set `workspace`'s attribute `StealthGallery`, or `make playtest PLAY=stealth-gallery`.

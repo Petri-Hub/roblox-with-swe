@@ -92,7 +92,7 @@ function Rooms.build(): (Folder, Part)
 	-- night, so the lamps and its eyes are what you see by
 	Lighting.ClockTime = 0
 	Lighting.Brightness = 0
-	Lighting.Ambient = Color3.fromRGB(34, 32, 34)
+	Lighting.Ambient = Color3.fromRGB(52, 48, 52)
 	Lighting.OutdoorAmbient = Color3.fromRGB(34, 34, 44)
 	local folder = Instance.new("Folder")
 	folder.Name = "StealthGallery"

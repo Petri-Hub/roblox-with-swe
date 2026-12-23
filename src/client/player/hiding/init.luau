@@ -72,7 +72,9 @@ local function start()
 				camera.CameraType = Enum.CameraType.Custom
 				camera.FieldOfView = restore
 				if typeof(view) == "CFrame" then
-					camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, view.LookVector)
+					-- out in front, looking back: behind the player is the inside of the spot
+					local at = character and character:GetPivot().Position or camera.CFrame.Position
+					camera.CFrame = CFrame.lookAt(at + view.LookVector * 9 + Vector3.new(0, 4, 0), at)
 				end
 			end
 		end
