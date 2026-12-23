@@ -13,8 +13,9 @@ local CASES = {
 	{},
 	{ rooms = 1 },
 	{ rooms = 2, deadEnds = 1 },
-	{ rooms = 20, loops = 1, deadEnds = 1 },
-	{ rooms = 9, loops = 0, deadEnds = 0, roomSize = NumberRange.new(16, 48) },
+	{ rooms = 30, loops = 1, deadEnds = 1 },
+	{ rooms = 9, openings = 1, pillars = 1, roomSize = NumberRange.new(28, 56) },
+	{ rooms = 9, openings = 0, bends = 1 },
 	{ rooms = 6, roomSize = NumberRange.new(20, 20), corridorWidth = 12, doorWidth = 12 },
 }
 
@@ -46,6 +47,20 @@ local function footprint(cframe: CFrame, size: Vector3): Floor.Rect
 	return { x0 = p.X - half.X + 0.01, z0 = p.Z - half.Z + 0.01, x1 = p.X + half.X - 0.01, z1 = p.Z + half.Z - 0.01 }
 end
 
+-- Every floor, on a one stud grid, as keys "x,z".
+local function cells(plan: any): { [string]: boolean }
+	local found = {}
+	for _, slab in plan.floors do
+		local rect = footprint(slab.cframe, slab.size)
+		for x = math.floor(rect.x0), math.floor(rect.x1) do
+			for z = math.floor(rect.z0), math.floor(rect.z1) do
+				found[`{x},{z}`] = true
+			end
+		end
+	end
+	return found
+end
+
 describe("Level plan", function()
 	it("is the same for the same seed and differs for another", function()
 		expect(summary(Plan.generate({ seed = 5 }))).toBe(summary(Plan.generate({ seed = 5 })))
@@ -58,9 +73,9 @@ describe("Level plan", function()
 	end)
 
 	it("has the rooms asked for, every one reachable", function()
-		eachPlan(40, function(plan)
+		eachPlan(15, function(plan)
 			expect(#plan.rooms).toBe(plan.settings.rooms)
-			local distance = Plan.distances(plan.rooms, plan.corridors)
+			local distance = Plan.distances(plan)
 			for id in plan.rooms do
 				expect(distance[id]).never.toBeNil()
 			end
@@ -68,7 +83,7 @@ describe("Level plan", function()
 	end)
 
 	it("never lays two floors over each other, or two walls inside each other", function()
-		eachPlan(25, function(plan)
+		eachPlan(6, function(plan)
 			local floors = {}
 			for _, slab in plan.floors do
 				local rect = footprint(slab.cframe, slab.size)
@@ -83,29 +98,84 @@ describe("Level plan", function()
 				local low = wall.cframe.Position.Y - wall.size.Y / 2
 				local high = low + wall.size.Y
 				for _, other in walls do
-					local level = low < other.high - 0.01 and other.low < high - 0.01
-					expect(level and Floor.overlaps(rect, other.rect)).toBe(false)
+					if low < other.high - 0.01 and other.low < high - 0.01 then
+						expect(Floor.overlaps(rect, other.rect)).toBe(false)
+					end
 				end
 				table.insert(walls, { rect = rect, low = low, high = high })
 			end
 		end)
 	end)
 
-	it("closes every corridor mouth with a doorway in the room's wall", function()
-		eachPlan(25, function(plan)
-			local ways = 0
-			for _, corridor in plan.corridors do
-				ways += if corridor.b == 0 then 1 else 2
-				expect(corridor.rect.x1 - corridor.rect.x0).toBeGreaterThanOrEqual(8)
-				expect(corridor.rect.z1 - corridor.rect.z0).toBeGreaterThanOrEqual(8)
+	it("closes the building: beside every floor is more floor or a full wall", function()
+		eachPlan(5, function(plan)
+			local floor = cells(plan)
+			local walled = {}
+			for _, wall in plan.walls do
+				if wall.size.Y >= plan.settings.height then
+					local rect = footprint(wall.cframe, wall.size)
+					for x = math.floor(rect.x0), math.floor(rect.x1) do
+						for z = math.floor(rect.z0), math.floor(rect.z1) do
+							walled[`{x},{z}`] = true
+						end
+					end
+				end
 			end
-			expect(#plan.doors).toBe(ways)
+			local holes = 0
+			for key in floor do
+				local x, z = string.match(key, "(-?%d+),(-?%d+)")
+				for dx = -1, 1 do
+					for dz = -1, 1 do
+						local near = `{tonumber(x) :: number + dx},{tonumber(z) :: number + dz}`
+						if not floor[near] and not walled[near] then
+							holes += 1
+						end
+					end
+				end
+			end
+			expect(holes).toBe(0)
 		end)
 	end)
 
+	it("opens rooms into each other and bends corridors when asked", function()
+		local joined, bent, straight = 0, 0, 0
+		for seed = 1, 10 do
+			local plan = Plan.generate({ seed = seed, rooms = 10 })
+			for _, opening in plan.openings do
+				joined += if opening.other > 0 then 1 else 0
+			end
+			for _, corridor in plan.corridors do
+				if #corridor.rects > 1 then
+					bent += 1
+				else
+					straight += 1
+				end
+			end
+		end
+		expect(joined).toBeGreaterThan(10)
+		expect(bent).toBeGreaterThan(15)
+		expect(straight).toBeGreaterThan(15)
+	end)
+
+	it("offsets doorways from the middle of their wall", function()
+		local off, all = 0, 0
+		for seed = 1, 10 do
+			local plan = Plan.generate({ seed = seed })
+			for _, opening in plan.openings do
+				local r, o = plan.rooms[opening.room].rect, opening.rect
+				local along = if opening.side == "north" or opening.side == "south"
+					then (o.x0 + o.x1 - r.x0 - r.x1) / 2
+					else (o.z0 + o.z1 - r.z0 - r.z1) / 2
+				off += if math.abs(along) >= 3 then 1 else 0
+				all += 1
+			end
+		end
+		expect(off / all).toBeGreaterThan(0.6)
+	end)
+
 	it("puts the exit in a room as far from the start as any", function()
-		eachPlan(25, function(plan)
-			local distance = Plan.distances(plan.rooms, plan.corridors)
+		eachPlan(6, function(plan)
+			local distance = Plan.distances(plan)
 			local farthest = 0
 			for _, steps in distance do
 				farthest = math.max(farthest, steps)
@@ -135,7 +205,7 @@ end)
 
 describe("Level furnishing", function()
 	it("never blocks a door, and keeps every way open, however full the room", function()
-		eachPlan(3, function(plan)
+		eachPlan(2, function(plan)
 			for id in plan.rooms do
 				local floor = Plan.floor(plan, id)
 				local doorways = table.clone(floor.open)

@@ -42,6 +42,9 @@ function Plain.style(look: Look): Types.Style
 		wall = function(data: Types.Slab, parent: Instance)
 			part(parent, data.cframe, data.size, wall, look.wallMaterial or Enum.Material.SmoothPlastic)
 		end,
+		pillar = function(data: Types.Slab, parent: Instance)
+			part(parent, data.cframe, data.size, wall, look.wallMaterial or Enum.Material.SmoothPlastic)
+		end,
 		floor = function(data: Types.Slab, parent: Instance)
 			local color = look.floor or Color3.fromRGB(110, 100, 86)
 			part(parent, data.cframe, data.size, color, look.floorMaterial or Enum.Material.WoodPlanks)
@@ -55,10 +58,10 @@ function Plain.style(look: Look): Types.Style
 			local half, height = data.width / 2, data.height
 			for _, side in { -1, 1 } do
 				local at = data.cframe * CFrame.new(side * (half - 0.15), height / 2, 0)
-				part(parent, at, Vector3.new(0.3, height, 1.3), trim, Enum.Material.Wood)
+				part(parent, at, Vector3.new(0.3, height, data.depth + 0.3), trim, Enum.Material.Wood)
 			end
 			local top = data.cframe * CFrame.new(0, height - 0.15, 0)
-			part(parent, top, Vector3.new(data.width - 0.6, 0.3, 1.3), trim, Enum.Material.Wood)
+			part(parent, top, Vector3.new(data.width - 0.6, 0.3, data.depth + 0.3), trim, Enum.Material.Wood)
 		end,
 		light = function(data: Types.Light, parent: Instance)
 			local size = Vector3.new(3, 0.2, 1.2)
@@ -68,7 +71,10 @@ function Plain.style(look: Look): Types.Style
 			glow.Color = light
 			glow.Brightness = look.brightness or 1
 			glow.Range = look.range or 24
-			glow.Parent = lamp
+			local below = Instance.new("Attachment")
+			below.Position = Vector3.new(0, -2, 0)
+			below.Parent = lamp
+			glow.Parent = below
 		end,
 	}
 end

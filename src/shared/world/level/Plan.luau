@@ -4,12 +4,14 @@
 local Floor = require(script.Parent.Floor)
 local Layout = require(script.Parent.Layout)
 local Options = require(script.Parent.Options)
+local Rects = require(script.Parent.Rects)
 local Shell = require(script.Parent.Shell)
 
 export type Plan = Shell.Shell & {
 	settings: Options.Settings,
 	rooms: { Layout.Room },
 	corridors: { Layout.Corridor },
+	openings: { Layout.Opening },
 	start: CFrame, -- on the floor of room 1, facing a way out
 	exit: CFrame, -- on a wall of the farthest room, facing into it
 	exitRoom: number,
@@ -21,21 +23,34 @@ local Plan = {}
 local DOOR_DEPTH = 6 -- how far in front of a doorway stays empty
 local EXIT_WIDTH, EXIT_DEPTH = 7, 1
 
-local function centre(rect: Floor.Rect): (number, number)
-	return (rect.x0 + rect.x1) / 2, (rect.z0 + rect.z1) / 2
-end
+local centre = Rects.centre
 
--- Corridors between two rooms, walked from room 1: how many steps to each room.
-function Plan.distances(rooms: { Layout.Room }, corridors: { Layout.Corridor }): { [number]: number }
+-- How many ways must be walked from room 1 to reach each room.
+function Plan.distances(layout: Layout.Layout | Plan): { [number]: number }
+	local links: { { number } } = {}
+	for index in layout.rooms do
+		links[index] = {}
+	end
+	local function link(a: number, b: number)
+		if a > 0 and b > 0 then
+			table.insert(links[a], b)
+			table.insert(links[b], a)
+		end
+	end
+	for _, corridor in layout.corridors do
+		link(corridor.a, corridor.b)
+	end
+	for _, opening in layout.openings do
+		link(opening.room, opening.other)
+	end
 	local distance = { [1] = 0 }
 	local queue = { 1 }
 	local head = 1
 	while head <= #queue do
 		local current = queue[head]
 		head += 1
-		for _, corridor in corridors do
-			local other = if corridor.a == current then corridor.b elseif corridor.b == current then corridor.a else 0
-			if other > 0 and #rooms >= other and not distance[other] then
+		for _, other in links[current] do
+			if not distance[other] then
 				distance[other] = distance[current] + 1
 				table.insert(queue, other)
 			end
@@ -53,25 +68,41 @@ function Plan.floor(plan: Plan, id: number): Floor.Floor
 	table.insert(floor.open, { x0 = x - 2, z0 = z - 2, x1 = x + 2, z1 = z + 2 })
 	table.insert(floor.points, { x = x, z = z })
 
-	local half = plan.settings.doorWidth / 2 + 0.5
-	for _, side in { "north", "south", "west", "east" } :: { Layout.Side } do
-		local at = room.doors[side]
-		if not at then
+	-- In front of every opening into this room, on whichever wall.
+	for _, opening in plan.openings do
+		local side: Layout.Opening? = nil
+		if opening.room == id then
+			side = opening
+		end
+		if opening.other == id then
+			side = table.clone(opening)
+			local back = { north = "south", south = "north", east = "west", west = "east" }
+			(side :: any).side = (back :: any)[opening.side]
+		end
+		if not side then
 			continue
 		end
+		local o = side.rect
 		local rect: Floor.Rect
-		if side == "north" then
-			rect = { x0 = at - half, z0 = r.z0, x1 = at + half, z1 = r.z0 + DOOR_DEPTH }
-		elseif side == "south" then
-			rect = { x0 = at - half, z0 = r.z1 - DOOR_DEPTH, x1 = at + half, z1 = r.z1 }
-		elseif side == "west" then
-			rect = { x0 = r.x0, z0 = at - half, x1 = r.x0 + DOOR_DEPTH, z1 = at + half }
+		if side.side == "north" then
+			rect = Rects.new(o.x0 - 0.5, r.z0, o.x1 + 0.5, r.z0 + DOOR_DEPTH)
+		elseif side.side == "south" then
+			rect = Rects.new(o.x0 - 0.5, r.z1 - DOOR_DEPTH, o.x1 + 0.5, r.z1)
+		elseif side.side == "west" then
+			rect = Rects.new(r.x0, o.z0 - 0.5, r.x0 + DOOR_DEPTH, o.z1 + 0.5)
 		else
-			rect = { x0 = r.x1 - DOOR_DEPTH, z0 = at - half, x1 = r.x1, z1 = at + half }
+			rect = Rects.new(r.x1 - DOOR_DEPTH, o.z0 - 0.5, r.x1, o.z1 + 0.5)
 		end
 		table.insert(floor.open, rect)
 		local px, pz = centre(rect)
 		table.insert(floor.points, { x = px, z = pz })
+	end
+
+	for _, pillar in plan.pillars do
+		local p, half = pillar.cframe.Position, pillar.size / 2
+		if p.X > r.x0 and p.X < r.x1 and p.Z > r.z0 and p.Z < r.z1 then
+			table.insert(floor.solid, Rects.new(p.X - half.X, p.Z - half.Z, p.X + half.X, p.Z + half.Z))
+		end
 	end
 
 	if id == plan.exitRoom then
@@ -93,10 +124,10 @@ function Plan.generate(options: Options.Options): Plan
 	local settings = Options.fill(options)
 	local random = Random.new(settings.seed)
 	local layout = Layout.generate(random, settings)
-	local shell = Shell.build(settings, layout)
+	local shell = Shell.build(random, settings, layout)
 	local rooms = layout.rooms
 
-	local distance = Plan.distances(rooms, layout.corridors)
+	local distance = Plan.distances(layout)
 	local order = table.clone(rooms)
 	local sx, sz = centre(rooms[1].rect)
 	local function score(room: Layout.Room): number
@@ -112,7 +143,9 @@ function Plan.generate(options: Options.Options): Plan
 		settings = settings,
 		rooms = rooms,
 		corridors = layout.corridors,
+		openings = layout.openings,
 		walls = shell.walls,
+		pillars = shell.pillars,
 		floors = shell.floors,
 		ceilings = shell.ceilings,
 		doors = shell.doors,
@@ -145,8 +178,10 @@ function Plan.generate(options: Options.Options): Plan
 		table.insert(plan.spots, Vector3.new(x, 0, z))
 	end
 	for _, corridor in layout.corridors do
-		local x, z = centre(corridor.rect)
-		table.insert(plan.spots, Vector3.new(x, 0, z))
+		for _, rect in corridor.rects do
+			local x, z = centre(rect)
+			table.insert(plan.spots, Vector3.new(x, 0, z))
+		end
 	end
 	return plan
 end

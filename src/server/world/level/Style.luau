@@ -31,6 +31,7 @@ export type Style = {
 	wall: ((wall: Slab, parent: Instance) -> ())?,
 	floor: ((floor: Slab, parent: Instance) -> ())?,
 	ceiling: ((ceiling: Slab, parent: Instance) -> ())?,
+	pillar: ((pillar: Slab, parent: Instance) -> ())?,
 	door: ((door: Door, parent: Instance) -> ())?, -- the doorway's floor centre
 	light: ((light: Light, parent: Instance) -> ())?,
 	furnish: ((room: Room, parent: Instance) -> ())?,

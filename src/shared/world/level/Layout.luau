@@ -1,162 +1,211 @@
--- Where rooms and corridors lie. Each room takes a cell of a coarse grid, so rooms
--- never overlap and a corridor between two neighbours is always straight.
+-- Where rooms and corridors lie. Rooms grow one from another, in any direction and at
+-- any offset, so the level follows no grid. Floors always keep two walls between them.
 
-local Floor = require(script.Parent.Floor)
 local Options = require(script.Parent.Options)
+local Rects = require(script.Parent.Rects)
+local Ways = require(script.Parent.Ways)
 
-export type Side = "north" | "south" | "east" | "west" -- north is -Z
+type Rect = Rects.Rect
+type Side = Ways.Side
 
 export type Room = {
 	id: number, -- 1 is where the player starts
-	rect: Floor.Rect, -- the inside, between the walls
+	rect: Rect, -- the inside, between the walls
 	theme: string,
-	doors: { [Side]: number }, -- the doorway's centre along that wall
 }
 
 export type Corridor = {
-	rect: Floor.Rect,
-	alongX: boolean,
+	rects: { Rect }, -- one, or two when it turns a corner
 	a: number, -- the room it leaves
 	b: number, -- the room it reaches, 0 for a dead end
-	side: Side, -- the wall of `a` it leaves by
+	theme: string,
 }
 
-export type Layout = { rooms: { Room }, corridors: { Corridor } }
+export type Opening = {
+	rect: Rect, -- the gap through the walls
+	side: Side, -- the wall of `room` it is in
+	room: number,
+	other: number, -- the room on the far side when they share the wall, else 0
+	open: boolean, -- wide, with no door
+}
+
+export type Layout = { rooms: { Room }, corridors: { Corridor }, openings: { Opening } }
 
 local Layout = {}
 
-local SIDES: { { side: Side, x: number, z: number, back: Side } } = {
-	{ side = "north", x = 0, z = -1, back = "south" },
-	{ side = "south", x = 0, z = 1, back = "north" },
-	{ side = "east", x = 1, z = 0, back = "west" },
-	{ side = "west", x = -1, z = 0, back = "east" },
-}
-
-type Cell = { x: number, z: number }
-type Link = { a: number, b: number, way: number }
-
-local function key(x: number, z: number): string
-	return `{x},{z}`
-end
-
--- Grows a tree of neighbouring cells, then adds some of the other links as loops.
-local function grow(random: Random, settings: Options.Settings): ({ Cell }, { Link }, { [string]: number })
-	local cells: { Cell } = { { x = 0, z = 0 } }
-	local taken = { [key(0, 0)] = 1 }
-	local links: { Link } = {}
-	while #cells < settings.rooms do
-		local frontier: { Link } = {}
-		for index, cell in cells do
-			for way, step in SIDES do
-				if not taken[key(cell.x + step.x, cell.z + step.z)] then
-					table.insert(frontier, { a = index, b = 0, way = way })
+local function clear(layout: Layout, rects: { Rect }): boolean
+	for _, rect in rects do
+		for _, room in layout.rooms do
+			if Rects.near(rect, room.rect, Ways.GAP) then
+				return false
+			end
+		end
+		for _, corridor in layout.corridors do
+			for _, other in corridor.rects do
+				if Rects.near(rect, other, Ways.GAP) then
+					return false
 				end
 			end
 		end
-		local link = frontier[random:NextInteger(1, #frontier)]
-		local from, step = cells[link.a], SIDES[link.way]
-		table.insert(cells, { x = from.x + step.x, z = from.z + step.z })
-		link.b = #cells
-		taken[key(from.x + step.x, from.z + step.z)] = #cells
-		table.insert(links, link)
+	end
+	return true
+end
+
+local function join(layout: Layout, way: Ways.Way, a: number, b: number)
+	local shared = #way.rects == 0
+	if not shared then
+		local theme = layout.rooms[a].theme
+		table.insert(layout.corridors, { rects = way.rects, a = a, b = b, theme = theme })
+	end
+	local first = { rect = way.from.rect, side = way.from.side, room = a, other = if shared then b else 0 }
+	table.insert(layout.openings, {
+		rect = first.rect,
+		side = first.side,
+		room = first.room,
+		other = first.other,
+		open = way.open,
+	})
+	local far = way.to
+	if far and not shared then
+		table.insert(layout.openings, { rect = far.rect, side = far.side, room = b, other = 0, open = false })
+	end
+end
+
+-- Draws a new room beside `parent` and the way to it, or nil when it would not fit.
+local function sprout(
+	layout: Layout,
+	random: Random,
+	settings: Options.Settings,
+	parent: Room,
+	theme: string
+): (Room?, Ways.Way?)
+	local size, length = settings.roomSize, settings.corridorLength
+	local side = Ways.SIDES[random:NextInteger(1, 4)]
+	local a = Ways.turn(parent.rect, side)
+	local deep, wide = random:NextInteger(size.Min, size.Max), random:NextInteger(size.Min, size.Max)
+	local run = random:NextInteger(length.Min, length.Max)
+	local overlap = settings.corridorWidth + 2
+
+	local kind = random:NextNumber()
+	local shape = if kind < settings.openings
+		then Ways.adjoin
+		elseif random:NextNumber() < settings.bends then Ways.bent
+		else Ways.straight
+	local b: Rect
+	if shape == Ways.bent then
+		local sign = if random:NextNumber() < 0.5 then 1 else -1
+		local x = a.x1 + Ways.GAP + random:NextInteger(0, run)
+		local edge = (if sign > 0 then a.z1 else a.z0) + sign * (random:NextInteger(length.Min, length.Max))
+		b = Rects.new(x, if sign > 0 then edge else edge - wide, x + deep, if sign > 0 then edge + wide else edge)
+	else
+		local x = a.x1 + Ways.GAP + (if shape == Ways.adjoin then 0 else run + Ways.GAP)
+		local z = random:NextInteger(a.z0 - wide + overlap, a.z1 - overlap)
+		b = Rects.new(x, z, x + deep, z + wide)
 	end
 
-	local linked: { [string]: boolean } = {}
-	for _, link in links do
-		linked[key(math.min(link.a, link.b), math.max(link.a, link.b))] = true
+	local way = shape(random, settings, side, a, b)
+	local room = { id = #layout.rooms + 1, rect = Ways.back(b, side), theme = theme }
+	if not way or not clear(layout, { room.rect }) or not clear(layout, way.rects) then
+		return nil, nil
 	end
-	local extra: { Link } = {}
-	for index, cell in cells do
-		for way, step in SIDES do
-			local other = taken[key(cell.x + step.x, cell.z + step.z)]
-			if other and other > index and not linked[key(index, other)] then
-				table.insert(extra, { a = index, b = other, way = way })
+	for _, rect in way.rects do
+		if Rects.near(rect, room.rect, Ways.GAP) then
+			return nil, nil
+		end
+	end
+	return room, way
+end
+
+-- A second way between two rooms that are already there, if one of the shapes fits.
+local function between(layout: Layout, random: Random, settings: Options.Settings, first: Room, second: Room): Ways.Way?
+	local longest = settings.corridorLength.Max * 2
+	for _, side in Ways.SIDES do
+		local a, b = Ways.turn(first.rect, side), Ways.turn(second.rect, side)
+		local gap = b.x0 - a.x1
+		-- How far apart they lie, along this side and across it.
+		if b.x0 - a.x1 > longest or math.max(b.z0 - a.z1, a.z0 - b.z1) > longest then
+			continue
+		end
+		local shapes = if gap == Ways.GAP then { Ways.adjoin } else { Ways.straight, Ways.bent }
+		for _, shape in shapes do
+			for _ = 1, 3 do -- each try puts it elsewhere along the walls
+				local way = shape(random, settings, side, a, b)
+				if way and clear(layout, way.rects) then
+					return way
+				end
 			end
 		end
 	end
-	random:Shuffle(extra)
-	for index = 1, math.floor(#extra * math.clamp(settings.loops, 0, 1) + 0.5) do
-		table.insert(links, extra[index])
-	end
-	return cells, links, taken
-end
-
-local function place(random: Random, settings: Options.Settings, cell: Cell): Floor.Rect
-	local low, high = settings.roomSize.Min, settings.roomSize.Max
-	local pitch = high + settings.corridorLength
-	local function axis(at: number): (number, number)
-		local size = random:NextInteger(low // 2, high // 2) * 2
-		-- Off centre, but the cell's centre line must still meet the wall.
-		local slack = math.floor(math.max(0, math.min((high - size) / 2, (size - settings.corridorWidth) / 2 - 1)))
-		local start = at * pitch + random:NextInteger(-slack, slack) - size / 2
-		return start, start + size
-	end
-	local x0, x1 = axis(cell.x)
-	local z0, z1 = axis(cell.z)
-	return { x0 = x0, z0 = z0, x1 = x1, z1 = z1 }
-end
-
-local function corridor(settings: Options.Settings, cells: { Cell }, rooms: { Room }, link: Link): Corridor
-	local way = SIDES[link.way]
-	local pitch = settings.roomSize.Max + settings.corridorLength
-	local alongX = way.x ~= 0
-	local forward = way.x + way.z > 0
-	local cell = cells[link.a]
-	local line = (if alongX then cell.z else cell.x) * pitch
-	local half = settings.corridorWidth / 2
-	local a, b = rooms[link.a].rect, if link.b > 0 then rooms[link.b].rect else nil
-
-	local from = if alongX then (if forward then a.x1 else a.x0) else (if forward then a.z1 else a.z0)
-	local to: number
-	if b then
-		to = if alongX then (if forward then b.x0 else b.x1) else (if forward then b.z0 else b.z1)
-	else
-		to = from + (if forward then 1 else -1) * settings.corridorLength
-	end
-	local low, high = math.min(from, to), math.max(from, to)
-
-	rooms[link.a].doors[way.side] = line
-	if link.b > 0 then
-		rooms[link.b].doors[way.back] = line
-	end
-	local rect = if alongX
-		then { x0 = low, z0 = line - half, x1 = high, z1 = line + half }
-		else { x0 = line - half, z0 = low, x1 = line + half, z1 = high }
-	return { rect = rect, alongX = alongX, a = link.a, b = link.b, side = way.side }
+	return nil
 end
 
 function Layout.generate(random: Random, settings: Options.Settings): Layout
-	local cells, links, taken = grow(random, settings)
-
 	local themes = table.clone(settings.themes)
 	random:Shuffle(themes)
-	local rooms: { Room } = {}
-	for index, cell in cells do
-		-- Every theme is used before one repeats.
-		local theme = themes[(index - 1) % #themes + 1]
-		local doors: { [Side]: number } = {}
-		table.insert(rooms, { id = index, rect = place(random, settings, cell), theme = theme, doors = doors })
+	local function theme(index: number): string
+		return themes[(index - 1) % #themes + 1] -- every theme is used before one repeats
 	end
 
-	local blind: { Link } = {}
-	for index, cell in cells do
-		for way, step in SIDES do
-			if not taken[key(cell.x + step.x, cell.z + step.z)] then
-				table.insert(blind, { a = index, b = 0, way = way })
+	local size = settings.roomSize
+	local w, d = random:NextInteger(size.Min, size.Max), random:NextInteger(size.Min, size.Max)
+	local start = Rects.new(-(w // 2), -(d // 2), w - w // 2, d - d // 2)
+	local layout: Layout = { rooms = { { id = 1, rect = start, theme = theme(1) } }, corridors = {}, openings = {} }
+
+	local tries = 0
+	while #layout.rooms < settings.rooms do
+		tries += 1
+		assert(tries < settings.rooms * 500, "level: the rooms do not fit; use longer corridors")
+		local parent = layout.rooms[random:NextInteger(1, #layout.rooms)]
+		local room, way = sprout(layout, random, settings, parent, theme(#layout.rooms + 1))
+		if room and way then
+			table.insert(layout.rooms, room)
+			join(layout, way, parent.id, room.id)
+		end
+	end
+
+	local joined: { [string]: boolean } = {}
+	for _, corridor in layout.corridors do
+		joined[`{corridor.a},{corridor.b}`] = true
+	end
+	for _, opening in layout.openings do
+		joined[`{opening.room},{opening.other}`] = true
+	end
+	local pairs: { { Room } } = {}
+	for i, first in layout.rooms do
+		for j = i + 1, #layout.rooms do
+			if not joined[`{i},{j}`] and not joined[`{j},{i}`] then
+				table.insert(pairs, { first, layout.rooms[j] })
 			end
 		end
 	end
-	random:Shuffle(blind)
-	local wanted = math.floor(settings.rooms * math.clamp(settings.deadEnds, 0, 1) + 0.5)
-	for index = 1, math.min(wanted, #blind) do
-		table.insert(links, blind[index])
+	random:Shuffle(pairs)
+	local loops = math.floor(settings.rooms * math.clamp(settings.loops, 0, 1) + 0.5)
+	for _, pair in pairs do
+		if loops <= 0 then
+			break
+		end
+		local way = between(layout, random, settings, pair[1], pair[2])
+		if way then
+			join(layout, way, pair[1].id, pair[2].id)
+			loops -= 1
+		end
 	end
 
-	local corridors: { Corridor } = {}
-	for _, link in links do
-		table.insert(corridors, corridor(settings, cells, rooms, link))
+	local blind = math.floor(settings.rooms * math.clamp(settings.deadEnds, 0, 1) + 0.5)
+	for _ = 1, blind * 30 do
+		if blind <= 0 then
+			break
+		end
+		local room = layout.rooms[random:NextInteger(1, #layout.rooms)]
+		local side = Ways.SIDES[random:NextInteger(1, 4)]
+		local way = Ways.blind(random, settings, side, Ways.turn(room.rect, side))
+		-- It must also stay away from the room it leaves, wherever it turns.
+		if clear(layout, way.rects) then
+			join(layout, way, room.id, 0)
+			blind -= 1
+		end
 	end
-	return { rooms = rooms, corridors = corridors }
+	return layout
 end
 
 return Layout

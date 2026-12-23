@@ -99,6 +99,7 @@ function Level.build(plan: Plan.Plan, style: Style, options: { parent: Instance?
 	each("Walls", plan.walls, style.wall)
 	each("Floors", plan.floors, style.floor)
 	each("Ceilings", plan.ceilings, style.ceiling)
+	each("Pillars", plan.pillars, style.pillar)
 	each("Doors", plan.doors, style.door)
 	each("Lights", plan.lights, style.light)
 
@@ -135,6 +136,7 @@ function Level.byTheme(styles: { [string]: Style }): Style
 		wall = pick("wall"),
 		floor = pick("floor"),
 		ceiling = pick("ceiling"),
+		pillar = pick("pillar"),
 		door = pick("door"),
 		light = pick("light"),
 		furnish = pick("furnish"),

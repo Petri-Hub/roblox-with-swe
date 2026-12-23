@@ -1,7 +1,9 @@
 -- The floor of one room, to stand things on without ever blocking a way: nothing
 -- covers a doorway, and every doorway, front and kept point stays walkable.
 
-export type Rect = { x0: number, z0: number, x1: number, z1: number }
+local Rects = require(script.Parent.Rects)
+
+export type Rect = Rects.Rect
 export type Point = { x: number, z: number }
 export type Spot = { x: number, z: number, yaw: number } -- yaw 0 faces -Z
 
@@ -23,9 +25,7 @@ function Floor.new(rect: Rect): Floor
 	return { rect = rect, solid = {}, open = {}, points = {} }
 end
 
-function Floor.overlaps(a: Rect, b: Rect): boolean
-	return a.x0 < b.x1 and b.x0 < a.x1 and a.z0 < b.z1 and b.z0 < a.z1
-end
+Floor.overlaps = Rects.overlaps
 
 local function inside(rect: Rect, outer: Rect): boolean
 	local slack = 0.01 -- positions that went through a CFrame are not exact
