@@ -111,9 +111,9 @@ class KitSurfaceTest(unittest.TestCase):
                 self.assertEqual(list(grew.breaks(seen, seen)), [])
 
     def test_a_new_icon_passes(self):
-        icon = Path(__file__).resolve().parents[2] / "src/client/core/ui/Icon.luau"
+        icon = Path(__file__).resolve().parents[2] / "src/client/core/ui/Icons.luau"
         text = icon.read_text()
-        new = text.replace('"scrap"', '"scrap" | "bread"', 1)
+        new = text.replace('scrap = "nut",', 'scrap = "nut",\n\tbread = "croissant",', 1)
         self.assertNotEqual(new, text)
         self.assertEqual(list(grew.breaks(surface.of(text), surface.of(new))), [])
 
