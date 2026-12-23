@@ -33,7 +33,7 @@ return {}
 | `stamina = { max?, drain?, recover?, recoverDelay?, resume? }` | 100, 18 and 13 per second, 1 s, 25 |
 | `sprint`, `crouch` | `true`; `false` turns one off |
 | `stepSeconds` | 0.4 |
-| `buttons = { sprint?, crouch? }`, each `{ label?, icon?, key?, pad?, color?, at? }` | Shift and C; `at` is pixels from the bottom right |
+| `buttons = { sprint?, crouch? }`, each `{ label?, icon?, key?, pad?, color?, at?, keyboard? }` | Shift and C; `at` is pixels from the bottom right. Round buttons on touch; a key hint otherwise (`keyboard = "button"` or `"none"`) |
 
 - Read on the character: `Stamina`, `MaxStamina`, `Exhausted`, `Sprinting`, `Crouching`, `Gait` (`"still"`, `"walk"`, `"sprint"`, `"crouch"`), `CanSprint`, `CanCrouch`.
 - `Stance.setEnabled(player, "sprint", false)` turns an ability off until they die. `Stance.onChange(f(player, gait))` reports every change.

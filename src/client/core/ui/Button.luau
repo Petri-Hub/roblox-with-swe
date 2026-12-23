@@ -1,6 +1,7 @@
 --!strict
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Base = require(script.Parent.Base)
 local Box = require(script.Parent.Box)
@@ -12,6 +13,35 @@ local Parts = require(ReplicatedStorage.Shared.core.ui.Parts)
 local Types = require(ReplicatedStorage.Shared.core.ui.Types)
 
 local PAD = Vector2.new(10, 4)
+
+local function onScreen(object: Instance): boolean
+	local at: Instance? = object
+	while at do
+		if at:IsA("GuiObject") and not at.Visible then
+			return false
+		elseif at:IsA("LayerCollector") then
+			return at.Enabled
+		end
+		at = at.Parent
+	end
+	return false
+end
+
+-- Presses the button with a key, while the button can be seen.
+local function bind(root: GuiButton, key: Enum.KeyCode, click: () -> ())
+	local context = Instance.new("InputContext")
+	local action = Instance.new("InputAction")
+	action.Parent = context
+	local binding = Instance.new("InputBinding")
+	binding.KeyCode = key
+	binding.Parent = action
+	action.Pressed:Connect(function()
+		if onScreen(root) then
+			click()
+		end
+	end)
+	context.Parent = root
+end
 
 local function button(options: Parts.ButtonProps): Parts.Button
 	local props: any = table.clone(options :: any)
@@ -49,7 +79,11 @@ local function button(options: Parts.ButtonProps): Parts.Button
 		local t = skin.tokens
 		local look = box.paint(state)
 		local upper = look.uppercase
-		label.Text = if upper then string.upper(props.text) else props.text
+		local shown: string = props.text
+		if props.key and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then
+			shown ..= `  [{(props.key.Name:gsub("Left", ""):gsub("Right", ""))}]`
+		end
+		label.Text = if upper then string.upper(shown) else shown
 		label.FontFace = look.font or t.strong
 		label.TextSize = look.textSize or t.normal
 		label.TextColor3 = look.text or t.text
@@ -96,6 +130,9 @@ local function button(options: Parts.ButtonProps): Parts.Button
 	self.instance = root
 	Skin.watch(root, dress)
 	press = Press.attach(root, self, props, paint)
+	if props.key then
+		bind(root, props.key, press.click)
+	end
 
 	self.state = press.state
 	self.set = function(change: Parts.ButtonChange)

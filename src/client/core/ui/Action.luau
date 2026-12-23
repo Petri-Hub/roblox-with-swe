@@ -1,9 +1,11 @@
 --!strict
 
--- A round button for something the player does while walking, such as sprint or
--- crouch. It sits by the bottom right corner, above the jump button, and the same
--- functions run for the button, the key and the gamepad. It is a `UI.button`
--- wearing a round look, so it follows the game's skin.
+-- A button for something the player does while walking, such as sprint or crouch.
+-- On touch it is round, by the bottom right corner above the jump button. With a
+-- keyboard or gamepad it is a small hint of the key there, because in first person
+-- the mouse is locked and can't click (`look.keyboard` changes that). The same
+-- functions run for the button, the key and the gamepad. It is a `UI.button`, so
+-- it follows the game's skin.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -33,6 +35,7 @@ export type Button = {
 }
 
 local SIZE = 68
+local HINT_HEIGHT = 28
 
 local gui: ScreenGui? = nil
 
@@ -58,12 +61,28 @@ return function(options: Options): Button
 	local at = chosen.at or Vector2.new(70, 190)
 	local image: Parts.IconPart? = nil
 	local words: Parts.Text? = nil
+	local name = chosen.label or options.name
+
+	-- The key or gamepad button the player would press, nil on touch or without one.
+	local function pressing(): string?
+		local input = UserInputService.PreferredInput
+		if input == Enum.PreferredInput.Touch then
+			return nil
+		end
+		local code = if input == Enum.PreferredInput.Gamepad then chosen.pad else chosen.key
+		return code and (code.Name:gsub("Left", ""):gsub("Right", ""):gsub("Button", ""))
+	end
+
+	local function hinted(): boolean
+		return pressing() ~= nil and chosen.keyboard ~= "button"
+	end
 
 	local function label(): string
-		local name = chosen.label or options.name
-		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		local key = chosen.key
-		return if touch or not key then name else `{name}\n{(key.Name:gsub("Left", ""):gsub("Right", ""))}`
+		local key = pressing()
+		if not key then
+			return name
+		end
+		return if hinted() then `{key}  {name}` else `{name}\n{key}`
 	end
 
 	local function round(on: boolean): Types.Style
@@ -89,7 +108,7 @@ return function(options: Options): Button
 	local button = Button({
 		parent = screen(),
 		name = options.name,
-		text = chosen.label or options.name,
+		text = name,
 		onClick = options.onClick,
 		sound = false,
 		size = UDim2.fromOffset(SIZE, SIZE),
@@ -111,8 +130,26 @@ return function(options: Options): Button
 			})
 		end,
 	})
-	button.instance.AnchorPoint = Vector2.new(0.5, 0.5)
-	button.instance.Position = UDim2.new(1, -at.X, 1, -at.Y)
+	local shown = true
+	-- The hint ends where the round button would, so a long label grows inwards.
+	local function arrange()
+		local small = hinted()
+		local text = label()
+		local width = if small then math.max(SIZE, 8 * #text + 24) else SIZE
+		button.instance.AnchorPoint = Vector2.new(if small then 1 else 0.5, 0.5)
+		button.instance.Position = UDim2.new(1, -at.X + (if small then SIZE / 2 else 0), 1, -at.Y)
+		button.set({
+			size = UDim2.fromOffset(width, if small then HINT_HEIGHT else SIZE),
+			visible = shown and not (small and chosen.keyboard == "none"),
+		})
+		if image then
+			image.set({ visible = not small })
+		end
+		if words then
+			words.set({ text = text })
+		end
+	end
+	arrange()
 
 	local context = Instance.new("InputContext")
 	context.Name = `Action_{options.name}`
@@ -127,7 +164,7 @@ return function(options: Options): Button
 		end
 	end
 	action.Pressed:Connect(function()
-		if button.instance.Visible and screen().Enabled then
+		if shown and screen().Enabled then
 			(options.onDown or options.onClick)()
 		end
 	end)
@@ -136,18 +173,15 @@ return function(options: Options): Button
 			options.onUp()
 		end
 	end)
-	local inputs = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
-		if words then
-			words.set({ text = label() })
-		end
-	end)
+	local inputs = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrange)
 	context.Parent = button.instance
 
 	local lit = false
 	return {
 		instance = button.instance,
 		show = function(visible: boolean)
-			button.set({ visible = visible })
+			shown = visible
+			arrange()
 		end,
 		lit = function(on: boolean)
 			if on ~= lit then

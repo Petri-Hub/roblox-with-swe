@@ -16,6 +16,7 @@ local Types = require(ReplicatedStorage.Shared.core.ui.Types)
 export type Press = {
 	state: () -> Types.State,
 	refresh: () -> (), -- after the options changed
+	click: () -> (), -- what a tap does, for a key bound to the part
 	destroy: () -> (),
 }
 
@@ -129,6 +130,7 @@ function Press.attach(button: GuiButton, self: any, props: any, paint: (state: T
 			return state
 		end,
 		refresh = update,
+		click = click,
 		destroy = destroy,
 	}
 end

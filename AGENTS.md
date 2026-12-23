@@ -99,7 +99,7 @@ If players share anything, play with two: add `2` to act for the second (`client
 - Buttons on an object in the world work only when the `SurfaceGui` is inside `PlayerGui` with its `Adornee` set to the part, the part has `CanQuery = true`, and nothing stands in front of it.
 - Fonts lack most symbols: ✕, ✓, ■ and emoji show as empty boxes or in the wrong color. Use words, or build icons from frames.
 - Text of 14 px or more on desktop and 12 px on a phone, and buttons of 44 px or more on a phone. Don't put children sized with Scale inside a parent that uses `AutomaticSize`.
-- Every action needs a key and a touch button: bind the key with an `InputAction`, and call the same function from the button's `Activated`. Show the hint that fits the player: check `UserInputService.PreferredInput`, and never show "Press E" on a phone.
+- Every action needs a key and a touch button: `UI.action` gives both, and `key` on a `UI.button` does it for a HUD button. Show the hint that fits the player: check `UserInputService.PreferredInput`, and never show "Press E" on a phone.
 
 **Feel**
 - Nothing dangerous reaches a player during the first 30 seconds or at the place where they appear.
