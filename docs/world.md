@@ -76,5 +76,7 @@ Move later spawns there too (`core/characters`). Room 1's floor is 1 stud above 
   `color`, `trim`, `material`. A desk must be 4 or wider.
 - Your own piece is a table of blocks; copy a builder. Origin on the floor, front toward -Z.
 - One prompt goes Open, Take, Close. `loot` runs once when placed; give `visual` your own model.
+- A piece tagged `HidingSpot` too keeps E to open and hides with F (`docs/player.md`).
+- A swinging door's prompt belongs in the doorway at chest height (`y` 3 to 4) with `lineOfSight = false`, so it is on screen in first person.
 - `canOpen` and `canTake` return false to refuse (locked, bag full): say why yourself.
 - `handle.setOpen(false)` closes from code. Moving parts are passable while open or stood in.

@@ -223,6 +223,13 @@ function Interact.openable(options: Options): Handle
 		busy = false
 	end)
 
+	-- While someone hides inside (player/hiding), the model stays as it is.
+	local function guard()
+		prompt.Enabled = model:GetAttribute("Occupied") ~= true
+	end
+	model:GetAttributeChangedSignal("Occupied"):Connect(guard)
+	guard()
+
 	model:SetAttribute("Seconds", seconds)
 	model:SetAttribute("Open", false)
 	label()

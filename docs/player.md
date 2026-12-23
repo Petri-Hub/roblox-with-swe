@@ -41,8 +41,10 @@ return {}
 
 ## Hiding
 
+**A model that opens and is also a spot** (a locker with loot): just tag it. E opens, F hides, both prompts show, and it can't be opened while someone is inside.
+
 A spot's front is where its pivot looks: the player steps out there and looks out there. To place things yourself, add Attachments named `Inside` (the player's root), `Outside` and `View`. Give the front a gap to see through.
 
 - `Hiding.enter(player, spot)` returns `false, why` when it can't; `Hiding.leave(player)`; `Hiding.spotOf(player)`.
-- `Hiding.configure`: `prompt`, `holdSeconds`, `maxSeconds` (0 is no limit; a spot's `MaxSeconds` attribute wins), `cooldown`, `canEnter(player, spot) -> (boolean, why?)`, `fieldOfView`, `turn` (degrees to each side), `leave` (the button, F by default).
+- `Hiding.configure`: `prompt`, `holdSeconds`, `key`, `maxSeconds` (0 is no limit; a spot's `MaxSeconds` attribute wins), `cooldown`, `canEnter(player, spot) -> (boolean, why?)`, `fieldOfView`, `turn` (degrees to each side), `leave` (the button, F by default).
 - The character gets `Hidden`; the spot gets `Occupied`. A creature never senses a `Hidden` player.

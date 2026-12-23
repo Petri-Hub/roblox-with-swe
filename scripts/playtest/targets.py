@@ -90,7 +90,10 @@ if #prompts == 0 then
     if disabled then return "Ethe prompt " .. disabled:GetFullName() .. " is disabled" end
     return "Eno ProximityPrompt in " .. name .. ", its descendants or its parent"
 end
+-- E first, so a model that opens and hides is opened; name the other prompt to use it
 table.sort(prompts, function(a, b)
+    local first, second = a.KeyboardKeyCode == Enum.KeyCode.E, b.KeyboardKeyCode == Enum.KeyCode.E
+    if first ~= second then return first end
     return (where(a) - root.Position).Magnitude < (where(b) - root.Position).Magnitude
 end)
 local prompt = prompts[1]
@@ -126,6 +129,8 @@ if #spots == 0 then
     return string.format("Etoo far: the closest free spot is %.0f studs from the prompt, its MaxActivationDistance is %.0f", nearestSpot, reach)
 end
 local winner
+-- in first person the camera is the eyes, so it looks from there or the prompt is off screen
+local eyes = player.CameraMode == Enum.CameraMode.LockFirstPerson
 local began = os.clock()
 for index, spot in spots do
     if os.clock() - began > 15 then break end
@@ -133,7 +138,8 @@ for index, spot in spots do
     character:PivotTo(CFrame.lookAt(spot, look))
     root.AssemblyLinearVelocity = Vector3.zero
     local away = (spot - target).Unit
-    workspace.CurrentCamera.CFrame = CFrame.lookAt(spot + away * 4 + Vector3.new(0, 2.5, 0), target)
+    local from = eyes and spot + Vector3.new(0, 1.5, 0) or spot + away * 4 + Vector3.new(0, 2.5, 0)
+    workspace.CurrentCamera.CFrame = CFrame.lookAt(from, target)
     for _ = 1, index == 1 and 10 or 5 do
         task.wait(0.1)
         if _G.playtestShown[prompt] then
