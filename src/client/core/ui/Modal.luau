@@ -16,7 +16,7 @@ local Sound = require(script.Parent.Sound)
 export type Spec = {
 	gui: Instance,
 	close: () -> (),
-	message: (text: string, color: Color3, seconds: number) -> (),
+	message: (text: string, good: boolean, seconds: number) -> (),
 }
 
 local ACTION = "UIModal"
@@ -36,17 +36,28 @@ local function announce()
 	end
 end
 
--- Tells `watcher` when a screen or window opens or closes.
-function Modal.watch(watcher: (open: boolean) -> ())
+-- Tells `watcher` when a screen or window opens or closes, until `instance` goes.
+function Modal.watch(instance: Instance, watcher: (open: boolean) -> ())
 	table.insert(watchers, watcher)
+	instance.Destroying:Connect(function()
+		local at = table.find(watchers, watcher)
+		if at then
+			table.remove(watchers, at)
+		end
+	end)
 	watcher(current ~= nil)
 end
 
-function Modal.message(text: string, color: Color3, seconds: number): boolean
+-- What is open, if anything.
+function Modal.gui(): Instance?
+	return if current then current.gui else nil
+end
+
+function Modal.message(text: string, good: boolean, seconds: number): boolean
 	if not current then
 		return false
 	end
-	current.message(text, color, seconds)
+	current.message(text, good, seconds)
 	return true
 end
 
@@ -85,7 +96,7 @@ function Modal.open(spec: Spec)
 		current.close()
 	end
 	current = spec
-	Sound.play("open")
+	Sound.play(spec.gui, "open")
 	chat = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Chat)
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) -- it would cover the title
 	ProximityPromptService.Enabled = false
@@ -128,7 +139,7 @@ end
 function Modal.close(spec: Spec)
 	if current == spec then
 		release()
-		Sound.play("close")
+		Sound.play(spec.gui, "close")
 	end
 end
 

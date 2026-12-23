@@ -25,14 +25,18 @@ local function read(camera: Camera): Size
 	return { width = view.X, height = height, top = top, scale = Viewport.scale(height) }
 end
 
--- Calls `apply` now and again whenever the screen changes.
-function Viewport.watch(apply: (size: Size) -> ())
+-- Calls `apply` now and again whenever the screen changes, until `instance` goes.
+function Viewport.watch(instance: Instance, apply: (size: Size) -> ())
 	local camera = Workspace.CurrentCamera :: Camera
 	local function update()
 		apply(read(camera))
 	end
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
-	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(update)
+	local view = camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
+	local bar = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(update)
+	instance.Destroying:Connect(function()
+		view:Disconnect()
+		bar:Disconnect()
+	end)
 	update()
 end
 

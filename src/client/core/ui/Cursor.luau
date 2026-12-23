@@ -1,6 +1,13 @@
 --!strict
 
--- A keyboard and gamepad cursor over the buttons of the open screen or window.
+-- A keyboard and gamepad cursor over the buttons of the open screen or window. The
+-- skin's `focused` look draws it.
+
+export type Control = {
+	focus: (focused: boolean) -> (),
+	press: () -> (),
+	clickable: () -> boolean,
+}
 
 local Cursor = {}
 
@@ -19,13 +26,26 @@ Cursor.directions = {
 	[Enum.KeyCode.DPadRight] = Vector2.new(1, 0),
 }
 
+local controls: { [GuiButton]: Control } = {}
 local selected: GuiButton? = nil
-local ring: Frame? = nil
-local press: ((button: GuiButton) -> ())? = nil
 
--- Button.luau says what pressing does; taking it here avoids a require loop.
-function Cursor.onPress(handler: (button: GuiButton) -> ())
-	press = handler
+function Cursor.add(button: GuiButton, control: Control)
+	controls[button] = control
+end
+
+function Cursor.remove(button: GuiButton)
+	controls[button] = nil
+	if selected == button then
+		selected = nil
+	end
+end
+
+function Cursor.clear()
+	local control = if selected then controls[selected] else nil
+	selected = nil
+	if control then
+		control.focus(false)
+	end
 end
 
 local function shown(object: Instance, gui: Instance): boolean
@@ -43,32 +63,17 @@ local function centre(button: GuiButton): Vector2
 	return button.AbsolutePosition + button.AbsoluteSize / 2
 end
 
-local function choose(button: GuiButton)
-	Cursor.clear()
-	selected = button
-	local overlay = Instance.new("Frame")
-	overlay.Name = "Cursor"
-	overlay.BackgroundColor3 = Color3.new(1, 1, 1)
-	overlay.BackgroundTransparency = 0.88
-	overlay.BorderSizePixel = 0
-	overlay.Size = UDim2.fromScale(1, 1)
-	-- Cover the padding too, or only the words light up.
-	local pad = button:FindFirstChildOfClass("UIPadding")
-	if pad then
-		overlay.Position = UDim2.fromOffset(-pad.PaddingLeft.Offset, -pad.PaddingTop.Offset)
-		overlay.Size = UDim2.new(
-			1,
-			pad.PaddingLeft.Offset + pad.PaddingRight.Offset,
-			1,
-			pad.PaddingTop.Offset + pad.PaddingBottom.Offset
-		)
+local function usable(within: Instance, gui: Instance): { GuiButton }
+	local found: { GuiButton } = {}
+	for _, object in within:GetDescendants() do
+		if object:IsA("GuiButton") and controls[object] and controls[object].clickable() and shown(object, gui) then
+			table.insert(found, object)
+		end
 	end
-	overlay.ZIndex = 10
-	overlay.Parent = button
-	ring = overlay
+	return found
 end
 
--- The nearest button that way; the first one when none is selected.
+-- The nearest button that way; the first one of the body when none is selected.
 function Cursor.move(gui: Instance, key: Enum.KeyCode)
 	local direction = Cursor.directions[key]
 	if not direction then
@@ -76,37 +81,33 @@ function Cursor.move(gui: Instance, key: Enum.KeyCode)
 	end
 	local from = if selected and shown(selected, gui) then selected else nil
 	local best: GuiButton? = nil
-	local score = math.huge
-	for _, object in gui:GetDescendants() do
-		if object:IsA("GuiButton") and shown(object, gui) then
-			if not from then
-				best = best or object
-			else
-				local offset = centre(object) - centre(from)
-				local along = offset:Dot(direction)
-				local across = math.abs(offset.X * direction.Y - offset.Y * direction.X)
-				if along > 4 and along + across * 2.5 < score then
-					best, score = object, along + across * 2.5
-				end
+	if not from then
+		local body = gui:FindFirstChild("Body", true)
+		best = if body then usable(body, gui)[1] else nil
+		best = best or usable(gui, gui)[1]
+	else
+		local score = math.huge
+		for _, object in usable(gui, gui) do
+			local offset = centre(object) - centre(from)
+			local along = offset:Dot(direction)
+			local across = math.abs(offset.X * direction.Y - offset.Y * direction.X)
+			if along > 4 and along + across * 2.5 < score then
+				best, score = object, along + across * 2.5
 			end
 		end
 	end
 	if best then
-		choose(best)
+		Cursor.clear()
+		selected = best
+		controls[best].focus(true)
 	end
 end
 
 function Cursor.press()
-	if selected and selected.Parent and press then
-		press(selected)
+	local control = if selected then controls[selected] else nil
+	if control then
+		control.press()
 	end
-end
-
-function Cursor.clear()
-	if ring then
-		ring:Destroy()
-	end
-	ring, selected = nil, nil
 end
 
 return Cursor

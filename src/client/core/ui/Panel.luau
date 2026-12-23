@@ -7,92 +7,143 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Base = require(script.Parent.Base)
+local Box = require(script.Parent.Box)
 local Button = require(script.Parent.Button)
-local Theme = require(ReplicatedStorage.Shared.core.ui.Theme)
+local Piece = require(script.Parent.Piece)
+local Skin = require(script.Parent.Skin)
+local States = require(ReplicatedStorage.Shared.core.ui.States)
 
 export type Panel = {
 	root: Frame,
 	body: Frame,
 	watchHeight: (apply: (height: number?) -> ()) -> (), -- nil when the body wants all the room
-	setTitle: (title: string) -> (),
+	set: (props: any) -> (), -- title, hint, header and look
 	setOpen: (open: boolean) -> (), -- the close button shows only while open
-	message: (text: string, color: Color3, seconds: number) -> (),
+	message: (text: string, good: boolean, seconds: number) -> (),
 }
 
-local HEADER = Theme.touch + 10
 local FOOTER = 30
+local CLOSE = 124
 
-return function(parent: Instance, title: string, hint: string, onClose: () -> ()): Panel
-	local root = Base.frame(parent, "Panel", Theme.background)
+-- `props` is the screen's or window's own options.
+return function(parent: Instance, props: any, onClose: () -> ()): Panel
+	local root = Base.frame(parent, "Panel")
 	root.Size = UDim2.fromScale(1, 1)
-	Base.stack(root, Enum.FillDirection.Vertical, 0)
+	local box = Box.new(root, { content = false })
 
-	local header = Base.frame(root, "Header", Theme.panel)
-	header.Size = UDim2.new(1, 0, 0, HEADER)
-	local mark = Base.frame(header, "Mark", Theme.accent)
-	mark.Position = UDim2.new(0, Theme.pad, 0.5, -13)
-	mark.Size = UDim2.fromOffset(4, 26)
-	local heading = Instance.new("TextLabel")
-	heading.Name = "Title"
-	heading.BackgroundTransparency = 1
-	heading.Position = UDim2.fromOffset(Theme.pad + 14, 0)
-	heading.Size = UDim2.new(1, -(Theme.pad + 140), 1, 0)
-	heading.Font = Theme.heading
-	heading.TextSize = Theme.title
-	heading.TextColor3 = Theme.text
+	local header = Base.frame(root, "Header")
+	header.ZIndex = 2
+	local headerBox = Box.new(header, { content = false })
+	local heading = Base.label(header, "Title")
+	heading.ZIndex = 2
 	heading.TextXAlignment = Enum.TextXAlignment.Left
 	heading.TextTruncate = Enum.TextTruncate.AtEnd
-	heading.Text = string.upper(title)
-	heading.Parent = header
+	local extra = Piece.beside(header, "Extra", 1)
+	extra.frame.ZIndex = 2
+	extra.frame.AnchorPoint = Vector2.new(1, 0.5)
+	extra.frame.Position = UDim2.new(1, -(CLOSE + 12), 0.5, 0)
 
-	local close = Button.new({ parent = header, text = "Close", name = "Close", icon = "cross", onActivate = onClose })
+	local close = Button({ parent = header, text = "Close", name = "Close", icon = "cross", onClick = onClose })
 	close.instance.AnchorPoint = Vector2.new(1, 0.5)
 	close.instance.Position = UDim2.new(1, -5, 0.5, 0)
-	close.instance.Size = UDim2.fromOffset(100, Theme.touch)
-	close.instance.TextSize = Theme.small
+	close.instance.ZIndex = 2
 	close.instance.Modal = true -- frees a locked mouse
 
 	local body = Base.frame(root, "Body")
-	body.Size = UDim2.fromScale(1, 0)
-	Base.fill(body)
-	Base.pad(body, Theme.pad, Theme.gap + 2)
-	local layout = Base.stack(body, Enum.FillDirection.Vertical, Theme.gap)
+	body.ZIndex = 2
 
-	local footer = Instance.new("TextLabel")
-	footer.Name = "Footer"
-	footer.BorderSizePixel = 0
+	local footer = Base.label(root, "Footer")
+	footer.ZIndex = 2
+	footer.AnchorPoint = Vector2.new(0, 1)
+	footer.Position = UDim2.fromScale(0, 1)
 	footer.Size = UDim2.new(1, 0, 0, FOOTER)
-	footer.Font = Theme.body
-	footer.TextSize = Theme.small
 	footer.TextTruncate = Enum.TextTruncate.AtEnd
-	Base.pad(footer, Theme.pad, 0)
-	Base.place(footer, root)
 
-	local answered = 0
 	local isOpen = false
+	local answer: { text: string, good: boolean }? = nil
+	local answered = 0
 
-	local function rest()
-		footer.TextColor3 = Theme.muted
+	local function foot()
+		local skin = Skin.of(root)
+		local t = skin.tokens
+		local look = Box.look(skin, { "footer" })
 		local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-		footer.BackgroundColor3 = Theme.panel
-		footer.Font = Theme.body
-		footer.TextSize = Theme.small
-		footer.Text = if not isOpen
+		local hint: string = props.hint or ""
+		local text = if not isOpen
 			then hint
 			elseif keyboard and hint == "" then "Q closes"
 			elseif keyboard then `{hint}   ·   Q closes`
 			else hint
+		if answer then
+			-- A tinted line in larger type, so an answer isn't mistaken for the hint.
+			local color = if answer.good then t.good else t.bad
+			text = answer.text
+			look.text = color
+			look.fill = (look.fill or t.panel):Lerp(color, 0.2)
+			look.font = t.strong
+			look.textSize = t.normal
+		end
+		Box.flat(footer, look)
+		Base.pad(footer, t.pad, 0)
+		footer.Text = if look.uppercase then string.upper(text) else text
+	end
+
+	local function title()
+		local skin = Skin.of(root)
+		local t = skin.tokens
+		local look = Box.look(skin, { "header" })
+		local scale = parent:FindFirstChildOfClass("UIScale")
+		local taken = 0
+		if extra.frame.Visible then
+			taken = extra.frame.AbsoluteSize.X / (if scale then scale.Scale else 1) + 8
+		end
+		heading.Position = UDim2.fromOffset(t.pad + 14, 0)
+		heading.Size = UDim2.new(1, -(t.pad + 14 + CLOSE + 12 + taken), 1, 0)
+		heading.FontFace = look.font or t.heading
+		heading.TextSize = look.textSize or t.title
+		heading.TextColor3 = look.text or t.text
+		heading.Text = if look.uppercase then string.upper(props.title) else props.title
+	end
+	extra.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(title)
+
+	local function headerHeight(): number
+		return Skin.of(root).tokens.touch + 10
+	end
+
+	local layout = Base.stack(body, Enum.FillDirection.Vertical, 8)
+	local measure: () -> () = function() end
+
+	local function draw()
+		local skin = Skin.of(root)
+		local t = skin.tokens
+		box.apply(skin, Box.style(skin, { "panel" }, props.look))
+		box.paint(States.rest)
+		headerBox.apply(skin, Box.style(skin, { "header" }))
+		headerBox.paint(States.rest)
+		header.Size = UDim2.new(1, 0, 0, headerHeight())
+		body.Position = UDim2.fromOffset(0, headerHeight())
+		body.Size = UDim2.new(1, 0, 1, -(headerHeight() + FOOTER))
+		Base.pad(body, t.pad, t.gap + 2)
+		layout.Padding = UDim.new(0, t.gap)
+		extra.set(props.header)
+		close.set({ size = UDim2.fromOffset(CLOSE, t.touch), look = { textSize = t.small } })
+		title()
+		foot()
+		measure()
 	end
 
 	local function setOpen(open: boolean)
 		isOpen = open
+		answer = nil
 		answered += 1
-		close.instance.Visible = open
-		rest()
+		close.set({ visible = open })
+		foot()
 	end
+
+	Skin.watch(root, draw)
 	setOpen(false)
-	local device = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(rest)
-	root.Destroying:Connect(function()
+	local device = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(foot)
+	Base.onDestroy(root, function()
 		device:Disconnect()
 	end)
 
@@ -100,7 +151,7 @@ return function(parent: Instance, title: string, hint: string, onClose: () -> ()
 		root = root,
 		body = body,
 		watchHeight = function(apply: (height: number?) -> ())
-			local function measure()
+			measure = function()
 				for _, child in body:GetChildren() do
 					if child:FindFirstChildOfClass("UIFlexItem") then
 						apply(nil)
@@ -109,27 +160,30 @@ return function(parent: Instance, title: string, hint: string, onClose: () -> ()
 				end
 				local holder = root.Parent and root.Parent:FindFirstChildOfClass("UIScale")
 				local scale = if holder then holder.Scale else 1
-				apply(HEADER + FOOTER + 2 * (Theme.gap + 2) + layout.AbsoluteContentSize.Y / scale)
+				local t = Skin.of(root).tokens
+				apply(headerHeight() + FOOTER + 2 * (t.gap + 2) + layout.AbsoluteContentSize.Y / scale)
 			end
 			layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(measure)
 			measure()
 		end,
-		setTitle = function(text: string)
-			heading.Text = string.upper(text)
+		set = function(change: any)
+			if change.look ~= nil then
+				draw()
+			else
+				title()
+				foot()
+			end
 		end,
 		setOpen = setOpen,
-		message = function(text: string, color: Color3, seconds: number)
+		message = function(text: string, good: boolean, seconds: number)
 			answered += 1
 			local mine = answered
-			footer.Text = text
-			footer.TextColor3 = color
-			-- A tinted line in larger type, so an answer isn't mistaken for the hint.
-			footer.BackgroundColor3 = Theme.panel:Lerp(color, 0.2)
-			footer.Font = Theme.strong
-			footer.TextSize = Theme.normal
+			answer = { text = text, good = good }
+			foot()
 			task.delay(seconds, function()
 				if mine == answered then
-					rest()
+					answer = nil
+					foot()
 				end
 			end)
 		end,

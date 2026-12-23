@@ -6,12 +6,10 @@
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local UI = require(script.Parent.ui)
 local Stations = require(script.Stations)
-local Theme = require(ReplicatedStorage.Shared.core.ui.Theme)
 
 local player = Players.LocalPlayer
 
@@ -58,16 +56,16 @@ local function room(): Part
 end
 
 local function hud()
-	local objective = UI.hud({ slot = "top" })
-	UI.text({ parent = objective.body, text = "OBJECTIVE", style = "heading" })
+	local objective = UI.hud({ place = "top" })
+	UI.text({ parent = objective.body, text = "OBJECTIVE", kind = "heading" })
 	UI.text({ parent = objective.body, text = "Restore the lift" })
 
-	local carried = UI.hud({ slot = "topRight" })
+	local carried = UI.hud({ place = "topRight" })
 	UI.bar({ parent = carried.body, label = "Backpack", icon = "backpack", value = 0.7, text = "7 / 10" })
 	UI.bar({ parent = carried.body, label = "Battery", icon = "battery", value = 0.35, text = "35%" })
 
-	local vitals = UI.hud({ slot = "bottom" })
-	UI.bar({ parent = vitals.body, label = "Health", icon = "heart", value = 0.8, color = Theme.bad })
+	local vitals = UI.hud({ place = "bottom" })
+	UI.bar({ parent = vitals.body, label = "Health", icon = "heart", value = 0.8, color = Color3.fromRGB(226, 104, 88) })
 	UI.bar({ parent = vitals.body, label = "Stamina", icon = "stamina", value = 0.55 })
 end
 
