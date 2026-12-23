@@ -178,13 +178,17 @@ class Runner:
         if "expression" in args:
             return self._click_point(step, args["expression"])
         end = time.monotonic() + 5
-        while (found := self.session.lua("Client", luau.find_gui(args["path"]))) != "ok":
+        while not (found := self.session.lua("Client", luau.find_gui(args["path"]))).startswith("ok"):
             if time.monotonic() > end:
                 raise StepFailed(f"can't click {step.text}: {clean(found)}")
             time.sleep(0.2)
-        path = ".".join(["LocalPlayer", "PlayerGui", *args["path"]])
-        self._input("user_mouse_input",
-                    [{"action": "mouseButtonClick", "mouse_button": "left", "instance_path": path}])
+        x, y = (int(n) for n in found.split()[1:])
+        self.session.lua("Client", luau.aim(x, y))
+        try:
+            self._input("user_mouse_input", [{"action": "mouseButtonClick", "mouse_button": "left",
+                                              "instance_path": "LocalPlayer.PlayerGui.PlaytestAim.Point"}])
+        finally:
+            self.session.lua("Client", luau.AIMED)
 
     def _click_point(self, step, expression):
         found = self.session.lua("Client", targets.point_on(expression))

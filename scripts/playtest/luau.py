@@ -123,7 +123,8 @@ return tostring(((c:GetPivot().Position - Vector3.new({_vector(point)})) * Vecto
 
 
 def find_gui(path):
-    """"ok" when the GUI object is there and visible, otherwise what is wrong with it."""
+    """"ok X Y", the viewport point to click, when the GUI object is there and visible; otherwise
+    what is wrong with it. On a SurfaceGui the point is projected from the part it is drawn on."""
     names = ", ".join(lua_string(n) for n in path)
     return f"""local at = game:GetService("Players").LocalPlayer.PlayerGui
 local seen = "PlayerGui"
@@ -140,6 +141,54 @@ for _, name in {{ {names} }} do
     end
 end
 if not at:IsA("GuiObject") then return seen .. " is a " .. at.ClassName .. ", not something to click" end
+local gui = at:FindFirstAncestorOfClass("SurfaceGui")
+if not gui then
+    local at2 = at.AbsolutePosition + at.AbsoluteSize / 2 + game:GetService("GuiService"):GetGuiInset()
+    return string.format("ok %d %d", at2.X, at2.Y)
+end
+local part = gui.Adornee or gui.Parent
+local normal = part.CFrame:VectorToWorldSpace(Vector3.FromNormalId(gui.Face))
+local up = part.CFrame.UpVector
+if gui.Face == Enum.NormalId.Top or gui.Face == Enum.NormalId.Bottom then
+    up = part.CFrame.LookVector * (gui.Face == Enum.NormalId.Top and 1 or -1)
+end
+local right = up:Cross(normal)
+local function extent(axis)
+    local o = part.CFrame:VectorToObjectSpace(axis):Abs()
+    return o.X * part.Size.X + o.Y * part.Size.Y + o.Z * part.Size.Z
+end
+local middle = (at.AbsolutePosition + at.AbsoluteSize / 2) / gui.AbsoluteSize
+local point = part.Position + normal * extent(normal) / 2 + right * (middle.X - 0.5) * extent(right)
+    + up * (0.5 - middle.Y) * extent(up)
+local seenAt, visible = workspace.CurrentCamera:WorldToViewportPoint(point)
+if not visible then return seen .. " is off screen" end
+return string.format("ok %d %d", seenAt.X, seenAt.Y) """
+
+
+def aim(x, y):
+    """Marks where to click so Studio lands on viewport point x y. A simulated phone shifts every
+    click back by its device insets, so the mark is moved forward by them. A click on an inactive
+    frame reaches what is behind it."""
+    return f"""local gui = Instance.new("ScreenGui")
+gui.Name = "PlaytestAim"
+gui.ScreenInsets = Enum.ScreenInsets.None
+gui.DisplayOrder = 1000
+local point = Instance.new("Frame")
+point.Name = "Point"
+point.AnchorPoint = Vector2.new(0.5, 0.5)
+point.BackgroundTransparency = 1
+point.Size = UDim2.fromOffset(2, 2)
+point.Parent = gui
+gui.Parent = game:GetService("Players").LocalPlayer.PlayerGui
+task.wait(0.1)
+local device = -gui.AbsolutePosition - game:GetService("GuiService"):GetGuiInset()
+point.Position = UDim2.fromOffset({x} + 2 * device.X, {y} + 2 * device.Y)
+task.wait(0.1)
+return "ok" """
+
+
+AIMED = """
+game:GetService("Players").LocalPlayer.PlayerGui.PlaytestAim:Destroy()
 return "ok" """
 
 
