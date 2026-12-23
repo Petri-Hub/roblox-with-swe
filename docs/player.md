@@ -33,7 +33,7 @@ return {}
 | `stamina = { max?, drain?, recover?, recoverDelay?, resume? }` | 100, 18 and 13 per second, 1 s, 25 |
 | `sprint`, `crouch` | `true`; `false` turns one off |
 | `stepSeconds` | 0.4 |
-| `buttons = { sprint?, crouch? }`, each `{ label?, icon?, key?, pad?, color?, at? }` | Shift and C; `at` is pixels from the bottom right |
+| `buttons = { sprint?, crouch? }`, each `{ label?, icon?, key?, pad?, color?, at?, keyboard? }` | Shift and C; `at` is pixels from the bottom right. Round buttons on touch; a key hint otherwise (`keyboard = "button"` or `"none"`) |
 
 - Read on the character: `Stamina`, `MaxStamina`, `Exhausted`, `Sprinting`, `Crouching`, `Gait` (`"still"`, `"walk"`, `"sprint"`, `"crouch"`), `CanSprint`, `CanCrouch`.
 - `Stance.setEnabled(player, "sprint", false)` turns an ability off until they die. `Stance.onChange(f(player, gait))` reports every change.
@@ -41,8 +41,10 @@ return {}
 
 ## Hiding
 
+**A model that opens and is also a spot** (a locker with loot): just tag it. E opens, F hides, both prompts show, and it can't be opened while someone is inside.
+
 A spot's front is where its pivot looks: the player steps out there and looks out there. To place things yourself, add Attachments named `Inside` (the player's root), `Outside` and `View`. Give the front a gap to see through.
 
 - `Hiding.enter(player, spot)` returns `false, why` when it can't; `Hiding.leave(player)`; `Hiding.spotOf(player)`.
-- `Hiding.configure`: `prompt`, `holdSeconds`, `maxSeconds` (0 is no limit; a spot's `MaxSeconds` attribute wins), `cooldown`, `canEnter(player, spot) -> (boolean, why?)`, `fieldOfView`, `turn` (degrees to each side), `leave` (the button, F by default).
+- `Hiding.configure`: `prompt`, `holdSeconds`, `key`, `maxSeconds` (0 is no limit; a spot's `MaxSeconds` attribute wins), `cooldown`, `canEnter(player, spot) -> (boolean, why?)`, `fieldOfView`, `turn` (degrees to each side), `leave` (the button, F by default).
 - The character gets `Hidden`; the spot gets `Occupied`. A creature never senses a `Hidden` player.

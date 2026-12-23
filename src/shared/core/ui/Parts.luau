@@ -22,6 +22,9 @@ export type ButtonProps = {
 	kind: Kind?,
 	icon: Maybe<Icon>,
 	disabled: Maybe<string>, -- why it can't be done now; shown on the button
+	-- presses it too, and is shown beside the text to keyboard players. For a HUD
+	-- button: in first person the mouse is locked and can't click it
+	key: Enum.KeyCode?,
 	selected: boolean?,
 	sound: Maybe<string>, -- instead of the skin's click
 	before: Piece,

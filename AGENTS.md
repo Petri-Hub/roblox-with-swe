@@ -48,7 +48,7 @@ make finish           # once, before you say it is done: also formatting, a buil
 make test-on-system   # Jest in Studio on Linux; it opens a Studio window
 ```
 
-`make test` suits rules and calculations in `src/shared`, not anything that needs the engine. It fails with the reason on what it cannot do (instances at runtime, `task`, `Random:NextUnitVector`); run those in Jest. `Vector3` keys a table by identity there, not by value.
+`make test` suits rules and calculations in `src/shared`, not anything that needs the engine. It fails with the reason on what it cannot do (instances at runtime, `task`, `Random:NextUnitVector`); run those in Jest. `Vector3` keys a table by identity there, not by value. A test that takes 3 s fails: expect once after a loop, not inside it.
 
 Every file is type checked in strict mode, set in `.luaurc`. Give functions typed parameters and results, and don't silence an error with `any` or `--!nocheck`.
 
@@ -62,7 +62,7 @@ Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gam
 |---|---|
 | `server CODE`, `client CODE` | Runs Luau; `player`, `character` defined; reports returns |
 | `expect server\|client EXPR [within 20]` | Retries until truthy (5 s default) |
-| `use TARGET` | Stands by its ProximityPrompt and holds its key; says why if it can't |
+| `use TARGET` | Stands by its ProximityPrompt and holds its key (the E one first); says why if it can't |
 | `walk TARGET`, `teleport TARGET` | `x y z`, an instance, `tag:Exit` or `tag:Station[Kind=Stash]` |
 | `key E [for 2]`, `click Gui.Path.Button`, `hover Gui.Path`, `click client EXPR` | Input |
 | `hold C\|LeftControl until client EXPR`, `release` | Keeps down whichever key works |
@@ -99,12 +99,12 @@ If players share anything, play with two: add `2` to act for the second (`client
 - Buttons on an object in the world work only when the `SurfaceGui` is inside `PlayerGui` with its `Adornee` set to the part, the part has `CanQuery = true`, and nothing stands in front of it.
 - Fonts lack most symbols: ✕, ✓, ■ and emoji show as empty boxes or in the wrong color. Use words, or build icons from frames.
 - Text of 14 px or more on desktop and 12 px on a phone, and buttons of 44 px or more on a phone. Don't put children sized with Scale inside a parent that uses `AutomaticSize`.
-- Every action needs a key and a touch button: bind the key with an `InputAction`, and call the same function from the button's `Activated`. Show the hint that fits the player: check `UserInputService.PreferredInput`, and never show "Press E" on a phone.
+- Every action needs a key and a touch button: `UI.action` gives both, and `key` on a `UI.button` does it for a HUD button. Show the hint that fits the player: check `UserInputService.PreferredInput`, and never show "Press E" on a phone.
 
 **Feel**
 - Nothing dangerous reaches a player during the first 30 seconds or at the place where they appear.
-- Every action answers at once with a sound and a movement. `docs/sounds.md` has IDs that work; made-up ones are silent.
-- Say why something can't be done, next to the button.
+- Every action answers at once with a sound and a movement (`core/sound`). `docs/sounds.md` has IDs that work; made-up ones are silent.
+- Say why something can't be done, next to the button (`core/notice` from the server).
 
 **Your knowledge of Roblox is probably old.** `make typecheck` catches members that don't exist, such as `GetBoundingBox` on a MeshPart or `Fire` on a ProximityPrompt, so run it before you play. Don't work around such an error with `any` or `pcall`: look the name up. Prefer the new way:
 
@@ -124,6 +124,8 @@ Keep this table current when a feature is added, or when what it owns, exposes o
 | Feature | Owns | Exposes (server `init.luau`) | Listens to |
 |---|---|---|---|
 | `core/characters` | The list of live characters and their cleanup | `observe(callback)` | Player and character events |
+| `core/notice` | Messages from the server to a player's screen | `send`, `all` | None |
+| `core/sound` | Sounds heard once at a place | `at` | None |
 | `core/ui` | The interface parts: screens, windows, HUD and toasts (client only, `docs/ui.md`); `core/gallery` shows them when `workspace.UIGallery` is set | None | None |
 | `core/look` | The game's skin: colors, fonts, sizes and sounds (client only, edit it freely) | None | None |
 | `player/stance` | Speed, stamina and crouching, once `start` is called (`docs/player.md`) | `start`, `onChange`, `onStep`, `setEnabled` | `core/characters` |

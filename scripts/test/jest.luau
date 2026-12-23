@@ -3,6 +3,10 @@ local matching = require("./expect")
 local stop = require("./stop")
 
 type Failure = { name: string?, lines: { string }, at: string? }
+type Timing = { name: string, seconds: number }
+
+-- Roblox's cloud stops a test after 5 s, and this computer can be the faster one.
+local TOO_SLOW = 3
 type Block = {
 	name: string?,
 	children: { any },
@@ -181,10 +185,28 @@ local function newFile()
 		end,
 	})
 
-	-- Runs what `load` collects. Returns how many tests passed and every failure.
-	local function run(load: () -> ()): (number, { Failure })
+	-- Runs what `load` collects. Returns how many tests passed, every failure and the slowest test.
+	local function run(load: () -> ()): (number, { Failure }, Timing?)
 		local passed = 0
 		local failures: { Failure } = {}
+		local slowest: Timing? = nil
+
+		-- Keeps the slowest, and returns why a test that took this long must fail.
+		local function timed(name: string, began: number): Failure?
+			local seconds = os.clock() - began
+			if not slowest or seconds > slowest.seconds then
+				slowest = { name = name, seconds = seconds }
+			end
+			if seconds < TOO_SLOW then
+				return nil
+			end
+			return {
+				lines = {
+					string.format("took %.1f s, and Roblox's cloud stops a test after 5 s", seconds),
+					"usually an expect inside a loop: collect in the loop, then expect once",
+				},
+			}
+		end
 
 		local function report(failure: Failure?, name: string)
 			if failure then
@@ -211,7 +233,11 @@ local function newFile()
 			local blocks = table.clone(ancestors)
 			table.insert(blocks, block)
 			for _, hook in block.beforeAll do
+				local began = os.clock()
 				broken = broken or protect(hook)
+				local name = table.clone(path)
+				table.insert(name, "beforeAll")
+				broken = broken or timed(table.concat(name, " > "), began)
 			end
 
 			for _, child in block.children do
@@ -223,6 +249,7 @@ local function newFile()
 				end
 				local failure = broken and table.clone(broken)
 				if not failure then
+					local began = os.clock()
 					for _, outer in blocks do
 						for _, hook in outer.beforeEach do
 							failure = failure or protect(hook)
@@ -235,6 +262,8 @@ local function newFile()
 							failure = failure or late
 						end
 					end
+					local slow = timed(table.concat(names, " > "), began)
+					failure = failure or slow
 				end
 				if failure then
 					report(failure, table.concat(names, " > "))
@@ -251,7 +280,7 @@ local function newFile()
 		end
 
 		runBlock(root, {}, {}, nil)
-		return passed, failures
+		return passed, failures, slowest
 	end
 
 	return { globals = globals, run = run }

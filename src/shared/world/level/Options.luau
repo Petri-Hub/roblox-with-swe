@@ -10,6 +10,7 @@ export type Options = {
 	loops: number?, -- extra ways round, as a share of the rooms, 0.25
 	deadEnds: number?, -- blind corridors, as a share of the rooms, 0.2
 	pillars: number?, -- 0 to 1: how often a large room has pillars, 0.6
+	longHall: number?, -- studs: one blind corridor this long, straight into nothing, 0 for none
 	themes: { string }?, -- names handed to your drawing functions, { "default" }
 	height: number?, -- floor to ceiling, 14
 	corridorWidth: number?, -- 8
@@ -27,6 +28,7 @@ export type Settings = {
 	loops: number,
 	deadEnds: number,
 	pillars: number,
+	longHall: number,
 	themes: { string },
 	height: number,
 	corridorWidth: number,
@@ -47,6 +49,7 @@ function Options.fill(options: Options): Settings
 		loops = options.loops or 0.25,
 		deadEnds = options.deadEnds or 0.2,
 		pillars = options.pillars or 0.6,
+		longHall = options.longHall or 0,
 		themes = options.themes or { "default" },
 		height = options.height or 14,
 		corridorWidth = options.corridorWidth or 8,

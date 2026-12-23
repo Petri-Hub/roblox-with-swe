@@ -117,6 +117,8 @@ expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Chase" w
 use tag:HidingSpot[Occupied=false]
 expect server character:GetAttribute("Hidden") == true
 wait 1.2
+# no other prompt shows from in there
+expect client game:GetService("ProximityPromptService").Enabled == false
 shot hidden
 audit
 expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Search" within 8
@@ -128,6 +130,7 @@ server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 5
 key F
 expect server character:GetAttribute("Hidden") == false
 wait 0.5
+expect client game:GetService("ProximityPromptService").Enabled == true
 shot out
 audit
 
@@ -156,6 +159,8 @@ expect server character:GetAttribute("Crouching") == false
 server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
 use tag:HidingSpot[Occupied=false]
 expect server character:GetAttribute("Hidden") == true
+# using a prompt left the phone a phone, so no button is labelled with a key
+expect client game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch
 wait 0.8
 shot phone-hidden
 audit

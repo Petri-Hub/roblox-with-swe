@@ -40,19 +40,19 @@
   "scripts/playtest/play.py": "8165fd5f22effc397a20f90cc0496051ae5147deed54caaf1118cf82f880589a",
   "scripts/playtest/report.py": "ab431bba08fbd9118a2e4eb2dc99dc5966e50c58a92d3636d45518b63e1a6d7e",
   "scripts/playtest/session.py": "1e07d22b0e1d6cbf236ebb710d82f3171c02b05c50eadbd7b9040b6192bea7bc",
-  "scripts/playtest/steps.py": "073556a8f4a7abececf06b856e0a2833b586dd2847442e88d4f123290d27dde5",
+  "scripts/playtest/steps.py": "daea4d0538b64c6daae0c7bfc4e2e7ee77e83d9d0973b0cd9e4d4916990ec316",
   "scripts/playtest/studio.py": "e6c311aa6b3cc426b94f8e2b5accee713e8fbd569d567189baf21a75feb6fcaa",
-  "scripts/playtest/targets.py": "4e2db3c413c2889f07ebae04e54ee7b1f722243f4d4329c8ca20d40eaed24975",
+  "scripts/playtest/targets.py": "71796c14ed9874e2760d75f7ed6fb4d4246644d877ff7dcc7f45533d8f59ca2a",
   "scripts/playtest/team.py": "d665d061446156a13e94a15c21d2f39f54ceda729aba5020949bd81749b6094f",
-  "scripts/playtest/test_playtest.py": "88de95803466d36659971344915d12fa73dc6b145eccae9158ebcb1bdd55d57f",
+  "scripts/playtest/test_playtest.py": "3e876a8c3b62e62068b11f4ca94e5cee4521fe9840c65def135d0456b94dd39c",
   "scripts/test/expect.luau": "9a61623620c0da9fb0f836d7353756c341b2d6b00877cb7e27302aa864641455",
-  "scripts/test/init.luau": "446f1f109420adb6179537d9c166b2e14b1fef73ffee67dd26a238127d73c85b",
-  "scripts/test/jest.luau": "e9bee842dbc6681a0cd9a3a4e29c40286d535b3c6b696a13287637dd89b65673",
+  "scripts/test/init.luau": "a952e03fd48afc82d060c273a83cb4f37d4698fc1317ca2afcf27a658c6cab5c",
+  "scripts/test/jest.luau": "b45807e28ed8f2e209d46fb216352941e6ee56a42f565cf215e57c6032e240cf",
   "scripts/test/random.luau": "1f282e6d029a9efce4152f96de6acc112142d7140571cb6b61d1840ac36a4821",
   "scripts/test/roblox.luau": "475149ec73b2167ba14426dfbe664d770e18f81b542bfc7feeb6af9b309af667",
   "scripts/test/stop.luau": "85bddb03a0bcd364a749a719952f862676361329950b2123dbb92868f216e883",
   "scripts/test/tree.luau": "2489e60f559eb724902b6a7d292a674d11b5139da168d7d123d9157d44c0f7b0",
-  "scripts/test_check.py": "ec8106747040a6efeead129ae148e802b3ae3ade9af43dbffee2bd67732fa58a",
+  "scripts/test_check.py": "891bfe13d977453fe92c35bc1569ea0c1da16ab84e747eb115cd8397e13cf565",
   "src/client/core/gallery/Events.luau": "bd7ea6ad5f0dd1c1fbb743759f20fba77fdb1ad34f2ac1cb77ce95e671616d7a",
   "src/client/core/gallery/Showcase.luau": "c50c7a766dad8317722bd513bb2dcd1c4d2e801bbb9ee7eb1f1a6f14e1cb00cb",
   "src/client/core/gallery/Stations.luau": "2e50d6ee919ce54141abf7163e5c6347f77b9dd9462e8e8f4f179093023433e6",
@@ -60,11 +60,12 @@
   "src/client/core/gallery/skins/Elegant.luau": "c663832ec6362f356a3ae1f7bc18f260f8b41708d96950d6cb8eba3127869c8c",
   "src/client/core/gallery/skins/Pixel.luau": "1ced0eea8f3a71f136ad6ed79cc52d628d74cdc29519e38d05ab6d6bec1b09f1",
   "src/client/core/gallery/skins/Terminal.luau": "aa030a24423602616422b71252c3e7981978c686976e68dfcc3332c97c00f8c9",
-  "src/client/core/ui/Action.luau": "f20744fce9b5f4fdfb57ed08ae58418e347fccbf042cf8556a157bdbb377789e",
+  "src/client/core/notice/init.luau": "cf1cbccb5c81024af694e2b65dfb3f3afb510295a8694fa847b56295922f171e",
+  "src/client/core/ui/Action.luau": "94ced0294c9e8d6401b23d3e29de47b9f4ba21d821ecf8e719e153ee9f9f5f33",
   "src/client/core/ui/Bar.luau": "3738090832f38cab696008925ab96a8bc9b8db3c53cc684d318799f7a0a6093a",
   "src/client/core/ui/Base.luau": "4e3bd5775e24f0f937f9a17cf3b2f365d18d1cf69d3b971abde353a944cceeb3",
   "src/client/core/ui/Box.luau": "db70b62036bb55590fea8556ad4a2f884e37d6a4602160d76cfe57d3772fb5f4",
-  "src/client/core/ui/Button.luau": "099fbb4040ffc1f2693a30401371f30a0f63875f912ff0050ea01a70aa542d93",
+  "src/client/core/ui/Button.luau": "a89906349e82f80c199b7217ef797d1470b396939db2a1dc2a6d5a852da7e7c7",
   "src/client/core/ui/Cursor.luau": "d699b61ae3e54e4d7092ca37642913e41b605ed70b8fccdd250115b1e1f14642",
   "src/client/core/ui/DefaultSkin.luau": "407e6f7bc3a4e5d499ae7000adf06eb06def10ce2b58cf89547f80af9dcf0ffb",
   "src/client/core/ui/Each.luau": "000c4f2a4e02c6453a79a6716de1e90e1b61057cd5df961857c51361d0f37d0a",
@@ -73,10 +74,10 @@
   "src/client/core/ui/Icon.luau": "3dc1877553dfcbc4a69c49e47802036ef4a832fc6482e4adfd7f7b79ec04941b",
   "src/client/core/ui/Icons.luau": "895c843acbc02f3a5fa5f254ef12b77a26c26821b57888883df4534a7f1297c9",
   "src/client/core/ui/List.luau": "8c439d049e0135556d283654167e90a98138ff18355b06f69a907da5e355a34b",
-  "src/client/core/ui/Modal.luau": "42d57edea9c4439513a53d514017bad928bf200a7a58a2143964ce9062702aa2",
+  "src/client/core/ui/Modal.luau": "92741dde71045dee3dd67d3c3c6b5a130f7a6e7be17eebbaf47f52a1e41d8d4c",
   "src/client/core/ui/Panel.luau": "50bfeace648bfe558588e332394f0b59eb48c2db7a23a62e24454a0667540064",
   "src/client/core/ui/Piece.luau": "c35207c35afcdb71a4575e92c4a9c2c10f6c1d3a399b8f1e461850b21158f47f",
-  "src/client/core/ui/Press.luau": "2fc70c195195cf7e3c97f9703548f88cb694653e93c06e9d62640601d6eeeb62",
+  "src/client/core/ui/Press.luau": "fa65a66af935fcb61534ae4398fddd60a86f997e0ed71c2e088d140e273d72cb",
   "src/client/core/ui/Row.luau": "4e4ed77385e6b878af3d30c6b54d2c1fc39a92f65d8ce06e6b8b58a56c880d68",
   "src/client/core/ui/Screen.luau": "f0222ff6be55d676f21ac54d5d4c656f1f81b6098cf4a3cd117da2bcd09feae3",
   "src/client/core/ui/Skin.luau": "81f971aea38271ad1c8902c0d20da4dcb75e84426c3877d287e65513373b981c",
@@ -88,18 +89,19 @@
   "src/client/core/ui/Viewport.luau": "509ab8ad827d5ac3a41a715fbcd98d830a708c9891f3aae46546fc38bb92cc4c",
   "src/client/core/ui/Window.luau": "deb565455c44e916cafeef3dcc0e6c3940250626a89ff818a30efe3432848afa",
   "src/client/core/ui/Wrap.luau": "b070ef2eade525e7a40ef856fe1983ff1302b59747b117013ad1b3f09cb1b274",
-  "src/client/core/ui/init.luau": "d365ab2a644d077b2690e109af8e42e526324e003947fe2876ebbb4d8b057fb5",
-  "src/client/player/hiding/init.luau": "e14a2b7a606c3e5ce7b5b36e7848d46edbb126b81bee5bd647ecadf1947bea4e",
+  "src/client/core/ui/init.luau": "ff6230bdf386b3fbc8e4aabf2331841089fef5901ff7df749f0b49788f120c4c",
+  "src/client/player/hiding/init.luau": "2f9d2bac5687fbd6b27743f6a2736aaf73e07a05a7b436ec8feeebb5e634772a",
   "src/client/player/stance/Controls.luau": "38d0db30dba7cadd6b9f7000e463953cbef819a99244689140ce625f7f18ecfd",
   "src/client/player/stance/Pose.luau": "db695a6e3ac2df1aff89c944d708d3f73eed2ad2e5db374b1a6804a990aecc37",
   "src/client/player/stance/init.luau": "2623626c910303a13c3dac530f1a590cb78ba2fc7efca919bab5950552b09773",
   "src/client/world/creature/Look.luau": "24cd066c5f5a27c9de31c0f5bb18c94f8465387424785bc95189c03d0222f402",
   "src/client/world/creature/init.luau": "231b464ba0c7041a19c82ef153793d6754ae9d63da472f9a97b073c24f4879c5",
-  "src/client/world/gallery/init.luau": "9d26e2c9b1a3b1072e1caa2bdb79ab6cb523e08af64696b59a0b659edc60f955",
   "src/client/world/interact/init.luau": "b4182a2b6e46c000509536aaaeb1ec934cb820efc6d88b3cd4dd7b6fb48cea30",
   "src/server/core/characters/init.luau": "4e6d6e84bf7242e0b82e8896afde0e2144ebdb56c534bd410db7a4e0dd486c91",
+  "src/server/core/notice/init.luau": "82034be98f0591f6f33531505fc2196911b6bde2327c76b762c5ef72ef98d0de",
+  "src/server/core/sound/init.luau": "d9934b8470274a92da3585df6ab000deb6af117c23d562f374b5fc4e71cc61c2",
   "src/server/player/hiding/Spot.luau": "1042209b385c113590ec6ab4490ff42593392a012faaaa12674d9eb1772e2a0e",
-  "src/server/player/hiding/init.luau": "63e5ce46e0ff1a277d79d35cf31b69c03deac956521c96954c35c4e4ac8993fb",
+  "src/server/player/hiding/init.luau": "b61abe1b37ae747df16bf379345179d6f041d50082247be32ce57a3a64180b13",
   "src/server/player/stance/Controls.luau": "739cf10169845b614784d14da574bb3b271b01c56caab8163e8816a15ff07a21",
   "src/server/player/stance/init.luau": "5f6ef09699af81a69019026d08285c5c0d4134fc50922c905b73d8b9f4f69e68",
   "src/server/world/containers/init.luau": "56bea4aa208956ecedf13804e65864939436dfea3fde548d7177efa558d60a71",
@@ -107,24 +109,24 @@
   "src/server/world/creature/Routes.luau": "fa187965941d93e5ab3f49395b00606e313a475b08b01b4b307fd8116ba027dc",
   "src/server/world/creature/Unit.luau": "b9d54433a593b528e3c84e01a7f5502e8c8d32594a4623568ecf0a016bbd724b",
   "src/server/world/creature/Walker.luau": "8837bd1c48b3ef4c4c187bd667f481155c8b9ac468b18ce71cccb30cc72c432d",
-  "src/server/world/creature/init.luau": "c903a5cfaeb6361b53368dbb7ba7eac069b7f91aa94f70f9aa434c292ffeebf7",
-  "src/server/world/gallery/init.luau": "adcf7a83a5e635e75628c675bf02ab3394bf23f923783a8e0b8d3c962df16111",
-  "src/server/world/interact/init.luau": "b7ea8565d80b6ce33768fabde9d7631da359ecf88972d9635a0a71e5100cb073",
+  "src/server/world/creature/init.luau": "eaf9f583c09c06bda418fb7805faca17bd8c7009b58233340be3223d155c4df0",
+  "src/server/world/gallery/init.luau": "af43f74b976d197bbc7236c3d88ea0c1782c63bfc677ab70adfad36e512e66d5",
+  "src/server/world/interact/init.luau": "a1a32008b5695247b25099ea4e8fab74e6b85500ef669a0f0f370fa8cd995ae6",
   "src/server/world/level/Plain.luau": "906f8a0eba8fa188f2b53d8a5fe514657cb3caf131773eb4f038e8e056b4bf13",
   "src/server/world/level/Style.luau": "3237b054722a081b0c82f998b50f4819c79d18b9162b73a17320c4fa085beb8f",
   "src/server/world/level/init.luau": "08b0ab353d05c6262b16b05df1a3d551de11a53fea20694a76f48b7d035ad185",
   "src/server/world/stealthgallery/Rooms.luau": "19320f5c634dd31c94b0e72d3bff81032520fea41adf3f98fd4cb59512b37bc9",
   "src/server/world/stealthgallery/init.luau": "3f2334a22a57a3458c9313259ee9eb0f19732bf897ed6d35e18e17c41654e202",
   "src/shared/core/characters/Cleanup.luau": "290fd948b7b3aecc1741694edcf53b7762414db3678ef7afdaca5ba01b85cb81",
-  "src/shared/core/ui/ButtonLook.luau": "9fea143708991a1a01c92b7406815320c56a3c87e952bbe832be09ec0a15cbf6",
+  "src/shared/core/ui/ButtonLook.luau": "f1df9f1e80f2991acb897210867197dee93f40ce7b1302742683ae432af1b851",
   "src/shared/core/ui/Groups.luau": "9f22c5aa12504832dc8a28ea2be898b04b4e0393579fa004f81e65d6f0c0ec99",
   "src/shared/core/ui/Keys.luau": "714a842d910f3c52c8ddd699a4049748af479ec067d68099d7e3ef0eac491917",
   "src/shared/core/ui/Looks.luau": "063ef4d19eec95c6eef2b877a1c3c53f240a37c9415f0ec1d6a36c95cba3e73a",
-  "src/shared/core/ui/Parts.luau": "b330bba7846d1692079c9169b233ce3cd0762f5edce600c3fed685f3935e0b59",
+  "src/shared/core/ui/Parts.luau": "6a732fc94c0cc3b8ae0e3f1a946ae864eccfda7fabe93575a154eaebd7704f10",
   "src/shared/core/ui/Roots.luau": "be07df579ef7dc8e9af6bd7f37ad05cf927fe8b45577aef05135b87b31fcc7f6",
   "src/shared/core/ui/States.luau": "8089b55a6a8478dd455ca241bc5735faad82df869cc1c1499c247e9813e44435",
   "src/shared/core/ui/Types.luau": "7e99cf7b9f7a14d9e2d1135f22f0aa39be78dc80c8dc01f73a796be5f11eb743",
-  "src/shared/player/hiding/Config.luau": "d6d9225e93c5f23ff0eff06479905ee0195182a7e79437a3734f1c70a6381edd",
+  "src/shared/player/hiding/Config.luau": "c117ded6844ffbad06c87fa9c7bf8b7d00b0a585ea6ec2c8d92350859a11f32d",
   "src/shared/player/stance/Config.luau": "57d5cae3d38bdaa7a92c410156f4e53375f2dfbc60cca5d8beb4f5578254b057",
   "src/shared/player/stance/Stamina.luau": "9e18483b4d3f8ca4dd7acfa93e05336a7d2fba484c62a073637eb507a77c8b59",
   "src/shared/world/containers/Builders.luau": "13ad5829f4ad1a37cb06522d16ee01a304aead17241cabd46cdf3be018395dd0",
@@ -139,8 +141,8 @@
   "src/shared/world/interact/Motion.luau": "604f80663aef814971ff4548600f9bb4df093fb886521c07b295809ed6ef01c7",
   "src/shared/world/interact/Steps.luau": "9439fdc2fa66acec848f21b2ea3f58cfcbcbcdbf07464817fe32d525c1ca460a",
   "src/shared/world/level/Floor.luau": "eaa58e787f464732bf6c72c844507903dde090775bc1b176ffe449babf1ac419",
-  "src/shared/world/level/Layout.luau": "578063b771fc0482e422382f925131eb65a03c9e25fc907824fd81bb75390586",
-  "src/shared/world/level/Options.luau": "a52ad12cb848808fdd117bba72a7ba620eb909f234db5de33c52ea4c5d2dd3a5",
+  "src/shared/world/level/Layout.luau": "0c8c92d00b6ab303c0b658d617903ea1c22c0346c06e40926def39a7b5abfd28",
+  "src/shared/world/level/Options.luau": "30b0b592203367a446c33e23b06243a99230beaba957eae3bcdb6f8eeffef2f5",
   "src/shared/world/level/Plan.luau": "7bdb43ea5e1badff1b97d8b2febb3ec70d0fb1cfb24266874e3985f0f97d3f2c",
   "src/shared/world/level/Rects.luau": "775be77b0ff3b59a7a8cdad71eaeccfe4585e15f735c6a7b1c39401de7ca4419",
   "src/shared/world/level/Shell.luau": "7d5f7001ec73cca55938f2d4c5ec32b22cba8f8944d058c4a95582b014c59a36",
@@ -190,6 +192,12 @@
    "types": {}
   },
   "src/client/core/gallery/skins/Terminal.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {},
+   "types": {}
+  },
+  "src/client/core/notice/init.luau": {
    "defaults": {},
    "local": {},
    "members": {},
@@ -280,6 +288,20 @@
    "local": {},
    "members": {},
    "types": {}
+  },
+  "src/client/core/ui/Modal.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "close": "(spec: Spec) -> unknown",
+    "gui": "() -> Instance?",
+    "message": "(text: string, good: boolean, seconds: number) -> boolean",
+    "open": "(spec: Spec) -> unknown",
+    "watch": "(instance: Instance, watcher: (open: boolean) -> ()) -> unknown"
+   },
+   "types": {
+    "Spec": "{ gui: Instance, close: () -> (), message: (text: string, good: boolean, seconds: number) -> () }"
+   }
   },
   "src/client/core/ui/Row.luau": {
    "defaults": {
@@ -381,6 +403,7 @@
     "list": "",
     "row": "",
     "screen": "",
+    "screenOpen": "",
     "setSkin": "",
     "skin": "",
     "slots": "",
@@ -478,12 +501,6 @@
    "members": {},
    "types": {}
   },
-  "src/client/world/gallery/init.luau": {
-   "defaults": {},
-   "local": {},
-   "members": {},
-   "types": {}
-  },
   "src/client/world/interact/init.luau": {
    "defaults": {},
    "local": {
@@ -501,6 +518,25 @@
    },
    "types": {
     "Callback": "(character: Model, player: Player, cleanup: Cleanup.Bag) -> ()"
+   }
+  },
+  "src/server/core/notice/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "all": "(text: string, good: boolean?) -> unknown",
+    "send": "(player: Player, text: string, good: boolean?) -> unknown"
+   },
+   "types": {}
+  },
+  "src/server/core/sound/init.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "at": "(id: number, where: Vector3 | BasePart | Attachment, options: Options?) -> Sound"
+   },
+   "types": {
+    "Options": "{ volume: number?, range: number?, speed: number? }"
    }
   },
   "src/server/player/hiding/Spot.luau": {
@@ -751,7 +787,7 @@
     "write": "(instance: Instance, look: ButtonLook) -> unknown"
    },
    "types": {
-    "ButtonLook": "{ label: string?, icon: string?, key: Enum.KeyCode?, pad: Enum.KeyCode?, color: Color3?, at: Vector2? }"
+    "ButtonLook": "{ label: string?, icon: string?, key: Enum.KeyCode?, pad: Enum.KeyCode?, color: Color3?, at: Vector2?, keyboard: (\"hint\" | \"button\" | \"none\")? }"
    }
   },
   "src/shared/core/ui/Groups.luau": {
@@ -820,7 +856,7 @@
     "BarProps": "{ parent: Instance, label: string, value: number, text: Maybe<string>, icon: Maybe<Icon>, color: Maybe<Color3>, onHover: Handler<Bar>, onLeave: Handler<Bar>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
     "Button": "{ instance: TextButton, set: (change: ButtonChange) -> (), state: () -> State, destroy: () -> () }",
     "ButtonChange": "{ text: string?, onClick: Handler<Button>, kind: Kind?, icon: Maybe<Icon>, disabled: Maybe<string>, selected: boolean?, sound: Maybe<string>, before: Piece, after: Piece, content: Piece, onHover: Handler<Button>, onLeave: Handler<Button>, onPress: Handler<Button>, onRelease: Handler<Button>, onFocus: Handler<Button>, onBlur: Handler<Button>, onDeny: Handler<Button>, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
-    "ButtonProps": "{ parent: Instance, text: string, onClick: (self: Button) -> () | () -> (), kind: Kind?, icon: Maybe<Icon>, disabled: Maybe<string>, selected: boolean?, sound: Maybe<string>, before: Piece, after: Piece, content: Piece, onHover: Handler<Button>, onLeave: Handler<Button>, onPress: Handler<Button>, onRelease: Handler<Button>, onFocus: Handler<Button>, onBlur: Handler<Button>, onDeny: Handler<Button>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
+    "ButtonProps": "{ parent: Instance, text: string, onClick: (self: Button) -> () | () -> (), kind: Kind?, icon: Maybe<Icon>, disabled: Maybe<string>, key: Enum.KeyCode?, selected: boolean?, sound: Maybe<string>, before: Piece, after: Piece, content: Piece, onHover: Handler<Button>, onLeave: Handler<Button>, onPress: Handler<Button>, onRelease: Handler<Button>, onFocus: Handler<Button>, onBlur: Handler<Button>, onDeny: Handler<Button>, name: string?, order: number?, visible: boolean?, size: UDim2?, look: Maybe<Style>, [string]: NoSuchOption }",
     "IconChange": "{ icon: Icon?, size: number?, color: Maybe<Color3>, order: number?, visible: boolean?, [string]: NoSuchOption }",
     "IconPart": "{ instance: ImageLabel, set: (change: IconChange) -> (), destroy: () -> () }",
     "IconProps": "{ parent: Instance, icon: Icon, size: number?, color: Maybe<Color3>, name: string?, order: number?, visible: boolean?, [string]: NoSuchOption }",
@@ -908,8 +944,8 @@
     "settings": "(options: Options?) -> Settings"
    },
    "types": {
-    "Options": "{ prompt: string?, holdSeconds: number?, maxSeconds: number?, cooldown: number?, canEnter: ((player: Player, spot: Model) -> (boolean, string?))?, fieldOfView: number?, turn: number?, leave: Look.ButtonLook? }",
-    "Settings": "{ prompt: string, holdSeconds: number, maxSeconds: number, cooldown: number, canEnter: ((player: Player, spot: Model) -> (boolean, string?))?, fieldOfView: number, turn: number }"
+    "Options": "{ prompt: string?, holdSeconds: number?, key: Enum.KeyCode?, maxSeconds: number?, cooldown: number?, canEnter: ((player: Player, spot: Model) -> (boolean, string?))?, fieldOfView: number?, turn: number?, leave: Look.ButtonLook? }",
+    "Settings": "{ prompt: string, holdSeconds: number, key: Enum.KeyCode?, maxSeconds: number, cooldown: number, canEnter: ((player: Player, spot: Model) -> (boolean, string?))?, fieldOfView: number, turn: number }"
    }
   },
   "src/shared/player/stance/Config.luau": {
@@ -1121,6 +1157,7 @@
     "doorHeight": "9",
     "doorWidth": "6",
     "height": "14",
+    "longHall": "0",
     "loops": "0.25",
     "openings": "0.3",
     "pillars": "0.6",
@@ -1133,8 +1170,8 @@
     "fill": "(options: Options) -> Settings"
    },
    "types": {
-    "Options": "{ seed: number, rooms: number?, roomSize: NumberRange?, corridorLength: NumberRange?, openings: number?, bends: number?, loops: number?, deadEnds: number?, pillars: number?, themes: { string }?, height: number?, corridorWidth: number?, doorWidth: number?, doorHeight: number? }",
-    "Settings": "{ seed: number, rooms: number, roomSize: NumberRange, corridorLength: NumberRange, openings: number, bends: number, loops: number, deadEnds: number, pillars: number, themes: { string }, height: number, corridorWidth: number, doorWidth: number, doorHeight: number }"
+    "Options": "{ seed: number, rooms: number?, roomSize: NumberRange?, corridorLength: NumberRange?, openings: number?, bends: number?, loops: number?, deadEnds: number?, pillars: number?, longHall: number?, themes: { string }?, height: number?, corridorWidth: number?, doorWidth: number?, doorHeight: number? }",
+    "Settings": "{ seed: number, rooms: number, roomSize: NumberRange, corridorLength: NumberRange, openings: number, bends: number, loops: number, deadEnds: number, pillars: number, longHall: number, themes: { string }, height: number, corridorWidth: number, doorWidth: number, doorHeight: number }"
    }
   },
   "src/shared/world/level/Plan.luau": {
@@ -1201,5 +1238,5 @@
    }
   }
  },
- "version": "0.3.0"
+ "version": "0.4.0"
 }

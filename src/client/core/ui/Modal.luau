@@ -27,6 +27,7 @@ local Modal = {}
 
 local current: Spec? = nil
 local chat = true -- whether the chat was on before something opened
+local tools = true
 local connections: { RBXScriptConnection } = {}
 local watchers: { (open: boolean) -> () } = {}
 
@@ -70,6 +71,7 @@ local function release()
 	table.clear(connections)
 	Cursor.clear()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, chat)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, tools)
 	ProximityPromptService.Enabled = true
 	GuiService.TouchControlsEnabled = true
 	announce()
@@ -99,6 +101,8 @@ function Modal.open(spec: Spec)
 	Sound.play(spec.gui, "open")
 	chat = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Chat)
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false) -- it would cover the title
+	tools = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Backpack)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) -- it takes clicks low on a small window
 	ProximityPromptService.Enabled = false
 	GuiService.TouchControlsEnabled = false
 

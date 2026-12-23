@@ -3,6 +3,7 @@
 -- Inside a hiding spot: the view from in there, and the button that gets you out.
 
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -59,6 +60,9 @@ local function start()
 		local hidden = character ~= nil and character:GetAttribute("Hidden") == true
 		if hidden ~= inside then
 			inside = hidden
+			if not hidden then
+				ProximityPromptService.Enabled = not UI.screenOpen()
+			end
 			yaw = 0
 			if hidden then
 				restore = camera.FieldOfView
@@ -77,6 +81,11 @@ local function start()
 					camera.CFrame = CFrame.lookAt(at + view.LookVector * 9 + Vector3.new(0, 4, 0), at)
 				end
 			end
+		end
+		if hidden then
+			-- inside one spot, no other prompt is any use: it would only refuse. Every frame,
+			-- because a screen that closes turns prompts back on.
+			ProximityPromptService.Enabled = false
 		end
 		if hidden and character and typeof(view) == "CFrame" then
 			camera.CameraType = Enum.CameraType.Scriptable

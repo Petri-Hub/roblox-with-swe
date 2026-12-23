@@ -83,7 +83,7 @@ UI.button({
 | `screen` | `part`, `title`, `hint?`, `prompt?`, `header?`, `skin?` (no `parent`) | `body`, `open`, `close`, `isOpen` |
 | `window` | `title`, `hint?`, `header?`, `skin?` (no `parent`) | the same as `screen` |
 | `hud` | `place`: `"top"`, `"topRight"` or `"bottom"`, `skin?` (no `parent`) | `body` |
-| `button` | `text`, `onClick`, `kind?` (`"primary"`, `"normal"`, `"danger"`), `icon?`, `disabled?` (the reason, shown), `selected?`, `sound?`, `before?`, `after?`, `content?` | `state` |
+| `button` | `text`, `onClick`, `key?` (a HUD button needs one: first person locks the mouse), `kind?` (`"primary"`, `"normal"`, `"danger"`), `icon?`, `disabled?` (the reason, shown), `selected?`, `sound?`, `before?`, `after?`, `content?` | `state` |
 | `row` | `title`, `subtitle?`, `icon?`, `right?` or `button?`, `onClick?` (the whole row), `disabled?`, `before?`, `after?`, `below?` | `button`, `state` |
 | `text` | `text`, `kind?` (`"title"`, `"heading"`, `"body"`, `"muted"`, `"value"`), `color?`, `align?` | |
 | `icon` | `icon`, `size?`, `color?` | |
@@ -94,7 +94,7 @@ UI.button({
 | `each` | `items`, `key`, `part`, `props` | |
 | `toast` | `text`, `good`, `silent?` (no `parent`) | nothing |
 | `wrap` | `instance` (yours), `draw?(state)`, `disabled?`, `selected?`, `onClick?` (no `parent`) | `button`, `state` |
-| `action` | `name`, `look` (`label?`, `icon?`, `key?`, `pad?`, `color?`, `at?`), `onClick`, `onDown?`, `onUp?` (no `parent`): a round button by the jump button | `show`, `lit`, `destroy` |
+| `action` | `name`, `look` (`label?`, `icon?`, `key?`, `pad?`, `color?`, `at?`, `keyboard?`), `onClick`, `onDown?`, `onUp?` (no `parent`): a round button by the jump button on touch; with a keyboard, a small key hint (`keyboard = "button"` for the round one, `"none"` for nothing) | `show`, `lit`, `destroy` |
 
 `before`, `after`, `below` and `header` add to a part and `content` replaces a button's icon and text. Each is a function that receives an empty frame; give what goes in offset sizes.
 

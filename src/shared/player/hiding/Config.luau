@@ -7,6 +7,8 @@ local Look = require(script.Parent.Parent.Parent.core.ui.ButtonLook)
 export type Options = {
 	prompt: string?, -- the words on the prompt
 	holdSeconds: number?, -- how long the prompt is held
+	-- the prompt's key: E when absent, and F on a model that also opens
+	key: Enum.KeyCode?,
 	maxSeconds: number?, -- after this it puts you out; 0 is as long as you like
 	cooldown: number?, -- seconds before the same player can hide again
 	-- return false and why, and the player is told why
@@ -19,6 +21,7 @@ export type Options = {
 export type Settings = {
 	prompt: string,
 	holdSeconds: number,
+	key: Enum.KeyCode?,
 	maxSeconds: number,
 	cooldown: number,
 	canEnter: ((player: Player, spot: Model) -> (boolean, string?))?,
@@ -33,6 +36,7 @@ function Config.settings(options: Options?): Settings
 	return {
 		prompt = chosen.prompt or "Hide",
 		holdSeconds = chosen.holdSeconds or 0,
+		key = chosen.key,
 		maxSeconds = chosen.maxSeconds or 0,
 		cooldown = chosen.cooldown or 0.5,
 		canEnter = chosen.canEnter,

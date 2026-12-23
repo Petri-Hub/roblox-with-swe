@@ -168,6 +168,22 @@ class StepTest(unittest.TestCase):
         self.assertIsNone(steps.left_side("a == 1 and b"))
         self.assertIsNone(steps.left_side("f(a == 1)"))
 
+    def test_use_on_a_phone_taps_and_presses_no_key(self):
+        sent = []
+
+        class Phone:
+            def lua(self, side, code, **_):
+                sent.append(code)
+                return "ok E 0" if len(sent) == 1 else "ok"
+
+            def call(self, tool, **_):
+                raise AssertionError(f"{tool} would make the game take the phone for a keyboard")
+
+        runner = steps.Runner(Phone(), Path("."))
+        runner.phone = True
+        runner.run(play.parse("use workspace.Chest")[0])
+        self.assertIn(targets.TAP, sent)
+
     def test_sandbox_permissions(self):
         shown = "[Context]\nfilesystems=xdg-documents;~/lab:ro;/srv/x;\n"
         home = Path("/home/u")

@@ -149,9 +149,15 @@ function Hiding.enter(player: Player, spot: Model): (boolean, string?)
 	return true, nil
 end
 
-local function dress(prompt: ProximityPrompt)
+-- A model that also opens (world/interact) keeps E for that, so hiding takes F and
+-- sits under it: both show, and neither steals the other's key.
+local function dress(prompt: ProximityPrompt, spot: Model)
+	local shared = CollectionService:HasTag(spot, "Openable")
 	prompt.ActionText = settings.prompt
 	prompt.HoldDuration = settings.holdSeconds
+	prompt.KeyboardKeyCode = settings.key or (if shared then Enum.KeyCode.F else Enum.KeyCode.E)
+	prompt.GamepadKeyCode = if shared then Enum.KeyCode.ButtonY else Enum.KeyCode.ButtonX
+	prompt.UIOffset = if shared then Vector2.new(0, 80) else Vector2.zero
 end
 
 local function add(instance: Instance)
@@ -165,11 +171,14 @@ local function add(instance: Instance)
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "HidePrompt"
-	dress(prompt)
+	dress(prompt, instance)
 	prompt.ObjectText = instance.Name
 	prompt.MaxActivationDistance = 8
 	prompt.RequiresLineOfSight = false
 	prompt.Triggered:Connect(function(player)
+		if Hiding.spotOf(player) == instance then
+			return -- one press can reach the server twice
+		end
 		local entered, why = Hiding.enter(player, instance)
 		if not entered then
 			remote:FireClient(player, why)
@@ -199,8 +208,8 @@ end
 -- Changes the options, for every spot. Call it once when the game starts.
 function Hiding.configure(options: Options)
 	settings = Config.settings(options)
-	for _, prompt in prompts do
-		dress(prompt)
+	for spot, prompt in prompts do
+		dress(prompt, spot)
 	end
 	if options.leave then
 		Look.write(remote, options.leave)
@@ -208,6 +217,13 @@ function Hiding.configure(options: Options)
 end
 
 remote.OnServerEvent:Connect(Hiding.leave)
+-- a model may be made to open after it was tagged as a spot
+CollectionService:GetInstanceAddedSignal("Openable"):Connect(function(instance)
+	local prompt = prompts[instance :: Model]
+	if prompt then
+		dress(prompt, instance :: Model)
+	end
+end)
 CollectionService:GetInstanceAddedSignal(TAG):Connect(add)
 CollectionService:GetInstanceRemovedSignal(TAG):Connect(remove)
 for _, instance in CollectionService:GetTagged(TAG) do

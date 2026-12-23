@@ -60,7 +60,8 @@ Move later spawns there too (`core/characters`). Room 1's floor is 1 stud above 
 ## Level
 
 - Rooms grow from one another with no grid. Options (`shared/world/level/Options`): `seed`, `rooms`,
-  `roomSize`, `corridorLength`, `openings`, `bends`, `loops`, `deadEnds`, `pillars`, `themes`,
+  `roomSize`, `corridorLength`, `openings`, `bends`, `loops`, `deadEnds`, `pillars`,
+  `longHall` (one blind corridor that many studs long), `themes`,
   `height`, `corridorWidth`, `doorWidth`, `doorHeight`.
 - `Level.plain(look)` draws walls, pillars, floor, ceiling, door frames and lamps. Replace any function,
   or write them all: each gets a `cframe` and a `size` (or `width` and `height`) ready for a part.
@@ -76,5 +77,7 @@ Move later spawns there too (`core/characters`). Room 1's floor is 1 stud above 
   `color`, `trim`, `material`. A desk must be 4 or wider.
 - Your own piece is a table of blocks; copy a builder. Origin on the floor, front toward -Z.
 - One prompt goes Open, Take, Close. `loot` runs once when placed; give `visual` your own model.
+- A piece tagged `HidingSpot` too keeps E to open and hides with F (`docs/player.md`).
+- A swinging door's prompt belongs in the doorway at chest height (`y` 3 to 4) with `lineOfSight = false`, so it is on screen in first person.
 - `canOpen` and `canTake` return false to refuse (locked, bag full): say why yourself.
 - `handle.setOpen(false)` closes from code. Moving parts are passable while open or stood in.

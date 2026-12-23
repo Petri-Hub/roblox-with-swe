@@ -18,6 +18,7 @@ local CASES = {
 	{ rooms = 9, openings = 1, pillars = 1, roomSize = NumberRange.new(28, 56) },
 	{ rooms = 9, openings = 0, bends = 1 },
 	{ rooms = 6, roomSize = NumberRange.new(20, 20), corridorWidth = 12, doorWidth = 12 },
+	{ rooms = 8, longHall = 90 },
 }
 
 local function eachPlan(seeds: number, check: (plan: any) -> ())
@@ -264,5 +265,16 @@ describe("Level furnishing", function()
 	it("says no when nothing fits", function()
 		local floor = Floor.new({ x0 = 0, z0 = 0, x1 = 16, z1 = 16 })
 		expect(Floor.against(floor, Random.new(1), 20, 3)).toBeNil()
+	end)
+
+	it("runs one corridor far into nothing when asked", function()
+		local plan = Plan.generate({ seed = 3, rooms = 8, longHall = 90 })
+		local longest = 0
+		for _, corridor in plan.corridors do
+			for _, rect in corridor.rects do
+				longest = math.max(longest, rect.x1 - rect.x0, rect.z1 - rect.z0)
+			end
+		end
+		expect(longest).toBe(90)
 	end)
 end)

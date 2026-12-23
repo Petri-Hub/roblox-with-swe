@@ -11,6 +11,8 @@ export type ButtonLook = {
 	pad: Enum.KeyCode?,
 	color: Color3?,
 	at: Vector2?, -- the button's center, in pixels left of and above the bottom right corner
+	-- what a player without a touch screen sees; "hint" when absent
+	keyboard: ("hint" | "button" | "none")?,
 }
 
 local Look = {}
@@ -24,6 +26,7 @@ function Look.merge(defaults: ButtonLook, chosen: ButtonLook?): ButtonLook
 		look.pad = chosen.pad or look.pad
 		look.color = chosen.color or look.color
 		look.at = chosen.at or look.at
+		look.keyboard = chosen.keyboard or look.keyboard
 	end
 	return look
 end
@@ -35,6 +38,7 @@ function Look.write(instance: Instance, look: ButtonLook)
 	instance:SetAttribute("Pad", look.pad and look.pad.Name)
 	instance:SetAttribute("Color", look.color)
 	instance:SetAttribute("At", look.at)
+	instance:SetAttribute("Keyboard", look.keyboard)
 end
 
 local function keyCode(name: unknown): Enum.KeyCode?
@@ -54,6 +58,7 @@ function Look.read(instance: Instance): ButtonLook
 		pad = keyCode(instance:GetAttribute("Pad")),
 		color = instance:GetAttribute("Color") :: Color3?,
 		at = instance:GetAttribute("At") :: Vector2?,
+		keyboard = instance:GetAttribute("Keyboard") :: any,
 	}
 end
 
