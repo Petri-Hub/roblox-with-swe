@@ -1,6 +1,6 @@
 # Agent guide
 
-How this game's code is organized, and where a new feature goes. Read this before you plan or build anything. `make check-architecture` enforces the rules below; the rules live in `architecture.toml`.
+How this game's code is organized, and where a new feature goes. Read this before you plan or build anything. `make check` enforces them; [docs/kit.md](docs/kit.md) says what you may change.
 
 ## How to work
 
@@ -42,11 +42,9 @@ Rojo maps `src/server`, `src/client` and `src/shared` to `ServerScriptService.Se
 
 ## Checks
 
-Run these before you finish a change:
-
 ```sh
-make test             # the specs in Lune, about a second, no Studio; SPEC=Name runs some
-make format-check lint typecheck check-architecture build
+make check            # after each round of edits
+make finish           # once, before you say it is done: also formatting, a build and the plays
 make test-on-system   # Jest in Studio on Linux; it opens a Studio window
 ```
 
@@ -54,7 +52,7 @@ make test-on-system   # Jest in Studio on Linux; it opens a Studio window
 
 Every file is type checked in strict mode, set in `.luaurc`. Give functions typed parameters and results, and don't silence an error with `any` or `--!nocheck`.
 
-Fix the code when a check fails; don't loosen `architecture.toml` to make it pass.
+Fix the code when a check fails. If it is right and the rule doesn't fit, write an exception (docs/kit.md).
 
 ## Playtest
 
@@ -102,7 +100,6 @@ These all happened in real sessions, and no checker reports them.
 - Buttons on an object in the world work only when the `SurfaceGui` is inside `PlayerGui` with its `Adornee` set to the part, the part has `CanQuery = true`, and nothing stands in front of it.
 - Fonts lack most symbols: ✕, ✓, ■ and emoji show as empty boxes or in the wrong color. Use words, or build icons from frames.
 - Text of 14 px or more on desktop and 12 px on a phone, and buttons of 44 px or more on a phone. Don't put children sized with Scale inside a parent that uses `AutomaticSize`.
-- `"x{count}"` prints the braces. Interpolation needs backticks: `` `x{count}` ``.
 - Every action needs a key and a touch button: bind the key with an `InputAction`, and call the same function from the button's `Activated`. Show the hint that fits the player: check `UserInputService.PreferredInput`, and never show "Press E" on a phone.
 
 **Feel**
