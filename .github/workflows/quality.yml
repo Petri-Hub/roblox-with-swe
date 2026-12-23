@@ -34,7 +34,9 @@ jobs:
       - name: Check architecture
         run: make test-architecture && python3 scripts/architecture check --final
 
-      # `make check-kit` joins this once kit.lock exists
+      - name: Check the kit's parts
+        run: make check-kit
+
       - name: Test the kit's tools
         run: make test-kit
 
