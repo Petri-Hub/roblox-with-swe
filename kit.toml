@@ -1,6 +1,6 @@
 # What in this project belongs to the kit: parts and tools shared with other
 # games. `make check-kit` compares them with kit.lock. See docs/kit.md.
-version = "0.3.0"
+version = "0.4.0"
 tools = ["scripts/architecture", "scripts/test", "scripts/playtest", "scripts/kit", "scripts/check.py", "scripts/test_check.py"]
 
 [[part]]
@@ -16,12 +16,20 @@ plays = ["ui-gallery", "ui-events", "ui-skins"]
 name = "core/characters"
 
 [[part]]
+name = "core/notice"
+plays = ["first-person"]
+
+[[part]]
+name = "core/sound"
+plays = ["first-person"]
+
+[[part]]
 name = "player/stance"
 plays = ["stealth-gallery"]
 
 [[part]]
 name = "player/hiding"
-plays = ["stealth-gallery"]
+plays = ["stealth-gallery", "first-person"]
 
 [[part]]
 name = "world/creature"
@@ -33,7 +41,7 @@ plays = ["stealth-gallery", "stealth-graph"]
 
 [[part]]
 name = "world/interact"
-plays = ["world-gallery"]
+plays = ["world-gallery", "first-person"]
 
 [[part]]
 name = "world/containers"

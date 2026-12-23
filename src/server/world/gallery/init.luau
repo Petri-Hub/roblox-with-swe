@@ -13,6 +13,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Builders = require(ReplicatedStorage.Shared.world.containers.Builders)
 local Furniture = require(ReplicatedStorage.Shared.world.containers.Furniture)
 local Plan = require(ReplicatedStorage.Shared.world.level.Plan)
+local Notice = require(ServerScriptService.Server.core.notice)
+local Sound = require(ServerScriptService.Server.core.sound)
 local Containers = require(ServerScriptService.Server.world.containers)
 local Interact = require(ServerScriptService.Server.world.interact)
 local Level = require(ServerScriptService.Server.world.level)
@@ -126,10 +128,18 @@ local function build(theme: Theme, plan: Plan.Plan): Level.Built
 				onTaken = function(player)
 					taken[player] = (taken[player] or 0) + 1
 					player:SetAttribute("GalleryTaken", taken[player])
+					Notice.send(player, `Taken: {taken[player]}`, true)
+					local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+					if root and root:IsA("BasePart") then
+						Sound.at(80632084288916, root.Position)
+					end
 				end,
 			})
 			handle.model:SetAttribute("Room", `{theme.name}{room.id}`)
 			handle.model.Name = `{furniture.name:gsub(" ", "")}{room.id}`
+			if furniture.name == "Locker" then
+				CollectionService:AddTag(handle.model, "HidingSpot") -- opens with E, hides with F
+			end
 		end
 	end
 	local built = Level.build(plan, style, { origin = theme.origin })

@@ -62,7 +62,7 @@ Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gam
 |---|---|
 | `server CODE`, `client CODE` | Runs Luau; `player`, `character` defined; reports returns |
 | `expect server\|client EXPR [within 20]` | Retries until truthy (5 s default) |
-| `use TARGET` | Stands by its ProximityPrompt and holds its key; says why if it can't |
+| `use TARGET` | Stands by its ProximityPrompt and holds its key (the E one first); says why if it can't |
 | `walk TARGET`, `teleport TARGET` | `x y z`, an instance, `tag:Exit` or `tag:Station[Kind=Stash]` |
 | `key E [for 2]`, `click Gui.Path.Button`, `hover Gui.Path`, `click client EXPR` | Input |
 | `hold C\|LeftControl until client EXPR`, `release` | Keeps down whichever key works |
@@ -103,8 +103,8 @@ If players share anything, play with two: add `2` to act for the second (`client
 
 **Feel**
 - Nothing dangerous reaches a player during the first 30 seconds or at the place where they appear.
-- Every action answers at once with a sound and a movement. `docs/sounds.md` has IDs that work; made-up ones are silent.
-- Say why something can't be done, next to the button.
+- Every action answers at once with a sound and a movement (`core/sound`). `docs/sounds.md` has IDs that work; made-up ones are silent.
+- Say why something can't be done, next to the button (`core/notice` from the server).
 
 **Your knowledge of Roblox is probably old.** `make typecheck` catches members that don't exist, such as `GetBoundingBox` on a MeshPart or `Fire` on a ProximityPrompt, so run it before you play. Don't work around such an error with `any` or `pcall`: look the name up. Prefer the new way:
 
@@ -124,6 +124,8 @@ Keep this table current when a feature is added, or when what it owns, exposes o
 | Feature | Owns | Exposes (server `init.luau`) | Listens to |
 |---|---|---|---|
 | `core/characters` | The list of live characters and their cleanup | `observe(callback)` | Player and character events |
+| `core/notice` | Messages from the server to a player's screen | `send`, `all` | None |
+| `core/sound` | Sounds heard once at a place | `at` | None |
 | `core/ui` | The interface parts: screens, windows, HUD and toasts (client only, `docs/ui.md`); `core/gallery` shows them when `workspace.UIGallery` is set | None | None |
 | `core/look` | The game's skin: colors, fonts, sizes and sounds (client only, edit it freely) | None | None |
 | `player/stance` | Speed, stamina and crouching, once `start` is called (`docs/player.md`) | `start`, `onChange`, `onStep`, `setEnabled` | `core/characters` |

@@ -1,0 +1,49 @@
+# What a first person game needs from the parts, in the world gallery: a swinging door,
+# a locker that opens and hides, a HUD button with a key, a message and a sound.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("WorldGallery", true)
+expect client workspace:GetAttribute("WorldGalleryReady") within 30
+server player.CameraMode = Enum.CameraMode.LockFirstPerson
+
+# the door starts open
+teleport -18.4 4.1 -10
+use workspace.WorldGalleryOffice.Door
+expect server workspace.WorldGalleryOffice.Door:GetAttribute("Open") == false
+
+teleport tag:GallerySpot[Room=Office2]
+wait 0.5
+use workspace.WorldGalleryOffice.Furniture.Locker2
+expect server workspace.WorldGalleryOffice.Furniture.Locker2:GetAttribute("Open")
+wait 0.6
+shot both-prompts
+audit
+use workspace.WorldGalleryOffice.Furniture.Locker2
+expect client player.PlayerGui.UIToast.Message.Visible and player.PlayerGui.UIToast.Message.Text == "Taken: 1"
+shot taken
+use workspace.WorldGalleryOffice.Furniture.Locker2:FindFirstChild("HidePrompt", true)
+expect server character:GetAttribute("Hidden") == true
+# nobody opens or closes it from inside
+expect client not workspace.WorldGalleryOffice.Furniture.Locker2.Prompt.ProximityPrompt.Enabled
+wait 0.8
+shot hidden
+audit
+key F
+expect server character:GetAttribute("Hidden") == false
+expect client workspace.WorldGalleryOffice.Furniture.Locker2.Prompt.ProximityPrompt.Enabled
+
+# a one-shot sound removes itself
+server require(game.ServerScriptService.Server.core.sound).at(140562468516526, Vector3.new(0, 5, 0))
+expect server workspace.Terrain:FindFirstChild("Sound") == nil within 12
+
+# a HUD button the mouse can't reach: its key presses it
+client
+    local UI = require(player.PlayerScripts.Client.core.ui)
+    local hud = UI.hud({ place = "topRight", name = "PlayHud" })
+    UI.button({ parent = hud.body, text = "Lamp", key = Enum.KeyCode.L, onClick = function()
+        player:SetAttribute("Lamp", true)
+    end })
+wait 0.5
+key L
+expect client player:GetAttribute("Lamp") == true
+shot hud-key
+audit

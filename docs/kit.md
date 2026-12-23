@@ -20,6 +20,8 @@ Look for a part before you write your own. Its types list every option. Pass opt
 |---|---|---|---|
 | `core/ui`, `core/gallery` | The interface | `docs/ui.md` | `ui-gallery`, `ui-events`, `ui-skins` |
 | `core/characters` | The live characters | `AGENTS.md` | |
+| `core/notice` | A message from the server on a player's screen | its `init.luau` | `first-person` |
+| `core/sound` | A sound once at a place | its `init.luau` | `first-person` |
 | `player/stance` | Sprint, stamina, crouch | `docs/player.md` | `stealth-gallery` |
 | `player/hiding` | Hiding spots | `docs/player.md` | `stealth-gallery` |
 | `world/creature` | A creature that hunts | `docs/creature.md` | `stealth-gallery`, `stealth-graph` |
