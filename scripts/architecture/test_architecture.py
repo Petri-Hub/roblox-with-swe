@@ -123,7 +123,7 @@ class ArchitectureTest(ProjectTest):
         self.assertIn("shared-pure", self.rules())
 
     def test_module_size_limit(self):
-        limit = self.config["limits"]["max_lines"]
+        limit = 300
         self.write("server/a/x/init.luau", "local x = 1\n" * limit)
         self.assertNotIn("max-lines", self.rules())
         self.write("server/a/x/init.luau", "local x = 1\n" * (limit + 1))

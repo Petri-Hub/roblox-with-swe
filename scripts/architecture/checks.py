@@ -1,6 +1,5 @@
 """The architecture checks. Each violation is `path:line: [rule] message`."""
 
-import re
 from collections import defaultdict
 from typing import NamedTuple
 
@@ -9,6 +8,7 @@ import forbid
 import luau
 import resolve
 import rojo
+import rules
 import strings
 from source import Source
 from violation import Violation
@@ -46,19 +46,13 @@ def _layout(rel, realms):
     )
 
 
-def _file_rules(rel, text, config, config_shared):
+def _file_rules(source, lines, config):
     limit = config["limits"]["max_lines"]
-    lines = len(text.splitlines())
     if lines > limit:
         yield 1, "max-lines", f"{lines} lines; the limit is {limit}. Split it by responsibility."
-    if rel.startswith(config_shared + "/"):
-        plain = luau.scrub(text, keep_strings=False)
-        for pattern in config["shared_pure"]["forbidden"]:
-            for match in re.finditer(pattern, plain):
-                yield luau.line_of(plain, match.start()), "shared-pure", (
-                    f"shared code must stay pure; `{match.group(0).strip()}` touches the engine. "
-                    "Pass what it needs in as arguments."
-                )
+    for line, message in strings.plain_string_braces(source):
+        yield line, "plain-string-braces", message
+    yield from rules.banned(config["ban"], source.rel, source.plain)
 
 
 def _cycles(graph):
@@ -108,22 +102,21 @@ def _realm_entries(root, realms):
 
 
 def run(root, config, final=False):
+    config, found = rules.load(root, config)
     realms = config["realms"]
     roots = list(realms.values())
     game, mapped = rojo.build_tree(root / config["project"]["root_project"], root)
-    found, graph, where = [], defaultdict(set), {}
+    graph, where = defaultdict(set), {}
     allows, sizes = [], {}
 
     for path in _luau_files(root, config["project"]["sources"]):
         rel = path.relative_to(root).as_posix()
         text = path.read_text()
-        for line, rule, message in _file_rules(rel, text, config, realms["shared"]):
-            found.append(Violation(rel, line, rule, message))
         source = Source(rel, _realm_of(rel, realms)[0], text)
         sizes[rel] = len(text.splitlines())
         allows.extend(exceptions.parse(rel, text, source.code))
-        for line, message in strings.plain_string_braces(source):
-            found.append(Violation(rel, line, "plain-string-braces", message))
+        for line, rule, message in _file_rules(source, sizes[rel], config):
+            found.append(Violation(rel, line, rule, message))
         if message := _layout(rel, realms):
             found.append(Violation(rel, 1, "layout", message))
         node = mapped.get(path)
