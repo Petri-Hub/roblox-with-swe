@@ -12,6 +12,7 @@ from pathlib import Path
 
 import luau
 import studio
+import team
 
 PREFIX = "playtest-"  # marks the places this tool opens, so a crashed run's leftover can be closed
 
@@ -43,6 +44,8 @@ class Session:
         self.foreign = None  # None until we have seen what is open; then whether it is someone else's
         self.opening = False  # a place was asked for and may be open, or about to be
         self.playing = False
+        self.team = None  # the two-player test, while one runs
+        self.player = 1  # whose client a step drives
 
     def connect(self):
         command = studio.launcher()
@@ -69,6 +72,9 @@ class Session:
             time.sleep(1)
 
     def call(self, tool, limit=60, **arguments):
+        if self.team and arguments.get("datamodel_type") in ("Server", "Client"):
+            studio_id = self.team.id(arguments["datamodel_type"], self.player)
+            return self.client.call(tool, limit=limit, studio_id=studio_id, **arguments)
         text, images = self.client.call(tool, limit=limit, studio_id=self.id, **arguments)
         # None: `until` answered for Studio. "Not connected": it reconnected under a new id, so nothing ran.
         if text is not None and "`studio_id` is not connected" in text:
@@ -100,7 +106,7 @@ class Session:
         switching after Play starts or stops. Never for a step's own code."""
         arguments = {"limit": seconds + 20, "code": code, "datamodel_type": datamodel, "timeout": seconds}
         end = time.monotonic() + seconds + 20
-        while repeatable and time.monotonic() < end:
+        while repeatable and not self.team and time.monotonic() < end:
             sent, began = self.id, time.monotonic()
 
             def lost(text):
@@ -142,6 +148,7 @@ class Session:
 
     def stop(self):
         """Back to Edit mode. What the play changed is gone, so the next play starts from the build."""
+        self.end_team()
         if self.playing:  # Play may still be starting, and stopping it then gets no answer
             end = time.monotonic() + 10
             while self.current().get("mode") != "Play" and time.monotonic() < end:
@@ -151,6 +158,15 @@ class Session:
         self.playing = False
         self.clock.lap("stop")
 
+    def check_team(self):
+        if self.team and self.team.starved:
+            raise team.NoRoom(self.team.starved)
+
+    def end_team(self):
+        if self.team:
+            self.team.end()
+            self.team, self.player = None, 1
+
     def close(self):
         """Stop Play, undo the device simulation and close the place this run opened."""
         if not self.client:
@@ -158,6 +174,7 @@ class Session:
         try:
             self.client.close()  # an interrupted call may still be waiting on the old connection
             self.client = studio.Client(studio.launcher())
+            self.end_team()  # even when the place it came from is gone
             if self.opening and self._ours_appears():
                 self._shut()
         finally:

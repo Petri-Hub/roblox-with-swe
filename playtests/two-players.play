@@ -1,0 +1,17 @@
+# Two players; the second joins late. Needs 7 GB of free memory.
+# A step for one client takes a 2 to act for the second player: client2, use2, key2, shot2...
+players 2
+server
+  local sign = Instance.new("Part")
+  sign.Name, sign.Anchored = "Sign", true
+  sign.Size, sign.Position = Vector3.new(8, 5, 1), Vector3.new(0, 3, -30)
+  sign.Parent = workspace
+  player:SetAttribute("Gold", 10)
+join
+# The late joiner sees what was there before, and doesn't get the first player's gold.
+expect client2 workspace:FindFirstChild("Sign")
+expect server player2:GetAttribute("Gold") == nil
+expect client player.Name ~= game:GetService("Players"):FindFirstChild("Player2").Name
+walk2 workspace.Sign
+shot first
+shot2 second

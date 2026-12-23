@@ -10,8 +10,11 @@ PLAYER = (
 
 # One line, so line 1 of a step's code stays line 1 of the chunk Studio sees.
 _PREAMBLE = (
-    'local __p = game:GetService("Players") local player = __p.LocalPlayer or __p:GetPlayers()[1] '
-    "local character = player and player.Character local function __f() "
+    'local __p = game:GetService("Players") '
+    'local player = __p.LocalPlayer or __p:FindFirstChild("Player1") or __p:GetPlayers()[1] '
+    'local player2 = __p:FindFirstChild("Player2") '
+    "local character = player and player.Character local character2 = player2 and player2.Character "
+    "local function __f() "
 )
 _SHOW = """
 end

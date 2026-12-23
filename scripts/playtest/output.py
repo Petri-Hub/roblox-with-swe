@@ -8,6 +8,8 @@ ROOTS = ("ServerScriptService", "ServerStorage", "ReplicatedStorage", "Replicate
          "StarterGui", "StarterPack", "Players", "Workspace")
 LOCATION = re.compile(rf"\b((?:{'|'.join(ROOTS)})\.[^:\n']+?):(\d+)")
 STACK = re.compile(r"Script '([^']+)', Line (\d+)")
+# Roblox's own scripts failing, mostly in tests with two players. A game has no code in CoreGui.
+NOISE = ("CoreGuiChatConnections has not been registered", "[Roblox][", "CoreGui.RobloxGui.")
 LEVELS = {"MessageError": "error", "MessageWarning": "warning"}
 
 
@@ -55,7 +57,7 @@ def problems(history, files):
     counts = {}
     for level, message in found:
         # What our own steps raise is already reported as a failed step.
-        if "AssistantCommand" in message or "builtin_Assistant" in message:
+        if "AssistantCommand" in message or "builtin_Assistant" in message or any(n in message for n in NOISE):
             continue
         key = (level, translate(" ".join(message.split()), files))
         counts[key] = counts.get(key, 0) + 1

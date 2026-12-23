@@ -7,8 +7,9 @@ from dataclasses import dataclass, field
 
 VERBS = (
     "server", "client", "expect", "walk", "teleport", "use", "audit",
-    "key", "hold", "release", "click", "hover", "shot", "device", "wait",
+    "key", "hold", "release", "click", "hover", "shot", "device", "wait", "players", "join",
 )
+SHARED = ("server", "expect", "wait", "players", "join")  # the others act for one player: `use2` is the second
 CODE_VERBS = ("server", "client", "expect")
 SKIPPABLE = ("use", "click", "hover", "key", "hold")  # these take `unless client EXPR`
 SIDES = ("server", "client")
@@ -49,7 +50,30 @@ def parse(source):
         raise PlayError(problems)
     if not steps:
         raise PlayError(["line 1: the file has no steps. Add one, for example: wait 1"])
+    if problems := _players_problems(steps):
+        raise PlayError(problems)
     return steps
+
+
+def two_players(steps):
+    return steps[0].verb == "players"
+
+
+def _players_problems(steps):
+    """`players 2` comes first, and nothing is asked of a second player who isn't there."""
+    problems = [f"line {s.line}: `players 2` goes on the first line of the file" for s in steps[1:] if s.verb == "players"]
+    joins = [s for s in steps if s.verb == "join"]
+    problems += [f"line {s.line}: the second player can only `join` once" for s in joins[1:]]
+    here = two_players(steps) and not joins
+    for step in steps:
+        if step.verb == "join":
+            if not two_players(steps):
+                problems.append(f"line {step.line}: `join` needs `players 2` on the first line of the file")
+            here = True
+        elif step.args.get("player") == 2 and not here:
+            problems.append(f"line {step.line}: there is no second player " +
+                            ("yet. Put this after `join`" if joins else "without `players 2` on the first line"))
+    return problems
 
 
 def _split(source, problems):
@@ -71,6 +95,10 @@ def _split(source, problems):
 
 
 def _step(line, verb, rest, block):
+    if verb.endswith("2") and verb[:-1] in VERBS and verb[:-1] not in SHARED:
+        step = _step(line, verb[:-1], rest, block)
+        step.args["player"] = 2
+        return step
     if verb == "record":
         raise ValueError("`record` isn't supported: Studio can't record video on Linux. Use a few `shot` steps")
     if verb not in VERBS:
@@ -93,6 +121,8 @@ def _code_step(line, verb, rest, block):
     args = {"side": verb}
     if verb == "expect":
         side, _, rest = rest.partition(" ")
+        if side == "client2":
+            side, args["player"] = "client", 2
         if side not in SIDES:
             raise ValueError("`expect` needs a side first: expect server EXPR, or expect client EXPR")
         args["side"] = side
@@ -190,6 +220,18 @@ def _shot(rest):
     return {"name": match.group(1), "from": numbers[:3], "at": numbers[3:]}
 
 
+def _players(rest):
+    if rest != "2":
+        raise ValueError("write `players 2`; a play has one player without it")
+    return {}
+
+
+def _join(rest):
+    if rest:
+        raise ValueError("`join` takes nothing after it")
+    return {}
+
+
 def _device(rest):
     if rest not in ("phone", "desktop"):
         raise ValueError("write `device phone` or `device desktop`")
@@ -215,4 +257,6 @@ _ARGUMENTS = {
     "shot": _shot,
     "device": _device,
     "wait": _wait,
+    "players": _players,
+    "join": _join,
 }

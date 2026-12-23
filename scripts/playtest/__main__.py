@@ -23,6 +23,7 @@ import session
 import steps
 import studio
 import targets
+import team
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAY_SECONDS = 190
@@ -140,7 +141,11 @@ def play_turn(plays, clock, ran):
                     turn.open(place, ROOT)
                     clock.lap("open")
                     check_syntax(turn, plays)
-                play_once(turn, plan, folder, files, result, log)
+                try:
+                    play_once(turn, plan, folder, files, result, log)
+                except Exception:
+                    turn.check_team()  # what failed may only be that the watchdog killed the test
+                    raise
                 turn.stop()
             except studio.StudioHang as error:
                 close_quietly(turn)
@@ -152,6 +157,10 @@ def play_turn(plays, clock, ran):
                 studio.kill()
                 ran.restarted, turn = True, None
                 continue
+            except team.NoRoom as error:
+                result.failures.append(str(error))
+                close_quietly(turn)
+                turn = None
             except OutOfTime:
                 result.failures.append(f"the play passed {PLAY_SECONDS} s and was stopped. Split it in two")
                 close_quietly(turn)
@@ -183,31 +192,42 @@ def finish(name, folder, result, log, ran):
 def play_once(turn, plan, folder, files, result, log):
     turn.lua("Edit", luau.DESKTOP, seconds=10, repeatable=True)  # the simulated device survives between plays
     started = time.monotonic()
-    turn.play()
-    runner = steps.Runner(turn, folder)
-    result.values, result.shots = runner.values, runner.shots
-    end = time.monotonic() + 20
-    while turn.lua("Client", luau.CHARACTER_READY, repeatable=True) != "true":
-        if time.monotonic() > end:
-            result.failures.append("the character didn't load within 20 s")
-            break
-        time.sleep(0.5)
-    turn.lua("Client", targets.WATCH, repeatable=True)
+    runners = {1: steps.Runner(turn, folder)}
+    result.values, result.shots = runners[1].values, runners[1].shots
+    if play.two_players(plan):
+        turn.team = team.Team(turn)
+        turn.team.start(1 if any(s.verb == "join" for s in plan) else 2)
+    else:
+        turn.play()
+
+    arrive(turn, result, 1)
+    if turn.team and 2 in turn.team.ids:
+        arrive(turn, result, 2)
     turn.clock.lap("start")
     try:
         shown = 0
         for step in plan:
             began = time.monotonic()
+            player = step.args.get("player", 1)
+            if player not in runners:  # each player has its own screen, device and held keys
+                runners[player] = steps.Runner(turn, folder)
+                runners[player].values, runners[player].shots = result.values, result.shots
             try:
-                runner.run(step)
+                if step.verb == "join":
+                    turn.team.join()
+                    arrive(turn, result, 2)
+                else:
+                    runners[player].run(step)
                 log.append(f"ok   line {step.line} {step.verb} {step.text} ({time.monotonic() - began:.1f} s)")
             except steps.StepFailed as error:
-                result.failures.append(f"line {step.line} {step.verb}: {error}")
+                result.failures.append(f"line {step.line} {named(step)}: {error}")
                 log.append(f"FAIL line {step.line} {step.verb} {step.text}")
-            log += [f"line {line} {side} returned: {text}" for line, side, text in runner.values[shown:]]
-            shown = len(runner.values)
-        if runner.held:  # a key left down would still be down in the next play
-            runner.run(play.Step(0, "release", ""))
+            turn.check_team()
+            log += [f"line {line} {side} returned: {text}" for line, side, text in result.values[shown:]]
+            shown = len(result.values)
+        for runner in runners.values():
+            if runner.held and not turn.team:  # a key left down would still be down in the next play
+                runner.run(play.Step(0, "release", ""))
         turn.clock.lap("steps")
         observe(turn, result, log, files)
         turn.clock.lap("report")
@@ -215,6 +235,24 @@ def play_once(turn, plan, folder, files, result, log):
         observe(turn, result, log, files)  # what the game printed usually says why it was slow
         raise
     result.numbers += f", play {time.monotonic() - started:.0f} s"
+
+
+def named(step):
+    """The step as the file says it: `key2`, `expect client2`."""
+    second = "2" if step.args.get("player") == 2 else ""
+    return f"expect client{second}" if step.verb == "expect" and second else step.verb + second
+
+
+def arrive(turn, result, player):
+    """Waits for that player's character, and starts watching the prompts it is shown."""
+    turn.player = player
+    end = time.monotonic() + 20
+    while turn.lua("Client", luau.CHARACTER_READY, repeatable=True) != "true":
+        if time.monotonic() > end:
+            result.failures.append(f"the character of player {player} didn't load within 20 s")
+            break
+        time.sleep(0.5)
+    turn.lua("Client", targets.WATCH, repeatable=True)
 
 
 def check_syntax(turn, plays):
@@ -247,13 +285,16 @@ def syntax_error(step, message):
 
 def observe(turn, result, log, files):
     history = []
-    for datamodel in ("Server", "Client"):
+    sides = [("Server", 1), ("Client", 1)] + ([("Client", 2)] if turn.team and 2 in turn.team.ids else [])
+    for datamodel, player in sides:
+        turn.player = player
         found = luau.decode_history(turn.lua(datamodel, luau.HISTORY))
         history += found
-        log.append(f"--- {datamodel} output")
+        log.append(f"--- {datamodel}{'2' if player == 2 else ''} output")
         log += [output.translate(message, files) for _, message in found]
     result.problems = output.problems(history, files)
     parts, lights = turn.lua("Server", luau.WORLD).split()
+    turn.player = 1
     server = float(turn.lua("Server", luau.FRAME_TIME))
     client = float(turn.lua("Client", luau.FRAME_TIME))
     result.numbers = f"parts {parts}, lights {lights}, frame server {server:.1f} ms client {client:.1f} ms"
