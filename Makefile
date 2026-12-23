@@ -1,4 +1,4 @@
-.PHONY: check test-kit packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve playtest test-playtest
+.PHONY: check check-kit test-kit packages test build build-staging build-production test-on-system test-on-ocale format-apply format-check lint typecheck check-architecture test-architecture serve playtest test-playtest
 
 -include .env
 
@@ -22,9 +22,14 @@ packages:
 check:
 	@python3 -B scripts/check.py
 
+# Fail when a kit part stopped doing what code written for kit.lock expects.
+check-kit:
+	@python3 -B scripts/kit check
+
 # Tests of the kit's own tools.
 test-kit:
 	python3 -B scripts/test_check.py
+	python3 -B -m unittest discover -q -s scripts/kit
 
 format-apply:
 	stylua src tests
