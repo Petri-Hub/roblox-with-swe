@@ -59,9 +59,12 @@ jobs:
     name: Jest on Open Cloud
     runs-on: ubuntu-26.04
     needs: checks
+    # The test place is shared, so runs take turns. Without `queue: max` only one
+    # run may wait, and a stack of pull requests cancels the others.
     concurrency:
       group: luau-execution
       cancel-in-progress: false
+      queue: max
     steps:
       - name: Checkout
         uses: actions/checkout@v7
