@@ -102,6 +102,7 @@ return function(parent: Instance, props: any, onClose: () -> ()): Panel
 		heading.FontFace = look.font or t.heading
 		heading.TextSize = look.textSize or t.title
 		heading.TextColor3 = look.text or t.text
+		Box.glow(heading, look)
 		heading.Text = if look.uppercase then string.upper(props.title) else props.title
 	end
 	extra.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(title)
@@ -111,6 +112,7 @@ return function(parent: Instance, props: any, onClose: () -> ()): Panel
 	end
 
 	local layout = Base.stack(body, Enum.FillDirection.Vertical, 8)
+	local edge = 0 -- the panel's outline, which the header and foot must not cover
 	local measure: () -> () = function() end
 
 	local function draw()
@@ -120,9 +122,13 @@ return function(parent: Instance, props: any, onClose: () -> ()): Panel
 		box.paint(States.rest)
 		headerBox.apply(skin, Box.style(skin, { "header" }))
 		headerBox.paint(States.rest)
-		header.Size = UDim2.new(1, 0, 0, headerHeight())
-		body.Position = UDim2.fromOffset(0, headerHeight())
-		body.Size = UDim2.new(1, 0, 1, -(headerHeight() + FOOTER))
+		edge = Box.look(skin, { "panel" }, props.look).lineWidth or 0
+		header.Position = UDim2.fromOffset(edge, edge)
+		header.Size = UDim2.new(1, -2 * edge, 0, headerHeight())
+		footer.Position = UDim2.new(0, edge, 1, -edge)
+		footer.Size = UDim2.new(1, -2 * edge, 0, FOOTER)
+		body.Position = UDim2.fromOffset(0, headerHeight() + edge)
+		body.Size = UDim2.new(1, 0, 1, -(headerHeight() + FOOTER + 2 * edge))
 		Base.pad(body, t.pad, t.gap + 2)
 		layout.Padding = UDim.new(0, t.gap)
 		extra.set(props.header)
@@ -161,7 +167,7 @@ return function(parent: Instance, props: any, onClose: () -> ()): Panel
 				local holder = root.Parent and root.Parent:FindFirstChildOfClass("UIScale")
 				local scale = if holder then holder.Scale else 1
 				local t = Skin.of(root).tokens
-				apply(headerHeight() + FOOTER + 2 * (t.gap + 2) + layout.AbsoluteContentSize.Y / scale)
+				apply(headerHeight() + FOOTER + 2 * (edge + t.gap + 2) + layout.AbsoluteContentSize.Y / scale)
 			end
 			layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(measure)
 			measure()
