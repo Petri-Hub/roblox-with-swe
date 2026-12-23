@@ -14,6 +14,7 @@ local Builders = require(ReplicatedStorage.Shared.world.containers.Builders)
 local Furniture = require(ReplicatedStorage.Shared.world.containers.Furniture)
 local Plan = require(ReplicatedStorage.Shared.world.level.Plan)
 local Containers = require(ServerScriptService.Server.world.containers)
+local Interact = require(ServerScriptService.Server.world.interact)
 local Level = require(ServerScriptService.Server.world.level)
 
 type Theme = { name: string, look: any, furniture: { Furniture.Furniture }, origin: CFrame }
@@ -69,9 +70,44 @@ end
 
 local taken: { [Player]: number } = {}
 
+-- A swinging door of the game's own in one doorway of the first room. It starts open.
+local function swingingDoor(door: Level.Door, parent: Instance)
+	local model = Instance.new("Model")
+	model.Name = "Door"
+	local leaf = Instance.new("Part")
+	leaf.Name = "Leaf"
+	leaf.Anchored = true
+	leaf.Size = Vector3.new(door.width - 0.7, door.height - 0.4, 0.3)
+	leaf.CFrame = door.cframe * CFrame.new(0, leaf.Size.Y / 2, -door.depth / 2 + 0.15)
+	leaf.Color = rgb(128, 92, 62)
+	leaf.Material = Enum.Material.WoodPlanks
+	leaf.Parent = model
+	model.Parent = parent.Parent
+	local handle = Interact.openable({
+		model = model,
+		name = "Door",
+		frame = door.cframe,
+		prompt = Vector3.new(0, 3, -door.depth / 2),
+		lineOfSight = false,
+		movers = {
+			{ parts = { leaf }, hinge = { at = Vector3.new(-leaf.Size.X / 2, 0, -door.depth / 2), angle = 95 } },
+		},
+	})
+	handle.setOpen(true)
+end
+
 local function build(theme: Theme, plan: Plan.Plan): Level.Built
 	local style = Level.plain(theme.look)
 	local next = 0
+	local drawFrame = assert(style.door, "the plain style draws doors")
+	local swinging = false
+	style.door = function(door: Level.Door, parent: Instance)
+		drawFrame(door, parent)
+		if theme.name == "Office" and door.room == 1 and not swinging then
+			swinging = true
+			swingingDoor(door, parent)
+		end
+	end
 	style.furnish = function(room: Level.Room, parent: Instance)
 		-- Two pieces a room, taking the four kinds in turn.
 		for _ = 1, 2 do
@@ -116,7 +152,7 @@ local function start()
 	Lighting.Ambient = rgb(70, 66, 62)
 	Lighting.OutdoorAmbient = rgb(40, 40, 46)
 
-	local plan = Level.plan({ seed = 11, rooms = 5, roomSize = NumberRange.new(24, 32) })
+	local plan = Level.plan({ seed = 11, rooms = 10 })
 	local first: Level.Built? = nil
 	for _, theme in THEMES do
 		local built = build(theme, plan)

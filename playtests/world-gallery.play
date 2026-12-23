@@ -29,6 +29,7 @@ use workspace.WorldGalleryOffice.Furniture.Filingcabinet1
 expect server player:GetAttribute("GalleryTaken") == 2
 
 walk tag:GallerySpot[Room=Office2]
+wait 0.5
 shot office-room2
 audit
 use workspace.WorldGalleryOffice.Furniture.Locker2
@@ -47,6 +48,26 @@ expect server player:GetAttribute("GalleryTaken") == 4
 walk tag:GallerySpot[Room=Office3]
 shot office-room3
 audit
+
+# A door that closes on someone leaves them where they are.
+teleport -18.4 4.1 -10
+wait 1
+server player:SetAttribute("Stood", character.HumanoidRootPart.Position)
+key E
+expect server workspace.WorldGalleryOffice.Door:GetAttribute("Open") == false
+wait 1.5
+expect server (character.HumanoidRootPart.Position - player:GetAttribute("Stood")).Magnitude < 0.5
+expect server workspace.WorldGalleryOffice.Door.Leaf.CanCollide == false
+shot door-on-me
+teleport -10 4.1 -10
+expect server workspace.WorldGalleryOffice.Door.Leaf.CanCollide == true within 10
+shot door-closed
+
+# Close looks at each piece, from the front and to one side.
+shot close-desk from 8 7 12 at 13 3 19
+shot close-cabinet from 2 7 -12 at 7 4 -18
+shot close-locker from -52 7 -18 at -58 4 -22
+shot close-cupboard from -52 7 -38 at -58 4 -42
 
 teleport tag:GallerySpot[Room=Cellar1]
 wait 2
