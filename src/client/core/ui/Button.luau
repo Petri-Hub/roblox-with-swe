@@ -53,6 +53,7 @@ local function button(options: Parts.ButtonProps): Parts.Button
 		label.FontFace = look.font or t.strong
 		label.TextSize = look.textSize or t.normal
 		label.TextColor3 = look.text or t.text
+		Box.glow(label, look)
 		image.ImageColor3 = look.icon or look.text or t.text
 		reason.Visible = not not props.disabled
 		reason.Text = props.disabled or ""

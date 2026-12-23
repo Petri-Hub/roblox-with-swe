@@ -30,6 +30,7 @@ export type Look = {
 	textSize: number?,
 	uppercase: boolean?,
 	icon: Color3?, -- the text color when absent
+	glow: Color3?, -- a soft halo around the letters
 	offset: Vector2?, -- moves the drawing, never the area you tap
 	scale: number?, -- grows the drawing, never the area you tap
 	[string]: NoSuchOption,
@@ -56,6 +57,7 @@ export type Style = {
 	textSize: number?,
 	uppercase: boolean?,
 	icon: Color3?,
+	glow: Color3?,
 	offset: Vector2?,
 	scale: number?,
 	selected: Look?, -- later ones win

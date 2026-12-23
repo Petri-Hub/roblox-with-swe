@@ -55,6 +55,8 @@ local function filled(grid: Frame, props: any): Slot
 		label.FontFace = look.font or skin.tokens.body
 		label.TextSize = look.textSize or skin.tokens.small
 		label.TextColor3 = look.text or skin.tokens.text
+		Box.glow(label, look)
+		Box.glow(amount, look)
 		amount.FontFace = skin.tokens.strong
 		amount.TextSize = skin.tokens.normal
 		amount.TextColor3 = skin.tokens.accent

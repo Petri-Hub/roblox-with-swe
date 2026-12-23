@@ -56,6 +56,12 @@ local function corner(object: GuiObject, radius: number)
 	round.Parent = object
 end
 
+-- The halo of a look's letters; none unless it asks for one.
+function Box.glow(label: TextLabel | TextButton, look: Types.Look)
+	label.TextStrokeTransparency = if look.glow then 0.6 else 1
+	label.TextStrokeColor3 = look.glow or Color3.new()
+end
+
 -- Fill, line, corner and letters on one object, for what needs no layers.
 function Box.flat(object: GuiObject, look: Types.Look)
 	object.BackgroundTransparency = if look.fill then look.fillTransparency or 0 else 1
@@ -72,6 +78,7 @@ function Box.flat(object: GuiObject, look: Types.Look)
 		if look.font then
 			object.FontFace = look.font
 		end
+		Box.glow(object, look)
 	end
 end
 

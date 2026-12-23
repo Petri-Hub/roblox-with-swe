@@ -47,6 +47,7 @@ local function bar(options: Parts.BarProps): Parts.Bar
 			words.FontFace = look.font or skin.tokens.strong
 			words.TextSize = look.textSize or skin.tokens.small
 			words.TextColor3 = look.text or skin.tokens.text
+			Box.glow(words, look)
 		end
 		value.TextColor3 = skin.tokens.muted
 		label.Text = if look.uppercase then string.upper(props.label) else props.label

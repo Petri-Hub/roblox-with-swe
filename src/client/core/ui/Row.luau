@@ -63,6 +63,7 @@ local function row(options: Parts.RowProps): Parts.Row
 		label.FontFace = look.font or label.FontFace
 		label.TextSize = look.textSize or label.TextSize
 		label.TextColor3 = look.text or label.TextColor3
+		Box.glow(label, look)
 	end
 
 	local function paint(state: Types.State)

@@ -73,6 +73,7 @@ local function tabs(options: Groups.TabsProps): Groups.Tabs
 			word.FontFace = look.font or skin.tokens.strong
 			word.TextSize = look.textSize or skin.tokens.small
 			word.TextColor3 = look.text or skin.tokens.muted
+			Box.glow(word, look)
 			image.ImageColor3 = look.icon or look.text or skin.tokens.muted
 		end
 		local function dress()

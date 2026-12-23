@@ -120,7 +120,7 @@ Icons: a kit name (scrap cloth wood wire battery water food medkit flashlight cr
 
 ## Change the look
 
-The game's skin is in `src/client/core/look/init.luau`: uncomment a token to recolor, resize or restyle everything. One part changes with `look`, such as `look = { fill = Color3.new(1, 0, 0), hover = { lighten = 0.1 } }`. A screen, window or HUD wears another skin with `skin = mySkin`.
+The game's skin is in `src/client/core/look/init.luau`: uncomment a token to recolor, resize or restyle everything. One part changes with `look`, such as `look = { fill = Color3.new(1, 0, 0), hover = { lighten = 0.1 } }`. `glow = color` puts a halo around letters. A screen, window or HUD wears another skin with `skin = mySkin`.
 
 A skin is tokens, styles by name (`button`, `primary`, `row`, `tab`, `panel`, `header`, …, see the `Styles` type), motion, sounds and icons. `decorate` adds your own instances to a part:
 
