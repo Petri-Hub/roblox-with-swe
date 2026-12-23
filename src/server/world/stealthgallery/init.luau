@@ -32,7 +32,8 @@ local function start()
 	local hunter = Creature.new({
 		body = Creature.walker(),
 		patrol = Rooms.patrol,
-		route = Creature.routes.graph(Rooms.points),
+		-- Roblox's pathfinding; a graph over the rooms' points when asked for
+		route = if workspace:GetAttribute("StealthGalleryGraph") then Creature.routes.graph(Rooms.points) else nil,
 		parent = folder,
 		states = {
 			-- a game's own state: stands still, and still sees and hears

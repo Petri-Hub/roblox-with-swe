@@ -22,6 +22,9 @@ function Routes.pathfinding(agent: { radius: number?, height: number? }?): Route
 		WaypointSpacing = math.huge,
 	}
 	return function(from: Vector3, to: Vector3): { Vector3 }?
+		if (to - from).Magnitude < 1 then
+			return {} -- already there, which Roblox calls no path
+		end
 		local path = PathfindingService:CreatePath(parameters)
 		local ok = pcall(path.ComputeAsync, path, from, to)
 		if not ok or path.Status ~= Enum.PathStatus.Success then

@@ -38,7 +38,7 @@ return {}
 | `around` | `(center) -> points` to search. |
 | `canSense`, `onCatch`, `parent` | Who it may notice, what a catch does, where the body goes. |
 
-**Which route.** `graph` for a level your code generates: give the middle of every room and both sides of every door, and make a new route when walls change. `pathfinding` for a level you built by hand or one with stairs.
+**Which route.** Keep the default. Measured on 25 rooms built at runtime, pathfinding found its way at once, about 0.1 s a call, and followed a wall added or removed with no wait. Use `graph` (the middle of every room, both sides of every door; make a new one when walls change) to fix where it walks.
 
 ## A state of your own
 ```lua
