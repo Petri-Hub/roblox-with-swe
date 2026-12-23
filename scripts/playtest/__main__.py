@@ -1,6 +1,6 @@
 """Play the game in Roblox Studio and report what happened.
 
-run NAME   build the place and play playtests/NAME.play
+run NAME...  build the place and play playtests/NAME.play, one after another in one turn
 check      validate every .play file, without Studio
 """
 
@@ -14,6 +14,7 @@ import sys
 import time
 from pathlib import Path
 
+from clock import Clock
 import luau
 import output
 import play
@@ -25,6 +26,7 @@ import targets
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAY_SECONDS = 190
+TURN_SECONDS = 150  # after this long, a run of several plays lets the others in before the next one
 CLEANUP_SECONDS = 45  # together, Studio is free again within 4 minutes
 
 
@@ -36,12 +38,12 @@ def main(argv):
     parser = argparse.ArgumentParser(prog="playtest", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("run", "check"))
-    parser.add_argument("name", nargs="?", help="playtests/NAME.play")
+    parser.add_argument("names", nargs="*", metavar="NAME", help="playtests/NAME.play")
     args = parser.parse_args(argv)
     if args.command == "check":
-        return check([ROOT / "playtests" / f"{args.name}.play"] if args.name else
+        return check([ROOT / "playtests" / f"{name}.play" for name in args.names] or
                      sorted((ROOT / "playtests").glob("*.play")))
-    return run(args.name or "smoke")
+    return run(args.names or ["smoke"])
 
 
 def check(paths):
@@ -64,96 +66,134 @@ def load(path):
     return play.parse(path.read_text())
 
 
-def run(name):
-    if not re.fullmatch(r"[\w-]+", name):
-        return stop(f"`{name}` isn't a play name. Use PLAY=loot for playtests/loot.play")
+def run(names):
+    plays = []
+    for name in names:
+        if not re.fullmatch(r"[\w-]+", name):
+            return stop(f"`{name}` isn't a play name. Use PLAY=loot for playtests/loot.play")
+        try:
+            plan = load(ROOT / "playtests" / f"{name}.play")
+        except play.PlayError as error:
+            return stop("\n".join(f"playtests/{name}.play {p}" for p in error.problems))
+        folder = ROOT / "dist" / "playtest" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        plays.append((name, plan, folder))
+    for signal_number in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(signal_number, signal.default_int_handler)
+    signal.signal(signal.SIGALRM, _out_of_time)
+    clock, ran = Clock(), Ran(len(plays))
     try:
-        plan = load(ROOT / "playtests" / f"{name}.play")
-    except play.PlayError as error:
-        return stop("\n".join(f"playtests/{name}.play {p}" for p in error.problems))
-    folder = ROOT / "dist" / "playtest" / name
-    folder.mkdir(parents=True, exist_ok=True)
+        while plays:
+            label = " ".join(name for name, _, _ in plays)
+            with session.lock(f"{label} in {ROOT}"):
+                clock.lap("wait")
+                play_turn(plays, clock, ran)
+    except FileNotFoundError as error:
+        return stop(f"`{error.filename}` isn't installed. Run `rokit install` in the project")
+    except studio.StudioError as error:
+        return stop(str(error))
+    except KeyboardInterrupt:
+        return stop("interrupted")
+    print(clock.line())
+    if len(names) > 1:
+        print(f"playtest: {len(names)} plays, " + (f"failed: {' '.join(ran.failed)}" if ran.failed else "all ok"))
+    return 1 if ran.failed else 0
+
+
+class Ran:
+    """What holds for the whole run, across its turns."""
+
+    def __init__(self, total):
+        self.total = total
+        self.failed = []
+        self.restarted = False  # Studio is killed and started again once per run at most
+
+
+def play_turn(plays, clock, ran):
+    """One turn with Studio: build, then play from the front of `plays`, which loses the ones played."""
+    folder = plays[0][2]
     built = folder / f".build-{os.getpid()}.rbxlx"
     mapping = folder / f".sourcemap-{os.getpid()}.json"
+    place = folder / f"{session.PREFIX}{plays[0][0]}.rbxlx"
+    turn = None
+    began = time.monotonic()
     try:
+        # Built inside the turn, so a long wait never leaves an old build to play.
         for command in (["build", "--output", built], ["sourcemap", "--output", mapping]):
             done = subprocess.run(["rojo", *command], cwd=ROOT, capture_output=True, text=True)
             if done.returncode:
-                return stop(f"the build failed:\n{done.stderr.strip()[-1500:]}")
+                raise studio.StudioError(f"the build failed:\n{done.stderr.strip()[-1500:]}")
         files = output.sourcemap(mapping)
-        for signal_number in (signal.SIGTERM, signal.SIGHUP):
-            signal.signal(signal_number, signal.default_int_handler)
-        with session.lock(f"{name} in {ROOT}"):
-            return in_studio(name, plan, folder, built, files)
-    except FileNotFoundError as error:
-        return stop(f"`{error.filename}` isn't installed. Run `rokit install` in the project")
-    except KeyboardInterrupt:
-        return stop("interrupted")
+        clock.lap("build")
+        while plays and (turn is None or time.monotonic() - began < TURN_SECONDS):
+            name, plan, folder = plays[0]
+            for old in folder.glob("*.jpg"):
+                old.unlink()
+            result, log = report.Result(), []
+            signal.alarm(PLAY_SECONDS)
+            try:
+                if turn is None:
+                    shutil.copyfile(built, place)
+                    turn = session.Session(clock)
+                    turn.connect()
+                    clock.lap("connect")
+                    turn.open(place, ROOT)
+                    clock.lap("open")
+                    check_syntax(turn, plays)
+                play_once(turn, plan, folder, files, result, log)
+                turn.stop()
+            except studio.StudioHang as error:
+                close_quietly(turn)
+                if ran.restarted or turn.foreign is not False:
+                    why = "" if ran.restarted else " It isn't killed: it may hold a place playtest didn't open"
+                    raise studio.StudioError(f"Studio hung: {error}.{why}\nIf nothing there needs saving: "
+                                             f"flatpak kill {studio.APP}, then run again")
+                print(f"Studio hung ({error}); restarting it once", flush=True)
+                studio.kill()
+                ran.restarted, turn = True, None
+                continue
+            except OutOfTime:
+                result.failures.append(f"the play passed {PLAY_SECONDS} s and was stopped. Split it in two")
+                close_quietly(turn)
+                turn = None  # nothing of this play reaches the next one
+            finally:
+                signal.alarm(0)
+            plays.pop(0)
+            finish(name, folder, result, log, ran)
     finally:
+        signal.alarm(0)
+        if turn:
+            close_quietly(turn)  # does nothing when it was closed already
         built.unlink(missing_ok=True)
         mapping.unlink(missing_ok=True)
 
 
-def in_studio(name, plan, folder, built, files):
-    """Play once; if Studio hangs, restart it and try once more."""
-    for old in folder.glob("*.jpg"):
-        old.unlink()
-    place = folder / f"{session.PREFIX}{name}.rbxlx"
-    signal.signal(signal.SIGALRM, _out_of_time)
-    signal.alarm(PLAY_SECONDS)
-    restarted = False
-    try:
-        while True:
-            shutil.copyfile(built, place)
-            turn = session.Session()
-            result, log = report.Result(), []
-            try:
-                play_once(turn, plan, place, folder, files, result, log)
-                break
-            except studio.StudioHang as error:
-                close_quietly(turn)
-                if restarted or turn.foreign is not False:
-                    why = "" if restarted else " It isn't killed: it may hold a place playtest didn't open"
-                    return stop(f"Studio hung: {error}.{why}\nIf nothing there needs saving: "
-                                f"flatpak kill {studio.APP}, then run again")
-                print(f"Studio hung ({error}); restarting it once", flush=True)
-                studio.kill()
-                restarted = True
-            except OutOfTime:
-                result.failures.append(f"the play passed {PLAY_SECONDS} s and was stopped. Split it in two")
-                close_quietly(turn)
-                break
-            except BaseException:
-                close_quietly(turn)
-                raise
-    except studio.StudioError as error:
-        return stop(str(error))
-    finally:
-        signal.alarm(0)
+def finish(name, folder, result, log, ran):
     path = folder / "log.txt"
     path.write_text("\n".join([*log, *(f"FAIL {f}" for f in result.failures),
                                *(f"{k.upper()} x{n} {m}" for (k, m), n in result.problems.items())]) + "\n")
     result.shots = [s.relative_to(ROOT) for s in result.shots]
-    print(report.render(result, path.relative_to(ROOT)))
-    return 0 if result.ok else 1
+    if ran.total > 1:
+        print(f"== {name}")
+    print(report.render(result, path.relative_to(ROOT)), flush=True)
+    if not result.ok:
+        ran.failed.append(name)
 
 
-def play_once(turn, plan, place, folder, files, result, log):
-    turn.connect()
-    turn.open(place, ROOT)
-    check_syntax(turn, plan)
-    turn.lua("Edit", luau.DESKTOP, seconds=10)  # the simulated device survives between runs
+def play_once(turn, plan, folder, files, result, log):
+    turn.lua("Edit", luau.DESKTOP, seconds=10, repeatable=True)  # the simulated device survives between plays
     started = time.monotonic()
     turn.play()
     runner = steps.Runner(turn, folder)
     result.values, result.shots = runner.values, runner.shots
     end = time.monotonic() + 20
-    while turn.lua("Client", luau.CHARACTER_READY) != "true":
+    while turn.lua("Client", luau.CHARACTER_READY, repeatable=True) != "true":
         if time.monotonic() > end:
             result.failures.append("the character didn't load within 20 s")
             break
         time.sleep(0.5)
-    turn.lua("Client", targets.WATCH)
+    turn.lua("Client", targets.WATCH, repeatable=True)
+    turn.clock.lap("start")
     try:
         shown = 0
         for step in plan:
@@ -166,26 +206,30 @@ def play_once(turn, plan, place, folder, files, result, log):
                 log.append(f"FAIL line {step.line} {step.verb} {step.text}")
             log += [f"line {line} {side} returned: {text}" for line, side, text in runner.values[shown:]]
             shown = len(runner.values)
+        if runner.held:  # a key left down would still be down in the next play
+            runner.run(play.Step(0, "release", ""))
+        turn.clock.lap("steps")
         observe(turn, result, log, files)
+        turn.clock.lap("report")
     except OutOfTime:
         observe(turn, result, log, files)  # what the game printed usually says why it was slow
         raise
     result.numbers += f", play {time.monotonic() - started:.0f} s"
-    turn.close()
 
 
-def check_syntax(turn, plan):
-    code = [s for s in plan if s.verb in play.CODE_VERBS]
+def check_syntax(turn, plays):
+    """Every play's code, before the first one is played."""
+    code = [(name, s) for name, plan, _ in plays for s in plan if s.verb in play.CODE_VERBS]
     if not code:
         return
-    sources = [f"return {s.args['code']}" if s.verb == "expect" else s.args["code"] for s in code]
-    found = turn.lua("Edit", luau.syntax(sources))
+    sources = [f"return {s.args['code']}" if s.verb == "expect" else s.args["code"] for _, s in code]
+    found = turn.lua("Edit", luau.syntax(sources), repeatable=True)
     if found:
         lines = []
         for entry in found.splitlines():
             index, _, message = entry.partition("\t")
-            step = code[int(index) - 1]
-            lines.append(syntax_error(step, message))
+            name, step = code[int(index) - 1]
+            lines.append(f"playtests/{name}.play {syntax_error(step, message)}")
         raise studio.StudioError("\n".join(lines))
 
 

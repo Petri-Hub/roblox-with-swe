@@ -4,6 +4,7 @@ Run: python3 scripts/playtest/test_playtest.py
 """
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -11,11 +12,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit  # noqa: E402
+import clock  # noqa: E402
 import output  # noqa: E402
 import play  # noqa: E402
 import report  # noqa: E402
 import session  # noqa: E402
 import steps  # noqa: E402
+import studio  # noqa: E402
 import targets  # noqa: E402
 
 FILES = {
@@ -161,6 +164,46 @@ class AuditTest(unittest.TestCase):
         lines = audit.findings(answer, None)
         self.assertEqual((len(lines), lines[0]), (audit.LIMIT, "Hud.L19: bad (+1 more beside it)"))
         self.assertIn("more findings", lines[-1])
+
+
+# Answers like Studio's MCP server: the Studio list at once, and never the call that starts Play.
+SILENT = """#!/usr/bin/env python3
+import json, sys
+for line in sys.stdin:
+    message = json.loads(line)
+    name = message.get("params", {}).get("name")
+    if "id" not in message or name == "start_stop_play":
+        continue
+    text = json.dumps({"studios": [{"id": "new", "mode": "Play"}]})
+    print(json.dumps({"id": message["id"], "result": {"content": [{"type": "text", "text": text}]}}), flush=True)
+"""
+
+
+class WaitingTest(unittest.TestCase):
+    def test_a_lost_answer_is_not_waited_for(self):
+        with tempfile.TemporaryDirectory() as folder:
+            launcher = Path(folder) / "launcher"
+            launcher.write_text(SILENT)
+            os.chmod(launcher, 0o755)
+            client = studio.Client(str(launcher))
+            try:
+                seen = []
+                answer = client.call("start_stop_play", limit=10, until=lambda text: seen.append(text) or True)
+                self.assertEqual(answer, (None, []))
+                self.assertEqual(session.listed(seen[0])[0]["mode"], "Play")
+            finally:
+                client.close()
+
+    def test_our_place_is_chosen_over_the_start_page_and_others(self):
+        mine, start, other = {"file": "playtest-a.rbxlx"}, {"name": ""}, {"name": "Lobby"}
+        self.assertIs(session.choose([other, start, mine]), mine)
+        self.assertIs(session.choose([other, start]), start)
+        self.assertEqual(session.listed("not json"), [])
+
+    def test_the_time_of_each_phase_adds_up(self):
+        timer = clock.Clock()
+        timer.phases = {"wait": 1.0, "open": 2.5}
+        self.assertEqual(timer.line(), "seconds: wait 1.0, open 2.5 (total 4)")
 
 
 class ReportTest(unittest.TestCase):

@@ -36,7 +36,8 @@ def lock(label):
 
 
 class Session:
-    def __init__(self):
+    def __init__(self, clock):
+        self.clock = clock
         self.client = None
         self.id = None
         self.foreign = None  # None until we have seen what is open; then whether it is someone else's
@@ -52,10 +53,7 @@ class Session:
 
     def studios(self):
         text, _ = self.client.call("list_roblox_studios", limit=30)
-        try:
-            return json.loads(text)["studios"]
-        except (ValueError, KeyError):
-            return []
+        return listed(text)
 
     def current(self, wait=30):
         """The studio_id changes when a place opens or closes, so it is asked for each time."""
@@ -63,9 +61,7 @@ class Session:
         while True:
             found = self.studios()
             if found:
-                free = [s for s in found if not s.get("name") and not s.get("file")]
-                ours = [s for s in found if str(s.get("file", "")).startswith(PREFIX)]
-                chosen = (ours or free or found)[0]
+                chosen = choose(found)
                 self.id = chosen["id"]
                 return chosen
             if time.monotonic() > end:
@@ -74,23 +70,48 @@ class Session:
 
     def call(self, tool, limit=60, **arguments):
         text, images = self.client.call(tool, limit=limit, studio_id=self.id, **arguments)
-        if "`studio_id` is not connected" in text:  # Studio reconnected under a new id; nothing ran
+        # None: `until` answered for Studio. "Not connected": it reconnected under a new id, so nothing ran.
+        if text is not None and "`studio_id` is not connected" in text:
             self.current()
             text, images = self.client.call(tool, limit=limit, studio_id=self.id, **arguments)
         return text, images
 
-    def change(self, tool, done, limit, **arguments):
+    def change(self, tool, done, limit, early=False, **arguments):
         """For calls that open, close, start or stop something. Studio sometimes reconnects while doing
-        it and the answer is lost, so what happened is read from Studio before calling it a hang."""
+        it and the answer is lost, so what happened is read from Studio before calling it a hang, and with
+        `early` while waiting too. `early` is only for Play: a place is listed before its tools are ready.
+        Returns the tool's answer, or None when Studio's state showed that it is done."""
+        def happened(text):
+            found = listed(text)
+            return bool(found) and done(choose(found))
+
         try:
-            return self.call(tool, limit=limit, **arguments)[0]
+            text = self.call(tool, limit=limit, until=happened if early else None, **arguments)[0]
+            if text is None:
+                self.current()  # the new studio_id
+            return text
         except studio.StudioHang:
             if done(self.current()):
                 return None
             raise
 
-    def lua(self, datamodel, code, seconds=25):
-        text, _ = self.call("execute_luau", limit=seconds + 20, code=code, datamodel_type=datamodel, timeout=seconds)
+    def lua(self, datamodel, code, seconds=25, repeatable=False):
+        """`repeatable` code is sent again when the answer is lost, which happens while Studio is still
+        switching after Play starts or stops. Never for a step's own code."""
+        arguments = {"limit": seconds + 20, "code": code, "datamodel_type": datamodel, "timeout": seconds}
+        end = time.monotonic() + seconds + 20
+        while repeatable and time.monotonic() < end:
+            sent, began = self.id, time.monotonic()
+
+            def lost(text):
+                found = listed(text)
+                return bool(found) and (choose(found)["id"] != sent or time.monotonic() - began > 6)
+
+            text, _ = self.call("execute_luau", until=lost, **arguments)
+            if text is not None:
+                return text
+            self.current()
+        text, _ = self.call("execute_luau", **arguments)
         return text
 
     def open(self, place, root):
@@ -109,15 +130,26 @@ class Session:
                 )
             if time.monotonic() > end:
                 raise studio.StudioError(f"Studio couldn't open {place}: {text}")
-            time.sleep(3)  # right after a place closes, Studio refuses to open the next one for a moment
+            time.sleep(0.5)  # right after a place closes, Studio refuses to open the next one for a moment
         self._until(lambda: self.current().get("file") == place.name and self.lua("Edit", 'return "ok"') == "ok",
                     30, "the place opened but its tools never became ready")
 
     def play(self):
         self.playing = True
-        text = self.change("start_stop_play", lambda s: s.get("mode") == "Play", 15, is_start=True)
+        text = self.change("start_stop_play", lambda s: s.get("mode") == "Play", 15, early=True, is_start=True)
         if text is not None and "Started" not in text:
             raise studio.StudioError(f"Play didn't start: {text}")
+
+    def stop(self):
+        """Back to Edit mode. What the play changed is gone, so the next play starts from the build."""
+        if self.playing:  # Play may still be starting, and stopping it then gets no answer
+            end = time.monotonic() + 10
+            while self.current().get("mode") != "Play" and time.monotonic() < end:
+                time.sleep(1)
+        if self.current().get("mode") == "Play":
+            self.change("start_stop_play", lambda s: s.get("mode") != "Play", 15, early=True, is_start=False)
+        self.playing = False
+        self.clock.lap("stop")
 
     def close(self):
         """Stop Play, undo the device simulation and close the place this run opened."""
@@ -153,19 +185,14 @@ class Session:
             self._shut()
 
     def _shut(self):
-        if self.playing:  # Play may still be starting, and stopping it then gets no answer
-            end = time.monotonic() + 10
-            while self.current().get("mode") != "Play" and time.monotonic() < end:
-                time.sleep(1)
-        if self.current().get("mode") == "Play":
-            self.change("start_stop_play", lambda s: s.get("mode") != "Play", 15, is_start=False)
-            self.playing = False
-        self.lua("Edit", luau.DESKTOP, seconds=10)
+        self.stop()
+        self.lua("Edit", luau.DESKTOP, seconds=10, repeatable=True)
         self.call("save_place")  # our own copy in dist/; without it Studio asks before closing
         text = self.change("close_place", lambda s: not (s.get("file") or s.get("name")), 75)
         if text is not None and "closed" not in text:
             raise studio.StudioHang(f"the place didn't close: {text}")
         self.opening = False
+        self.clock.lap("close")
 
     def _until(self, condition, seconds, failure):
         end = time.monotonic() + seconds
@@ -173,6 +200,21 @@ class Session:
             if time.monotonic() > end:
                 raise studio.StudioHang(failure)
             time.sleep(1)
+
+
+def listed(text):
+    """The studios in the answer of list_roblox_studios."""
+    try:
+        return json.loads(text)["studios"]
+    except (ValueError, KeyError, TypeError):
+        return []
+
+
+def choose(found):
+    """The Studio to drive: the one with our place, else one on its start page."""
+    free = [s for s in found if not s.get("name") and not s.get("file")]
+    ours = [s for s in found if str(s.get("file", "")).startswith(PREFIX)]
+    return (ours or free or found)[0]
 
 
 def readable(path):

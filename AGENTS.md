@@ -56,7 +56,7 @@ Fix the code when a check fails. If it is right and the rule doesn't fit, write 
 
 ## Playtest
 
-Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at them. It waits its turn when someone else is using Studio, sometimes for minutes, so it is always safe to run; give the command a long timeout. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
+Run `make playtest` (`PLAY=loot` for `playtests/loot.play`) before calling a gameplay change done: it builds, plays in Studio and reports failures, errors and screenshots. Look at them. It waits its turn when someone else is using Studio, sometimes for minutes, so it is always safe to run; give the command a long timeout. Play several in one turn with `PLAY="loot hide"`, which is much faster than one run each. `python3 scripts/playtest check` validates a file without Studio. One step per line, indented lines continue Luau, `#` comments:
 
 | Step | Does |
 |---|---|
@@ -85,7 +85,6 @@ Steps can't see state held in Lua: `require` and `_G` give a fresh copy. Check a
 These all happened in real sessions, and no checker reports them.
 
 **World**
-- Set `SpawnLocation.Duration = 0`, or a blue bubble covers the player at the start.
 - The ground's top is at height 0. For a game that is all indoors, delete `Baseplate` from `default.project.json` and build your own floor.
 - Players appear at a `SpawnLocation`. Put one on the floor inside your place with 6 studs free above it, or they start on the roof. Set its `Duration` to 0, or a blue bubble covers the player at the start. Your first screenshot must show the room.
 - What the game builds when Play starts doesn't exist in Edit mode, so Studio looks empty until someone presses Play. Check it with `make playtest`.
