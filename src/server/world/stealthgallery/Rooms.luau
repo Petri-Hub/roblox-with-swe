@@ -4,6 +4,7 @@
 -- start in and two lockers. Positions below are relative to `ORIGIN`.
 
 local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
 
 local Rooms = {}
 
@@ -49,17 +50,18 @@ end
 local function wall(parent: Instance, x1: number, z1: number, x2: number, z2: number)
 	local size = Vector3.new(math.max(x2 - x1, 1), 12, math.max(z2 - z1, 1))
 	local center = at((x1 + x2) / 2, (z1 + z2) / 2, 6)
-	part(parent, "Wall", size, CFrame.new(center), Color3.fromRGB(120, 112, 100))
+	part(parent, "Wall", size, CFrame.new(center), Color3.fromRGB(128, 122, 112))
 end
 
 local function lamp(parent: Instance, x: number, z: number)
-	local made = part(parent, "Lamp", Vector3.new(2, 0.3, 2), CFrame.new(at(x, z, 11)), Color3.fromRGB(255, 214, 160))
+	local made = part(parent, "Lamp", Vector3.new(2, 0.3, 2), CFrame.new(at(x, z, 11)), Color3.fromRGB(255, 190, 120))
 	made.Material = Enum.Material.Neon
 	made.CanCollide = false
 	local light = Instance.new("PointLight")
 	light.Color = made.Color
-	light.Range = 26
-	light.Brightness = 1
+	light.Range = 22
+	light.Brightness = 0.8
+	light.Shadows = true
 	light.Parent = made
 end
 
@@ -77,12 +79,21 @@ local function locker(parent: Instance, position: Vector3, front: Vector3)
 	part(model, "DoorHigh", Vector3.new(3.6, 1.8, 0.2), frame * CFrame.new(0, 2.4, -1.4), paint)
 	model.PrimaryPart = back
 	back.PivotOffset = back.CFrame:ToObjectSpace(frame)
+	local view = Instance.new("Attachment")
+	view.Name = "View"
+	view.Parent = back
 	model.Parent = parent
+	view.WorldCFrame = frame * CFrame.new(0, 1.1, -0.75)
 	CollectionService:AddTag(model, "HidingSpot")
 end
 
 -- Returns the folder and the part that bangs.
 function Rooms.build(): (Folder, Part)
+	-- night, so the lamps and its eyes are what you see by
+	Lighting.ClockTime = 0
+	Lighting.Brightness = 0
+	Lighting.Ambient = Color3.fromRGB(34, 32, 34)
+	Lighting.OutdoorAmbient = Color3.fromRGB(34, 34, 44)
 	local folder = Instance.new("Folder")
 	folder.Name = "StealthGallery"
 	folder.Parent = workspace

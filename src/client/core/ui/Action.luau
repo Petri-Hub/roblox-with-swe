@@ -107,7 +107,7 @@ return function(options: Options): Button
 				text = label(),
 				kind = "muted",
 				align = Enum.TextXAlignment.Center,
-				look = { textSize = 12 },
+				look = { textSize = 14 },
 			})
 		end,
 	})

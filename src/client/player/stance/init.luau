@@ -28,7 +28,7 @@ local function pose(dt: number)
 end
 
 task.spawn(function()
-	local folder = ReplicatedStorage:WaitForChild("StanceControls", math.huge)
+	local folder = ReplicatedStorage:WaitForChild("StanceControls", math.huge) :: Folder
 	Controls.start(folder)
 	Players.PlayerRemoving:Connect(function(other)
 		if other.Character then
