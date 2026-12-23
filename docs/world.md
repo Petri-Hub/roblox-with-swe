@@ -60,7 +60,8 @@ Move later spawns there too (`core/characters`). Room 1's floor is 1 stud above 
 ## Level
 
 - Rooms grow from one another with no grid. Options (`shared/world/level/Options`): `seed`, `rooms`,
-  `roomSize`, `corridorLength`, `openings`, `bends`, `loops`, `deadEnds`, `pillars`, `themes`,
+  `roomSize`, `corridorLength`, `openings`, `bends`, `loops`, `deadEnds`, `pillars`,
+  `longHall` (one blind corridor that many studs long), `themes`,
   `height`, `corridorWidth`, `doorWidth`, `doorHeight`.
 - `Level.plain(look)` draws walls, pillars, floor, ceiling, door frames and lamps. Replace any function,
   or write them all: each gets a `cframe` and a `size` (or `width` and `height`) ready for a part.

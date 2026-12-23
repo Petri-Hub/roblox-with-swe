@@ -13,6 +13,7 @@ local Hud = require(script.Hud)
 local Icon = require(script.Icon)
 local Icons = require(script.Icons)
 local List = require(script.List)
+local Modal = require(script.Modal)
 local Row = require(script.Row)
 local Screen = require(script.Screen)
 local Skins = require(script.Skin)
@@ -89,6 +90,9 @@ local UI = {
 	skin = Skins.make,
 	setSkin = Skins.set, -- redraws what already exists
 	addIcons = Icons.add,
+	screenOpen = function(): boolean
+		return Modal.gui() ~= nil
+	end,
 }
 
 return UI

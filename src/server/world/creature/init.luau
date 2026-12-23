@@ -58,6 +58,19 @@ function Creature.noise(position: Vector3, kind: string | number)
 	end
 end
 
+local function report()
+	for _, player in Players:GetPlayers() do
+		local noticed, hunted = 0, false
+		for unit in units do
+			local brain = unit.brain
+			noticed = math.max(noticed, brain.awareness[player.UserId] or 0)
+			hunted = hunted or (brain.state == "Chase" and brain.target == player.UserId)
+		end
+		player:SetAttribute("Noticed", math.floor(noticed * 20 + 0.5) / 20)
+		player:SetAttribute("Hunted", hunted)
+	end
+end
+
 function Creature.new(options: Options): Creature
 	local unit = Unit.new(options)
 	units[unit] = true
@@ -71,21 +84,9 @@ function Creature.new(options: Options): Creature
 		units[unit] = nil
 		Eyes.addBody(unit.model, false)
 		unit.model:Destroy()
+		report() -- or the last Noticed and Hunted would stay on every player
 	end
 	return unit.creature
-end
-
-local function report()
-	for _, player in Players:GetPlayers() do
-		local noticed, hunted = 0, false
-		for unit in units do
-			local brain = unit.brain
-			noticed = math.max(noticed, brain.awareness[player.UserId] or 0)
-			hunted = hunted or (brain.state == "Chase" and brain.target == player.UserId)
-		end
-		player:SetAttribute("Noticed", math.floor(noticed * 20 + 0.5) / 20)
-		player:SetAttribute("Hunted", hunted)
-	end
 end
 
 RunService.Heartbeat:Connect(function(dt)

@@ -89,8 +89,8 @@
   "src/client/core/ui/Viewport.luau": "509ab8ad827d5ac3a41a715fbcd98d830a708c9891f3aae46546fc38bb92cc4c",
   "src/client/core/ui/Window.luau": "deb565455c44e916cafeef3dcc0e6c3940250626a89ff818a30efe3432848afa",
   "src/client/core/ui/Wrap.luau": "b070ef2eade525e7a40ef856fe1983ff1302b59747b117013ad1b3f09cb1b274",
-  "src/client/core/ui/init.luau": "d365ab2a644d077b2690e109af8e42e526324e003947fe2876ebbb4d8b057fb5",
-  "src/client/player/hiding/init.luau": "e14a2b7a606c3e5ce7b5b36e7848d46edbb126b81bee5bd647ecadf1947bea4e",
+  "src/client/core/ui/init.luau": "ff6230bdf386b3fbc8e4aabf2331841089fef5901ff7df749f0b49788f120c4c",
+  "src/client/player/hiding/init.luau": "2f9d2bac5687fbd6b27743f6a2736aaf73e07a05a7b436ec8feeebb5e634772a",
   "src/client/player/stance/Controls.luau": "38d0db30dba7cadd6b9f7000e463953cbef819a99244689140ce625f7f18ecfd",
   "src/client/player/stance/Pose.luau": "db695a6e3ac2df1aff89c944d708d3f73eed2ad2e5db374b1a6804a990aecc37",
   "src/client/player/stance/init.luau": "2623626c910303a13c3dac530f1a590cb78ba2fc7efca919bab5950552b09773",
@@ -109,7 +109,7 @@
   "src/server/world/creature/Routes.luau": "fa187965941d93e5ab3f49395b00606e313a475b08b01b4b307fd8116ba027dc",
   "src/server/world/creature/Unit.luau": "b9d54433a593b528e3c84e01a7f5502e8c8d32594a4623568ecf0a016bbd724b",
   "src/server/world/creature/Walker.luau": "8837bd1c48b3ef4c4c187bd667f481155c8b9ac468b18ce71cccb30cc72c432d",
-  "src/server/world/creature/init.luau": "c903a5cfaeb6361b53368dbb7ba7eac069b7f91aa94f70f9aa434c292ffeebf7",
+  "src/server/world/creature/init.luau": "eaf9f583c09c06bda418fb7805faca17bd8c7009b58233340be3223d155c4df0",
   "src/server/world/gallery/init.luau": "af43f74b976d197bbc7236c3d88ea0c1782c63bfc677ab70adfad36e512e66d5",
   "src/server/world/interact/init.luau": "a1a32008b5695247b25099ea4e8fab74e6b85500ef669a0f0f370fa8cd995ae6",
   "src/server/world/level/Plain.luau": "906f8a0eba8fa188f2b53d8a5fe514657cb3caf131773eb4f038e8e056b4bf13",
@@ -141,8 +141,8 @@
   "src/shared/world/interact/Motion.luau": "604f80663aef814971ff4548600f9bb4df093fb886521c07b295809ed6ef01c7",
   "src/shared/world/interact/Steps.luau": "9439fdc2fa66acec848f21b2ea3f58cfcbcbcdbf07464817fe32d525c1ca460a",
   "src/shared/world/level/Floor.luau": "eaa58e787f464732bf6c72c844507903dde090775bc1b176ffe449babf1ac419",
-  "src/shared/world/level/Layout.luau": "578063b771fc0482e422382f925131eb65a03c9e25fc907824fd81bb75390586",
-  "src/shared/world/level/Options.luau": "a52ad12cb848808fdd117bba72a7ba620eb909f234db5de33c52ea4c5d2dd3a5",
+  "src/shared/world/level/Layout.luau": "0c8c92d00b6ab303c0b658d617903ea1c22c0346c06e40926def39a7b5abfd28",
+  "src/shared/world/level/Options.luau": "30b0b592203367a446c33e23b06243a99230beaba957eae3bcdb6f8eeffef2f5",
   "src/shared/world/level/Plan.luau": "7bdb43ea5e1badff1b97d8b2febb3ec70d0fb1cfb24266874e3985f0f97d3f2c",
   "src/shared/world/level/Rects.luau": "775be77b0ff3b59a7a8cdad71eaeccfe4585e15f735c6a7b1c39401de7ca4419",
   "src/shared/world/level/Shell.luau": "7d5f7001ec73cca55938f2d4c5ec32b22cba8f8944d058c4a95582b014c59a36",
@@ -289,6 +289,20 @@
    "members": {},
    "types": {}
   },
+  "src/client/core/ui/Modal.luau": {
+   "defaults": {},
+   "local": {},
+   "members": {
+    "close": "(spec: Spec) -> unknown",
+    "gui": "() -> Instance?",
+    "message": "(text: string, good: boolean, seconds: number) -> boolean",
+    "open": "(spec: Spec) -> unknown",
+    "watch": "(instance: Instance, watcher: (open: boolean) -> ()) -> unknown"
+   },
+   "types": {
+    "Spec": "{ gui: Instance, close: () -> (), message: (text: string, good: boolean, seconds: number) -> () }"
+   }
+  },
   "src/client/core/ui/Row.luau": {
    "defaults": {
     "name": "props.title",
@@ -389,6 +403,7 @@
     "list": "",
     "row": "",
     "screen": "",
+    "screenOpen": "",
     "setSkin": "",
     "skin": "",
     "slots": "",
@@ -1142,6 +1157,7 @@
     "doorHeight": "9",
     "doorWidth": "6",
     "height": "14",
+    "longHall": "0",
     "loops": "0.25",
     "openings": "0.3",
     "pillars": "0.6",
@@ -1154,8 +1170,8 @@
     "fill": "(options: Options) -> Settings"
    },
    "types": {
-    "Options": "{ seed: number, rooms: number?, roomSize: NumberRange?, corridorLength: NumberRange?, openings: number?, bends: number?, loops: number?, deadEnds: number?, pillars: number?, themes: { string }?, height: number?, corridorWidth: number?, doorWidth: number?, doorHeight: number? }",
-    "Settings": "{ seed: number, rooms: number, roomSize: NumberRange, corridorLength: NumberRange, openings: number, bends: number, loops: number, deadEnds: number, pillars: number, themes: { string }, height: number, corridorWidth: number, doorWidth: number, doorHeight: number }"
+    "Options": "{ seed: number, rooms: number?, roomSize: NumberRange?, corridorLength: NumberRange?, openings: number?, bends: number?, loops: number?, deadEnds: number?, pillars: number?, longHall: number?, themes: { string }?, height: number?, corridorWidth: number?, doorWidth: number?, doorHeight: number? }",
+    "Settings": "{ seed: number, rooms: number, roomSize: NumberRange, corridorLength: NumberRange, openings: number, bends: number, loops: number, deadEnds: number, pillars: number, longHall: number, themes: { string }, height: number, corridorWidth: number, doorWidth: number, doorHeight: number }"
    }
   },
   "src/shared/world/level/Plan.luau": {

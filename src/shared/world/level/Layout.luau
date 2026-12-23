@@ -205,6 +205,26 @@ function Layout.generate(random: Random, settings: Options.Settings): Layout
 			blind -= 1
 		end
 	end
+
+	if settings.longHall > 0 then
+		local long = table.clone(settings)
+		long.corridorLength = NumberRange.new(settings.longHall, settings.longHall)
+		long.bends = 0
+		-- the first wall with that much nothing behind it
+		for _, room in layout.rooms do
+			local placed = false
+			for _, side in Ways.SIDES do
+				local way = Ways.blind(random, long, side, Ways.turn(room.rect, side))
+				if not placed and clear(layout, way.rects) then
+					join(layout, way, room.id, 0)
+					placed = true
+				end
+			end
+			if placed then
+				break
+			end
+		end
+	end
 	return layout
 end
 
