@@ -156,12 +156,15 @@ if winner then return "Ethe prompt is never shown: " .. winner:GetFullName() .. 
 return "Ethe prompt " .. prompt:GetFullName() .. " is never shown from " .. #spots .. " free spots in range: line of sight is blocked, or it is off screen"
 """
 
-# What a finger on the prompt does, for a phone.
+# What a finger on the prompt does, for a phone. It happens after this script has ended: Studio puts
+# the camera back when a script returns, which would undo a screen opened while it ran.
 TAP = """
 local prompt = _G.playtestPrompt
-prompt:InputHoldBegin()
-task.wait(prompt.HoldDuration + 0.3)
-prompt:InputHoldEnd()
+task.delay(0.1, function()
+    prompt:InputHoldBegin()
+    task.wait(prompt.HoldDuration + 0.3)
+    prompt:InputHoldEnd()
+end)
 return "ok" """
 
 USED = """

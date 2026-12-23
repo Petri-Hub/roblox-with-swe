@@ -131,6 +131,7 @@ class Runner:
         if self.phone:
             # a key press would make the game take the phone for a keyboard and label its buttons for one
             self.session.lua("Client", targets.TAP)
+            time.sleep(float(hold) + 0.7)
         else:
             self._key(step, {"key": key, "seconds": float(hold) + 0.3 if float(hold) else 0})
         if self.session.lua("Client", targets.USED) != "ok":
