@@ -12,6 +12,7 @@
 --   })
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Steps = require(ReplicatedStorage.Shared.world.interact.Steps)
@@ -81,6 +82,19 @@ local function mark(mover: Mover, frame: CFrame)
 	end
 end
 
+local function occupied(part: BasePart): boolean
+	local characters = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(characters, player.Character)
+		end
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = characters
+	return #workspace:GetPartsInPart(part, params) > 0
+end
+
 function Interact.openable(options: Options): Handle
 	local model = options.model
 	local seconds = options.seconds or 0.4
@@ -132,13 +146,34 @@ function Interact.openable(options: Options): Handle
 		model:SetAttribute("Item", if item then item.name else nil)
 	end
 
+	-- A part turns solid again only once nobody stands in it: closing never shoves.
+	local turn = 0
+	local function harden(mine: number)
+		for _, part in solid do
+			task.spawn(function()
+				while turn == mine and part.Parent do
+					if not occupied(part) then
+						part.CanCollide = true
+						return
+					end
+					task.wait(0.2)
+				end
+			end)
+		end
+	end
+
 	local function setOpen(open: boolean, player: Player?)
 		if open == isOpen() then
 			return
 		end
 		model:SetAttribute("Open", open)
-		for _, part in solid do
-			part.CanCollide = not open
+		turn += 1
+		if open then
+			for _, part in solid do
+				part.CanCollide = false
+			end
+		else
+			harden(turn)
 		end
 		(if open then opening else closing):Play()
 		label()
