@@ -27,7 +27,10 @@ class ArchitectureTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.root = self.tmp / "game"
-        shutil.copytree(TEMPLATE, self.root, ignore=shutil.ignore_patterns("__pycache__", "Packages", "dist"))
+        for folder in ("src", "tests", "docs"):
+            shutil.copytree(TEMPLATE / folder, self.root / folder)
+        for name in ("architecture.toml", "default.project.json"):
+            shutil.copy(TEMPLATE / name, self.root / name)
         self.config = tomllib.loads((self.root / "architecture.toml").read_text())
 
     def tearDown(self):
@@ -141,6 +144,19 @@ class ArchitectureTest(unittest.TestCase):
         self.write("server/a/x/Helper.luau", "return {}\n")
         self.write("client/a/x/Helper.luau", "return {}\n")
         self.assertEqual(self.rules().count("realm-entry"), 2)
+
+    def braces(self, literal):
+        head = "local n = 1\nlocal t = {}\nlocal text = t\n"
+        self.write("server/a/x/init.luau", f"{head}return {literal}\n")
+        return self.rules().count("plain-string-braces")
+
+    def test_braces_in_a_quoted_string_are_reported(self):
+        for bad in ('"x{n}"', "'{t.a}/{t.b}'", '"{math.floor(n)}s"', '"{#t} left"', '"{n + 1}"', '"{t[1]}"'):
+            self.assertEqual(self.braces(bad), 1, bad)
+
+    def test_braces_that_are_meant_stay_quiet(self):
+        for fine in ("`{n}`", '"{}"', '"%b{}"', '"{ n: 1 }"', '"{name}"', 'text:gsub("{n}", n)', "[[{n}]]"):
+            self.assertEqual(self.braces(fine), 0, fine)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ import forbid
 import luau
 import resolve
 import rojo
+import strings
+from source import Source
 
 
 class Violation(NamedTuple):
@@ -119,15 +121,17 @@ def run(root, config):
         text = path.read_text()
         for line, rule, message in _file_rules(rel, text, config, realms["shared"]):
             found.append(Violation(rel, line, rule, message))
+        source = Source(rel, _realm_of(rel, realms)[0], text)
+        for line, message in strings.plain_string_braces(source):
+            found.append(Violation(rel, line, "plain-string-braces", message))
         if message := _layout(rel, realms):
             found.append(Violation(rel, 1, "layout", message))
         node = mapped.get(path)
         if node is None:
             found.append(Violation(rel, 1, "unmapped-file", "Rojo never loads this file. Keep source files under src/server, src/client or src/shared."))
             continue
-        code = luau.scrub(text, keep_strings=True)
-        aliases = resolve.collect_aliases(code, node, game)
-        for line, expr in luau.find_requires(code, luau.scrub(text, keep_strings=False)):
+        aliases = resolve.collect_aliases(source.code, node, game)
+        for line, expr in luau.find_requires(source.code, source.plain):
             try:
                 target = resolve.resolve_expr(expr, node, game, aliases)
             except resolve.RequireError as error:
