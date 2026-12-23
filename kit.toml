@@ -6,7 +6,7 @@ tools = ["scripts/architecture", "scripts/test", "scripts/playtest", "scripts/ki
 [[part]]
 name = "core/ui"  # src/{server,client,shared}/core/ui
 yours = []  # files of the part that a game is meant to edit
-plays = ["ui-gallery"]
+plays = ["ui-gallery", "ui-events", "ui-skins"]
 
 [[part]]
 name = "core/gallery"
