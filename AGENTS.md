@@ -87,6 +87,7 @@ Steps can't see state held in Lua: `require` and `_G` give a fresh copy. Check a
 These all happened in real sessions, and no checker reports them.
 
 **World**
+- Set `SpawnLocation.Duration = 0`, or a blue bubble covers the player at the start.
 - The ground's top is at height 0. For a game that is all indoors, delete `Baseplate` from `default.project.json` and build your own floor.
 - Players appear at a `SpawnLocation`. Put one on the floor inside your place with 6 studs free above it, or they start on the roof. Set its `Duration` to 0, or a blue bubble covers the player at the start. Your first screenshot must show the room.
 - What the game builds when Play starts doesn't exist in Edit mode, so Studio looks empty until someone presses Play. Check it with `make playtest`.
@@ -96,6 +97,7 @@ These all happened in real sessions, and no checker reports them.
 - The same color looks different on each material. `Fabric`, `Granite`, `Asphalt`, `Cardboard` and `DiamondPlate` turn it much darker, `CorrodedMetal` stays rust red, and `Fabric` looks like coarse knitting up close. Walls keep their color in `Plaster` or `SmoothPlastic`; floors work in `Carpet`, `CeramicTiles`, `WoodPlanks` or `Concrete`.
 
 **Interface**
+- Read `docs/ui.md` before making any interface, and build it from the parts in `client/core/ui`.
 - Roblox's own interface covers the top left (menu and chat, about 480 by 240 px), and on phones the bottom corners (thumbstick and jump). Keep yours out, or turn the chat off with `StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)`.
 - Buttons on an object in the world work only when the `SurfaceGui` is inside `PlayerGui` with its `Adornee` set to the part, the part has `CanQuery = true`, and nothing stands in front of it.
 - Fonts lack most symbols: ✕, ✓, ■ and emoji show as empty boxes or in the wrong color. Use words, or build icons from frames.
@@ -126,3 +128,4 @@ Keep this table current when a feature is added, or when what it owns, exposes o
 | Feature | Owns | Exposes (server `init.luau`) | Listens to |
 |---|---|---|---|
 | `core/characters` | The list of live characters and their cleanup | `observe(callback)` | Player and character events |
+| `core/ui` | The interface parts: screens, windows, HUD and toasts (client only, `docs/ui.md`); `core/gallery` shows them when `workspace.UIGallery` is set | None | None |
