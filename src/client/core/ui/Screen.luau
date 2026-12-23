@@ -20,7 +20,6 @@ local Roots = require(ReplicatedStorage.Shared.core.ui.Roots)
 local FOV = 50
 local MARGIN = 6
 local STEP = "UIHideBody"
-local GLASS = 0.5 -- studs from the camera to the glass
 
 local function hideBody(transparency: number)
 	local character = Players.LocalPlayer.Character
@@ -41,7 +40,7 @@ local function drawn(part: BasePart, size: Viewport.Size): Vector2
 	return Vector2.new(height * aspect, height)
 end
 
-local function aim(part: BasePart, camera: Camera, seconds: number): (Tween, CFrame)
+local function aim(part: BasePart, camera: Camera, seconds: number)
 	local size = Viewport.read()
 	local half = math.tan(math.rad(FOV / 2))
 	local distance = part.Size.Y / 2 / half * camera.ViewportSize.Y / drawn(part, size).Y
@@ -50,20 +49,8 @@ local function aim(part: BasePart, camera: Camera, seconds: number): (Tween, CFr
 	local face = part.CFrame
 	local target = face.Position + face.UpVector * lift
 	local goal = CFrame.lookAt(target + face.LookVector * (distance + part.Size.Z / 2), target)
-	local tween =
-		TweenService:Create(camera, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { CFrame = goal, FieldOfView = FOV })
-	tween:Play()
-	return tween, goal
-end
-
--- Whatever stands between the camera and a part takes the clicks meant for its screen,
--- the player's own hidden body most of all. So an open screen is drawn on a small copy of
--- the part held right before the camera, which looks the same from there.
-local function holdUp(glass: BasePart, part: BasePart, goal: CFrame)
-	local distance = (part.Position - goal.Position).Magnitude - part.Size.Z / 2
-	local scale = math.min(1, GLASS / distance)
-	glass.Size = part.Size * scale
-	glass.CFrame = part.CFrame.Rotation + goal.Position:Lerp(part.Position, scale)
+	TweenService:Create(camera, TweenInfo.new(seconds, Enum.EasingStyle.Quad), { CFrame = goal, FieldOfView = FOV })
+		:Play()
 end
 
 local function screen(options: Roots.ScreenProps): Roots.Screen
@@ -101,13 +88,6 @@ local function screen(options: Roots.ScreenProps): Roots.Screen
 	local connections: { RBXScriptConnection } = {}
 	local prompt: ProximityPrompt? = nil
 	local spec: Modal.Spec
-	local glass = Instance.new("Part")
-	glass.Name = "ScreenGlass"
-	glass.Anchored = true
-	glass.CanCollide = false
-	glass.CanTouch = false
-	glass.CastShadow = false
-	glass.Transparency = 1
 
 	close = function()
 		if not isOpen then
@@ -122,8 +102,6 @@ local function screen(options: Roots.ScreenProps): Roots.Screen
 		hideBody(0)
 		gui.Active = false
 		gui.AlwaysOnTop = false
-		gui.Adornee = part
-		glass.Parent = nil
 		panel.setOpen(false)
 		local camera = Workspace.CurrentCamera
 		if camera then
@@ -149,24 +127,11 @@ local function screen(options: Roots.ScreenProps): Roots.Screen
 		gui.AlwaysOnTop = true
 		panel.setOpen(true)
 		camera.CameraType = Enum.CameraType.Scriptable
-		local function face(seconds: number)
-			local tween, goal = aim(part, camera, seconds)
-			table.insert(
-				connections,
-				tween.Completed:Connect(function(state)
-					if state == Enum.PlaybackState.Completed then
-						holdUp(glass, part, goal)
-						glass.Parent = camera
-						gui.Adornee = glass
-					end
-				end)
-			)
-		end
-		face(Skin.of(gui).motion.open)
+		aim(part, camera, Skin.of(gui).motion.open)
 		table.insert(
 			connections,
 			camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-				face(0)
+				aim(part, camera, 0)
 			end)
 		)
 		table.insert(
@@ -218,7 +183,6 @@ local function screen(options: Roots.ScreenProps): Roots.Screen
 	end
 	self.destroy = function()
 		close()
-		glass:Destroy()
 		gui:Destroy()
 	end
 	return self

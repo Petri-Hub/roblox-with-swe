@@ -79,7 +79,7 @@
   "src/client/core/ui/Piece.luau": "c35207c35afcdb71a4575e92c4a9c2c10f6c1d3a399b8f1e461850b21158f47f",
   "src/client/core/ui/Press.luau": "fa65a66af935fcb61534ae4398fddd60a86f997e0ed71c2e088d140e273d72cb",
   "src/client/core/ui/Row.luau": "4e4ed77385e6b878af3d30c6b54d2c1fc39a92f65d8ce06e6b8b58a56c880d68",
-  "src/client/core/ui/Screen.luau": "5566f1160e1290a1512090d1615bf3b3db0f0b7f77faa0c4395f674addb9c697",
+  "src/client/core/ui/Screen.luau": "f0222ff6be55d676f21ac54d5d4c656f1f81b6098cf4a3cd117da2bcd09feae3",
   "src/client/core/ui/Skin.luau": "81f971aea38271ad1c8902c0d20da4dcb75e84426c3877d287e65513373b981c",
   "src/client/core/ui/Slots.luau": "0ac43a63015933172affb59cada4692cf16eff27e31522f6de02926b52bccb9d",
   "src/client/core/ui/Sound.luau": "514f51f377053d00f9088c0665e7896a00619f10eafe0326b0053deb2cec7120",

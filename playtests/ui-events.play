@@ -6,14 +6,6 @@ use workspace.UIEventsBench
 wait 1
 expect client player:GetAttribute("onOpen") == 1
 
-# the player's own body, between the camera and the screen, takes no clicks
-client
-    _G.stood = character:GetPivot()
-    local eye, bench = workspace.CurrentCamera.CFrame.Position, workspace.UIEventsBench.Position
-    character.HumanoidRootPart.Anchored = true
-    character:PivotTo(CFrame.lookAt(eye:Lerp(bench, 0.5) - Vector3.new(0, 0.5, 0), Vector3.new(bench.X, eye.Y, bench.Z)))
-wait 0.3
-
 hover UIEvents.Panel.Body.Columns.Left.Wired
 expect client player:GetAttribute("onHover") == 1
 expect client player:GetAttribute("onClick") == nil
@@ -27,9 +19,6 @@ click UIEvents.Panel.Body.Columns.Left.Wired
 expect client player:GetAttribute("onPress") == 1
 expect client player:GetAttribute("onRelease") == 1
 expect client player:GetAttribute("onClick") == 1
-client
-    character:PivotTo(_G.stood)
-    character.HumanoidRootPart.Anchored = false
 key Down
 expect client player:GetAttribute("onFocus") == 1
 shot events-focus
