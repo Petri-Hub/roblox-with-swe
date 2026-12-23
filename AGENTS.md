@@ -127,3 +127,7 @@ Keep this table current when a feature is added, or when what it owns, exposes o
 | `core/characters` | The list of live characters and their cleanup | `observe(callback)` | Player and character events |
 | `core/ui` | The interface parts: screens, windows, HUD and toasts (client only, `docs/ui.md`); `core/gallery` shows them when `workspace.UIGallery` is set | None | None |
 | `core/look` | The game's skin: colors, fonts, sizes and sounds (client only, edit it freely) | None | None |
+| `player/stance` | Speed, stamina and crouching, once `start` is called (`docs/player.md`) | `start`, `onChange`, `onStep`, `setEnabled` | `core/characters` |
+| `player/hiding` | Who is inside which `HidingSpot` (`docs/player.md`) | `enter`, `leave`, `spotOf`, `onChange`, `configure` | `core/characters`, the tag |
+| `world/creature` | Creatures that patrol, hear, see, chase and search (`docs/creature.md`) | `new`, `noise`, `protect`, `routes`, `walker`, `react` | `core/characters`, the `Hidden` and `Crouching` attributes |
+| `world/stealthgallery` | The example rooms, off unless `workspace.StealthGallery` is set | None | `player/stance`, `world/creature` |

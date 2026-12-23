@@ -1,0 +1,114 @@
+# Stance, hiding and the creature, in the gallery (src/server/world/stealthgallery).
+# The rooms sit at z 200 to 248. The corridor runs along x at z 224.
+expect server character and character:FindFirstChild("HumanoidRootPart") within 10
+server workspace:SetAttribute("StealthGallery", true)
+expect client workspace:FindFirstChild("StealthGallery") and workspace.StealthGallery:FindFirstChild("Hunter") within 10
+expect server character:GetAttribute("Stamina") == 100
+# nothing can catch a new player for 30 seconds
+expect server player:GetAttribute("CreatureSafeUntil") - workspace:GetServerTimeNow() > 20
+wait 1.5
+shot start
+audit
+
+# sprint until tired
+server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
+teleport 4 3 224
+client
+    task.spawn(function()
+        for _, x in {68, 4} do
+            character.Humanoid:MoveTo(Vector3.new(x, 3, 224))
+            character.Humanoid.MoveToFinished:Wait()
+        end
+    end)
+key LeftShift for 7
+expect server character:GetAttribute("Exhausted") == true
+expect server character.Humanoid.WalkSpeed == 11
+shot tired
+audit
+expect server character:GetAttribute("Stamina") == 100 within 15
+
+# crouch past its back: it stands at x 24 looking west
+teleport 46 3 242
+server
+    workspace:SetAttribute("StealthGalleryStand", true)
+    local hunter = workspace.StealthGallery.Hunter
+    local at = hunter:GetPivot().Position
+    hunter:PivotTo(CFrame.lookAt(Vector3.new(24, at.Y, 224), Vector3.new(0, at.Y, 224)))
+teleport 34 3 222
+key C
+expect server character:GetAttribute("Crouching") == true
+expect server character.Humanoid.WalkSpeed == 6
+server player:SetAttribute("CreatureSafeUntil", 0)
+client
+    character.Humanoid:MoveTo(Vector3.new(52, 3, 222))
+wait 3
+expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Stand"
+shot crouched from 40 9 228 at 28 3 224
+key C
+expect server character:GetAttribute("Crouching") == false
+
+# a noise draws it
+server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
+use workspace.StealthGallery.Pipe
+expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Investigate" within 3
+wait 1.5
+shot investigating from 48 14 232 at 44 3 222
+server player:SetAttribute("Before", workspace.StealthGallery.Hunter:GetPivot().Position)
+wait 1
+expect server (workspace.StealthGallery.Hunter:GetPivot().Position - player:GetAttribute("Before")).Magnitude > 3
+
+# chased, then hidden
+server
+    workspace:SetAttribute("StealthGalleryStand", false)
+    local hunter = workspace.StealthGallery.Hunter
+    local at = hunter:GetPivot().Position
+    hunter:PivotTo(CFrame.lookAt(Vector3.new(70, at.Y, 224), Vector3.new(0, at.Y, 224)))
+teleport 32 3 224
+client workspace.CurrentCamera.CFrame = CFrame.lookAt(character.Head.Position, Vector3.new(70, 5, 224))
+server player:SetAttribute("CreatureSafeUntil", 0)
+expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Chase" within 4
+shot chased
+use tag:HidingSpot[Occupied=false]
+expect server character:GetAttribute("Hidden") == true
+wait 0.8
+shot hidden
+audit
+expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Search" within 8
+expect server workspace.StealthGallery.Hunter:GetAttribute("State") == "Patrol" within 30
+expect server player:GetAttribute("GalleryCaught") == nil
+
+# out again
+server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
+key F
+expect server character:GetAttribute("Hidden") == false
+wait 0.5
+shot out
+audit
+
+# caught: back to the start, protected
+server
+    local hunter = workspace.StealthGallery.Hunter
+    local at = hunter:GetPivot().Position
+    hunter:PivotTo(CFrame.lookAt(Vector3.new(8, at.Y, 224), Vector3.new(70, at.Y, 224)))
+teleport 20 3 224
+server player:SetAttribute("CreatureSafeUntil", 0)
+expect server player:GetAttribute("GalleryCaught") == 1 within 8
+expect server (character:GetPivot().Position - Vector3.new(46, 3, 242)).Magnitude < 8
+
+device phone
+wait 1
+shot phone
+audit
+click Hud_actions.Crouch
+expect server character:GetAttribute("Crouching") == true
+click Hud_actions.Sprint
+expect server character:GetAttribute("Crouching") == false
+server player:SetAttribute("CreatureSafeUntil", workspace:GetServerTimeNow() + 500)
+use tag:HidingSpot[Occupied=false]
+expect server character:GetAttribute("Hidden") == true
+wait 0.8
+shot phone-hidden
+audit
+click Hud_actions.Leave
+expect server character:GetAttribute("Hidden") == false
+device desktop
