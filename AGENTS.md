@@ -89,6 +89,7 @@ These all happened in real sessions, and no checker reports them.
 **World**
 - The ground's top is at height 0. For a game that is all indoors, delete `Baseplate` from `default.project.json` and build your own floor.
 - Players appear at a `SpawnLocation`. Put one on the floor inside your place with 6 studs free above it, or they start on the roof. Set its `Duration` to 0, or a blue bubble covers the player at the start. Your first screenshot must show the room.
+- What the game builds when Play starts doesn't exist in Edit mode, so Studio looks empty until someone presses Play. Check it with `make playtest`.
 - Set `Anchored = true` on every part you create, and set properties before `Parent`.
 - A character is about 5 studs tall. Doors 5 wide and 8 tall, corridors 8 wide or more, ceilings 12 or more. In small rooms the camera gets stuck behind walls, so use first person (`StarterPlayer.CameraMode`) or higher ceilings.
 - Dark still has to be readable. For an indoor mood, start from `Lighting.Technology` Future, `Brightness` 0, `ClockTime` 0, `Ambient` near `32, 29, 28`, and light the room with PointLights of Brightness 1 to 2 and Range 16 to 30.
@@ -107,7 +108,7 @@ These all happened in real sessions, and no checker reports them.
 - Every action answers at once with a sound and a movement. `docs/sounds.md` has IDs that work; made-up ones are silent.
 - Say why something can't be done, next to the button.
 
-**Your knowledge of Roblox is probably old.** Prefer the new one:
+**Your knowledge of Roblox is probably old.** `make typecheck` catches members that don't exist, such as `GetBoundingBox` on a MeshPart or `Fire` on a ProximityPrompt, so run it before you play. Don't work around such an error with `any` or `pcall`: look the name up. Prefer the new way:
 
 | Instead of | Use |
 |---|---|
