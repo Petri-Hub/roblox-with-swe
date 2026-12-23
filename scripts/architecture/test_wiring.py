@@ -60,6 +60,16 @@ class WiringTest(ProjectTest):
         client = 'local intent = game:GetService("ReplicatedStorage"):WaitForChild("Remotes")\nintent:FireServer()\n'
         self.assertEqual(self.wiring(server, client), [])
 
+    def test_an_asset_that_is_not_listed(self):
+        (self.root / "assets.toml").write_text('[[asset]]\nid = 123456\nkind = "audio"\nname = "a"\nsource = "b"\n')
+        fine = 'local s = Instance.new("Sound")\ns.SoundId = "rbxassetid://123456"\ns.SoundId = "rbxasset://sounds/a.ogg"\n'
+        self.assertEqual(self.wiring(fine), [])
+        self.assertEqual(self.wiring('local s = { SoundId = "rbxassetid://999999" }\n'), ["unknown-asset"])
+        self.assertEqual(self.wiring("local s = { MeshId = 999999 }\n"), ["unknown-asset"])
+
+    def test_a_sound_in_the_kits_list_passes(self):
+        self.assertEqual(self.wiring('local s = { SoundId = "rbxassetid://84213941977708" }\n'), [])
+
 
 if __name__ == "__main__":
     unittest.main()

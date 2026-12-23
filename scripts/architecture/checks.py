@@ -120,6 +120,7 @@ def _wiring_rules(root, config, sources, required, final):
     if required is not None:
         yield from wiring.never_required(root, sources, config["realms"], required)
     yield from wiring.unheard_remotes(sources)
+    yield from wiring.unknown_assets(root, config["project"]["root_project"], sources)
 
 
 def run(root, config, final=False):

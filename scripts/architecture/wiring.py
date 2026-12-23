@@ -6,6 +6,7 @@ cheaper than a false alarm.
 """
 
 import re
+import tomllib
 
 import forbid
 import rojo
@@ -101,6 +102,14 @@ def unheard_remotes(sources):
             "Fire it from the other side, fix the name, or delete the handler."
         )
 
+# a bare number given to one of these is an asset ID
+_ASSET_PROPERTIES = "SoundId|Image|Texture|TextureID|TextureId|MeshId|AnimationId"
+_ASSETS = (
+    r"rbxassetid://(\d+)",
+    r"rbxassetid://[\"'][ \t]*\.\.[ \t]*(\d+)",
+    rf"\b(?:{_ASSET_PROPERTIES})\b[\"']?[ \t]*[=:][ \t]*[\"']?(\d{{5,}})\b",
+)
+
 
 def never_started(sources, realms):
     bootstraps = {f"{realms[realm]}/{name}" for realm, name in rojo.BOOTSTRAP.items()}
@@ -130,3 +139,27 @@ def never_required(root, sources, realms, required):
             ("only a spec requires this module, so the game never uses it. " if only_specs else "nothing requires this module, so it never runs. ")
             + "Require it from the feature that needs it, or delete it."
         )
+
+
+def _listed_assets(root):
+    """IDs in assets.toml, the game's list, and in the table of docs/sounds.md, the kit's."""
+    listed, sounds = root / "assets.toml", root / "docs" / "sounds.md"
+    entries = tomllib.loads(listed.read_text()).get("asset", []) if listed.exists() else []
+    known = {str(entry.get("id")).removeprefix("rbxassetid://") for entry in entries}
+    if sounds.exists():
+        known.update(re.findall(r"(?m)^\|[^|\n]*\|[ \t]*(\d+)[ \t]*\|", sounds.read_text()))
+    return known | {"0"}
+
+
+def unknown_assets(root, project_file, sources):
+    known = _listed_assets(root)
+    files = [(source.rel, source.code) for source in sources]
+    files.append((project_file, (root / project_file).read_text()))
+    for rel, code in files:
+        found = {(code.count("\n", 0, m.start(1)) + 1, m.group(1)) for p in _ASSETS for m in re.finditer(p, code)}
+        for line, asset in sorted(found):
+            if asset not in known:
+                yield rel, line, "unknown-asset", (
+                    f"asset {asset} is not listed. A made-up ID fails silently: use one you checked and add it "
+                    "to assets.toml. `rbxasset://` files ship with Studio and need no entry."
+                )

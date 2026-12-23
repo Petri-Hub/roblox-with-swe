@@ -1,0 +1,10 @@
+# Every Roblox asset ID the game uses. `make finish` rejects an `rbxassetid://`
+# number that is neither here nor in docs/sounds.md, because a made-up ID fails
+# silently. Add an entry only for an asset you uploaded or checked. `rbxasset://`
+# files ship with Studio and need no entry.
+#
+# [[asset]]
+# id = 0000000000
+# kind = "audio"   # audio, image, mesh, animation, model
+# name = "Door creak"
+# source = "Uploaded by us, or the Creator Store page it came from"

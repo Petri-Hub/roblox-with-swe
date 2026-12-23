@@ -27,6 +27,7 @@ CODED = {
     "script-never-starts": "Only the two bootstraps are Scripts; anything else never runs.",
     "module-never-required": "A server or client module that nothing requires never runs.",
     "remote-has-no-listener": "A remote that is fired is listened to, and the reverse.",
+    "unknown-asset": "An asset ID is one that somebody checked: assets.toml or docs/sounds.md.",
     "limit-loosened": "A limit may only be lowered.",
     "allow-unused": "An exception that silences nothing is deleted.",
     "allow-refused": "An exception needs a rule that accepts one, and a reason.",
